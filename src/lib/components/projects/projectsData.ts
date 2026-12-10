@@ -39,8 +39,22 @@ export const cardGradients = [
 
 export const projects: Project[] = [
 	{
-		title: 'omniboard',
+		title: 'WattLurks',
 		importance: 3,
+		description:
+			'<strong>Online co-op horror for 1–4 players</strong>, built in <strong>Unity</strong>: a crew of electricians must restore power in dangerous, procedurally generated buildings — and sometimes the dark hides something.<br><strong>Design pillars:</strong><ul><li><strong>Light is progress and protection</strong> — a realtime lighting model and a <code>DarknessService</code> that estimates the light level for AI and hazards</li><li><strong>Talking is mandatory</strong> — split information, in-house <strong>proximity voice chat</strong> and walkie-talkies</li><li><strong>Failure is funny</strong>, and no two buildings are the same (seeded generation)</li></ul><strong>Tech:</strong> host-authoritative networking with <strong>FishNet</strong> and Steam P2P; deterministic generation from a shared seed; the electrical system in pure C# with EditMode tests; host-only AI state machines; modular Assembly Definitions; zero-cost, sellable-license stack only. Currently in development.',
+		techTags: ['C#', 'Unity', 'FishNet', 'Steam', 'Multiplayer'],
+		descriptionIt:
+			"<strong>Horror co-op online per 1–4 giocatori</strong>, sviluppato in <strong>Unity</strong>: una squadra di elettricisti deve ripristinare la corrente in edifici pericolosi generati proceduralmente — e a volte il buio nasconde qualcosa.<br><strong>Pilastri di design:</strong><ul><li><strong>La luce è progresso e protezione</strong> — illuminazione realtime e un <code>DarknessService</code> che stima il livello di luce per IA e pericoli</li><li><strong>Comunicare è obbligatorio</strong> — informazioni divise, <strong>voce di prossimità</strong> fatta in casa e walkie-talkie</li><li><strong>Il fallimento fa ridere</strong>, e non ci sono mai due edifici uguali (generazione da seed)</li></ul><strong>Tecnologia:</strong> rete con host autoritativo su <strong>FishNet</strong> e Steam P2P; generazione deterministica da un seed condiviso; sistema elettrico in C# puro con test EditMode; macchine a stati dell'IA solo sull'host; Assembly Definition modulari; solo strumenti a costo zero con licenza che permette la vendita. Attualmente in sviluppo.",
+		githubUrl: 'https://github.com/GiuseppeBellamacina/WattLurks',
+		image: '/assets/projects/wattlurks.webp',
+		isWip: true,
+		aiCover: true,
+		skipStars: true // private repo
+	},
+	{
+		title: 'omniboard',
+		importance: 2,
 		description:
 			"A <strong>Claude Code plugin</strong> that shows where the agent is in its plan, and lets you <strong>change the plan while it works</strong>.<br><strong>What it does:</strong><ul><li><strong>Live board</strong> — a local web page with the plan as an outline: edit any step in place, add micro-steps, skip, restore and reorder; parallel steps sit in one block, finished work is locked</li><li><strong>Steering</strong> — every edit reaches the agent exactly once, on its next action; it cannot close the plan while a step you added is still open</li><li><strong>Activity</strong> — the subagents and background tasks running right now, and one row above the prompt with progress, cost, agent time and tokens</li><li><strong>Statistics</strong> — sessions, cost, tokens and agent time per project, sparklines, a stacked daily chart and a 12-week activity map, with past sessions imported from the transcripts</li></ul><strong>Tech:</strong> TypeScript/TSX hooks on Claude Code's plugin API (a tool the agent calls, UI above the prompt, tool-result context), a dependency-free Node server bound to 127.0.0.1 behind a random token, and a self-contained board page with light and dark themes.",
 		techTags: ['TypeScript', 'Claude Code', 'Node.js', 'SVG', 'AI Agents'],
@@ -58,9 +72,7 @@ export const projects: Project[] = [
 		descriptionIt:
 			'Un <strong>ingegnere di pista di Formula 1 basato su AI</strong>, in tempo reale e completamente locale: Gran Premi reali da <strong>OpenF1</strong> rigiocati in una playlist infinita attraverso una pipeline di microservizi Docker.<br><strong>Come funziona:</strong><ul><li><strong>Streaming</strong> — ogni gara viene ripubblicata su <strong>Kafka</strong> (KRaft); <strong>Spark Structured Streaming</strong> calcola distacchi, degrado delle gomme, undercut, probabilità di pit stop e duelli in zona DRS</li><li><strong>Telecronaca</strong> — un LLM locale (<strong>Ollama</strong>, Gemma) racconta la gara in italiano, al ritmo della voce (TTS Piper / Chatterbox, con clonazione vocale)</li><li><strong>Race engineer</strong> — un agente con tool calling risponde a domande come <em>"chi rischia l\'undercut?"</em> sui dati live</li><li><strong>Mondo 3D</strong> — il circuito ricostruito nel luogo reale da immagini satellitari, rilievo ed edifici OSM, con regia televisiva automatica, HUD onboard e ghost lap</li></ul><strong>Architettura:</strong> coreografia event-driven su un topic di ciclo di vita della gara, viste CQRS, circuit breaker con fallback a template, DLQ, competing consumers. Gateway Bun + UI React/three.js, Logstash → Elasticsearch → Kibana per storico e dashboard.',
 		githubUrl: 'https://github.com/GiuseppeBellamacina/Pitwall-AI',
-		image: '/assets/projects/pitwall.webp',
-		isWip: true,
-		skipStars: true // private repo for now
+		image: '/assets/projects/pitwall.webp'
 	},
 	{
 		title: 'Babbol',
@@ -72,6 +84,48 @@ export const projects: Project[] = [
 			"App Android per adulti italiani che vogliono passare da un inglese \"scolastico\" (<strong>A2</strong>) a un <strong>B2</strong> vero, in lettura, ascolto, scrittura e parlato.<br><strong>Il corso:</strong><ul><li><strong>Test d'ingresso</strong>, poi 3 livelli × 10 unità, ognuna con 7 lezioni (grammatica, lessico, lettura, ascolto, situazione reale, scrittura e parlato, test)</li><li><strong>Simulazioni d'esame</strong> in stile A2 Key, B1 Preliminary e B2 First, a tempo, con stima indicativa sulla scala Cambridge</li><li>Decine di tipi di esercizio: key word transformation, word formation, cloze, ascolti a più voci, dettati, risposte orali…</li><li><strong>Ripetizione spaziata</strong> (1–60 giorni), schede di grammatica, dizionario, phrasal verbs, falsi amici</li></ul><strong>Tecnologia:</strong> HTML/CSS/JS senza dipendenze in un guscio Android nativo (WebView) con <strong>TTS</strong> e riconoscimento vocale del telefono (nessuna API a pagamento). Account, sincronizzazione dei progressi e contenuti delle lezioni su <strong>Supabase</strong> (RLS, aggiornamenti delta per revisione), così i nuovi contenuti arrivano senza pubblicare una nuova versione dell'app. Test end-to-end in un browser headless, build interamente in Docker.",
 		githubUrl: 'https://github.com/GiuseppeBellamacina/babbol',
 		image: '/assets/projects/babbol.webp'
+	},
+	{
+		title: 'Payslip Lens',
+		importance: 2,
+		description:
+			'A <strong>local, reactive dashboard</strong> for your own <strong>PDF payslips</strong>: it reads them from a folder, extracts the data into a project SQLite database and shows it in an animated React dashboard — add, edit or remove a PDF and it updates by itself.<br><strong>What it shows:</strong><ul><li><strong>Overview</strong> — monthly net pay, comparison with the previous month, where the gross goes (net, contributions, income tax), trend, missing months and anomalies</li><li><strong>Salary, leave and changes</strong> — month-by-month breakdown, holiday/leave balances, and what changed between one payslip and the next</li></ul><strong>Privacy first:</strong> no personal data in the repo, the parser stores only economic and contract values, and a pre-commit hook blocks PDFs, databases, IBANs and tax codes. Totals that do not add up surface as anomalies instead of vanishing.<br><strong>Stack:</strong> Node + TypeScript, <code>node:sqlite</code>, Hono, chokidar, pdfjs-dist · React, Vite, Tailwind, Motion, Recharts.',
+		techTags: ['TypeScript', 'React', 'Node.js', 'SQLite', 'Hono'],
+		descriptionIt:
+			'Una <strong>dashboard locale e reattiva</strong> per i propri <strong>cedolini in PDF</strong>: li legge da una cartella, estrae i dati in un database SQLite di progetto e li mostra in una dashboard React animata — se aggiungi, modifichi o togli un PDF si aggiorna da sola.<br><strong>Cosa mostra:</strong><ul><li><strong>Panoramica</strong> — netto del mese, confronto col precedente, dove va il lordo (netto, contributi, IRPEF), andamento, mesi mancanti e anomalie</li><li><strong>Stipendio, ferie e cambiamenti</strong> — scomposizione mese per mese, saldi di ferie e permessi, e cosa è cambiato da un cedolino al successivo</li></ul><strong>Privacy prima di tutto:</strong> nessun dato personale nel repository, il parser salva solo valori economici e contrattuali, e un hook pre-commit blocca PDF, database, IBAN e codici fiscali. I totali che non quadrano compaiono come anomalie invece di sparire.<br><strong>Stack:</strong> Node + TypeScript, <code>node:sqlite</code>, Hono, chokidar, pdfjs-dist · React, Vite, Tailwind, Motion, Recharts.',
+		githubUrl: 'https://github.com/GiuseppeBellamacina/payslip-lens',
+		image: '/assets/projects/payslip-lens.webp'
+	},
+	{
+		title: 'ClusterControl',
+		importance: 2,
+		description:
+			'An <strong>Android app</strong> to drive a <strong>SLURM</strong> job chain on a university GPU cluster from the phone, built for the neuro-symbolic T2G pipeline.<br><strong>Features:</strong><ul><li><strong>Dashboard</strong> — active job with completion %, live ETA, loss and reward charts, countdown to the next tick</li><li><strong>Queue</strong> — drag-and-drop reorder, swipe to delete with undo, pause and kill; jobs that hit the time limit or crash are resumed automatically</li><li><strong>Automations</strong> — background ticks and script sync with WorkManager, even with the app closed</li><li><strong>Security</strong> — biometric lock, secrets in the Android Keystore, nothing about a cluster built into the app</li></ul><strong>Tech:</strong> the cluster accepts ssh only from the university network, so the app implements the <strong>SSTP VPN in userspace</strong>: the tunnel exists only while the app talks to the cluster and carries nothing else. Training progress comes from <strong>runstatus</strong> files, not log parsing. Kotlin, Docker builds, JVM screenshot tests.',
+		techTags: ['Kotlin', 'Android', 'SLURM', 'SSH', 'VPN'],
+		descriptionIt:
+			"Una <strong>app Android</strong> per pilotare dal telefono una catena di job <strong>SLURM</strong> su un cluster GPU universitario, costruita per la pipeline neuro-symbolic T2G.<br><strong>Funzionalità:</strong><ul><li><strong>Dashboard</strong> — job attivo con % di completamento, ETA live, grafici di loss e reward, conto alla rovescia al prossimo tick</li><li><strong>Coda</strong> — riordino con drag and drop, swipe per eliminare con annulla, pausa e kill; i job che raggiungono il limite di tempo o vanno in crash vengono ripresi in automatico</li><li><strong>Automazioni</strong> — tick e sincronizzazione degli script in background con WorkManager, anche ad app chiusa</li><li><strong>Sicurezza</strong> — blocco biometrico, segreti nel Keystore di Android, nessun dato di un cluster incorporato nell'app</li></ul><strong>Tecnologia:</strong> il cluster accetta ssh solo dalla rete universitaria, quindi l'app implementa la <strong>VPN SSTP in userspace</strong>: il tunnel esiste solo mentre l'app parla col cluster e non trasporta altro. L'avanzamento del training arriva dai file di <strong>runstatus</strong>, senza parsing dei log. Kotlin, build in Docker, test di screenshot su JVM.",
+		githubUrl: 'https://github.com/GiuseppeBellamacina/cluster-control-android',
+		image: '/assets/projects/cluster-control.webp'
+	},
+	{
+		title: 'runstatus',
+		description:
+			'A <strong>status file written by the training while it runs</strong>, read by a monitor (app, dashboard, script) with no log parsing. Generic: SFT, RL (GRPO/PPO), eval and custom loops.<br><strong>Features:</strong><ul><li><strong>Integrations</strong> — a HuggingFace Trainer / TRL callback, a <strong>wandb</strong> hook (also offline) and a manual API</li><li><strong>Fail-safe writes</strong> — atomic, throttled, with decimated series for charts, best/average/moving-average per metric and automatic cleanup of old files</li><li><strong>CLI</strong> — <code>python -m runstatus show --watch</code> renders progress, sparklines and events in the terminal</li></ul>Standard library only (<code>transformers</code> and <code>wandb</code> optional). It is the monitoring backbone of ClusterControl.',
+		techTags: ['Python', 'HuggingFace', 'wandb', 'RL', 'CLI'],
+		descriptionIt:
+			'Un <strong>file di stato scritto dal training mentre gira</strong>, letto da un monitor (app, dashboard, script) senza parsing dei log. Generico: SFT, RL (GRPO/PPO), eval e loop custom.<br><strong>Funzionalità:</strong><ul><li><strong>Integrazioni</strong> — callback per HuggingFace Trainer / TRL, hook <strong>wandb</strong> (anche offline) e API manuale</li><li><strong>Scritture fail-safe</strong> — atomiche, con throttling, serie decimate per i grafici, best/media/media mobile per metrica e pulizia automatica dei vecchi file</li><li><strong>CLI</strong> — <code>python -m runstatus show --watch</code> mostra avanzamento, sparkline ed eventi nel terminale</li></ul>Solo libreria standard (<code>transformers</code> e <code>wandb</code> opzionali). È la base del monitoraggio di ClusterControl.',
+		githubUrl: 'https://github.com/GiuseppeBellamacina/runstatus'
+	},
+	{
+		title: 'cosmic-plugins',
+		importance: 2,
+		description:
+			'My <strong>Claude Code plugin marketplace</strong>: a set of plugins that make working with the agent more visible and controllable.<br><strong>Plugins:</strong><ul><li><strong>omniboard</strong> — live, editable plan board and session statistics</li><li><strong>prompt-queue</strong> — queue or interrupt messages sent while Claude works</li><li><strong>setup-sync</strong> — move your whole Claude Code setup to a new machine</li><li><strong>pr-review-helper</strong> — find unreviewed PRs and post reviews you confirm first</li><li><strong>sound-alerts</strong>, <strong>downtime</strong>, <strong>session-manager</strong>, <strong>plugin-presets</strong> — notification sounds, things to do while Claude works, session management and switchable presets</li></ul>Install with <code>/plugin marketplace add GiuseppeBellamacina/cosmic-plugins</code>. Also ships <strong>cosmic-skills</strong>: an epic flow (epic + sub-issues + branches) and a plugin updater.',
+		techTags: ['TypeScript', 'Claude Code', 'Plugins', 'Node.js', 'AI Agents'],
+		descriptionIt:
+			"Il mio <strong>marketplace di plugin per Claude Code</strong>: un insieme di plugin che rendono il lavoro con l'agente più visibile e controllabile.<br><strong>Plugin:</strong><ul><li><strong>omniboard</strong> — board del piano modificabile dal vivo e statistiche di sessione</li><li><strong>prompt-queue</strong> — accoda o interrompi i messaggi inviati mentre Claude lavora</li><li><strong>setup-sync</strong> — sposta tutto il tuo setup di Claude Code su una nuova macchina</li><li><strong>pr-review-helper</strong> — trova PR senza review e pubblica review che confermi prima</li><li><strong>sound-alerts</strong>, <strong>downtime</strong>, <strong>session-manager</strong>, <strong>plugin-presets</strong> — suoni di notifica, qualcosa da fare mentre Claude lavora, gestione delle sessioni e preset commutabili</li></ul>Si installa con <code>/plugin marketplace add GiuseppeBellamacina/cosmic-plugins</code>. Include anche <strong>cosmic-skills</strong>: un flusso a epiche (epic + sub-issue + branch) e un aggiornatore di plugin.",
+		githubUrl: 'https://github.com/GiuseppeBellamacina/cosmic-plugins',
+		image: '/assets/projects/cosmic-plugins.webp'
 	},
 	{
 		title: 'profile-forge',
