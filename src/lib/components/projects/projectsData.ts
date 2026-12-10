@@ -165,7 +165,8 @@ export const projects: Project[] = [
 			'Traduzione neuro-simbolica <strong>Text-to-Gloss</strong>: un piccolo LLM (<strong>Qwen2.5-0.5B</strong>) impara a trasformare frasi inglesi in <strong>sequenze di glosse ASL</strong>.<br><strong>Idee chiave:</strong><ul><li><strong>Decoding vincolato</strong> — un <code>LogitsProcessor</code> basato su un <strong>Trie</strong> di token a doppia radice maschera ogni token che non è una glossa, così il modello può generare solo glosse valide (~15K vocaboli)</li><li>Reinforcement learning con <strong>GRPO</strong> e <strong>reward deterministiche basate su regole</strong> (ROUGE-L, BLEU-4, ordine delle glosse, verifier scaling ispirato a RECIPE, formato, ripetizioni) — nessun reward model neurale</li><li>Pipeline <strong>SFT → GRPO</strong> con LoRA / QLoRA a 4 bit, in ~11 GB di VRAM</li></ul><strong>Setup di ricerca:</strong> matrice di ablation a 15 celle (baseline, SFT, GRPO, ablation su reward/loss/decoding), quattro dataset (ASLG-PC12, RWTH-PHOENIX-Weather 2014T, WOS-46985, CoNLL-2003), pipeline su cluster SLURM con monitoraggio live, logging W&B e suite pytest.',
 		githubUrl: 'https://github.com/GiuseppeBellamacina/neuro_symbolic_t2g',
 		image: '/assets/projects/neuro-t2g.webp',
-		isWip: true
+		isWip: true,
+		aiCover: true
 	},
 	{
 		title: 'ATLAS',
@@ -176,7 +177,8 @@ export const projects: Project[] = [
 		descriptionIt:
 			"<strong>Agent Telegram Link &amp; Alert System</strong>: un bridge bidirezionale tra un bot <strong>Telegram</strong> e un agente di coding <strong>OpenCode</strong> locale, per guidare e monitorare gli agenti dal telefono.<br><strong>Funzionalità:</strong><ul><li><strong>Proxy</strong> — i messaggi Telegram diventano prompt per l'agente; le risposte tornano indietro quando la sessione va in idle (stream SSE <code>/event</code>)</li><li><strong>Human-in-the-loop</strong> — richieste di permesso e domande a scelta multipla dell'agente diventano tastiere inline Telegram (consenti una volta / sempre / nega, risposte multi-domanda)</li><li><strong>Daemon watchdog</strong> — avvisi sui cambi di stato e sugli errori degli agenti, con emoji per agente</li><li><strong>Comandi slash</strong> — plugin auto-registranti per stato, attività, costi, log, report git, commit, review, build/test, screenshot (Playwright)</li><li><strong>Notifiche di fine task</strong> — report dettagliati con branch/commit git rilevati automaticamente e durata misurata</li></ul>Python puro con threading e <code>requests</code>, senza framework asincroni.",
 		githubUrl: 'https://github.com/GiuseppeBellamacina/atlas',
-		image: '/assets/projects/atlas.webp'
+		image: '/assets/projects/atlas.webp',
+		aiCover: true
 	},
 	{
 		title: 'Render Multi-Service Manager',

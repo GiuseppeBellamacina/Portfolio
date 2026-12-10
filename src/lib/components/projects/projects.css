@@ -799,7 +799,7 @@
 	cursor: help;
 }
 .ai-chip-carousel {
-	top: 3rem;
+	bottom: 1rem;
 	right: 1rem;
 }
 .ai-chip-tile {
