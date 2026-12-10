@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
+	import { packMosaic } from './mosaicPack';
 	import { t, lang } from '$lib/i18n';
 	import { getProjects, cardGradients, type Project } from './projectsData';
 	import './projects.css';
@@ -363,6 +364,29 @@
 	}
 	let mosaic = $derived.by(() => (viewMode === 'grid' ? (mosaicCache ??= buildMosaic()) : []));
 
+	// The tiles are placed by hand for the number of columns the grid has right now (measured, it
+	// follows the width), so the mosaic has no holes; until it is measured the CSS flow is used
+	let gridEl = $state<HTMLElement>();
+	let gridCols = $state(0);
+	$effect(() => {
+		if (!gridEl) return;
+		const el = gridEl;
+		const measure = () =>
+			(gridCols = getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length);
+		measure();
+		const ro = new ResizeObserver(measure);
+		ro.observe(el);
+		return () => ro.disconnect();
+	});
+	let placedMosaic = $derived(
+		gridCols
+			? packMosaic(
+					mosaic.map((t) => ({ item: t, size: t.size })),
+					gridCols
+				)
+			: null
+	);
+
 	// ─── Expand state (grid view) ───────────────────────────────────────────────
 	// Store the index so the panel reacts to language changes via $derived
 	let expandedProjectIndex = $state<number | null>(null);
@@ -605,10 +629,13 @@
 		</div>
 	{:else}
 		<!-- All projects: an irregular mosaic, the highlights are the biggest tiles -->
-		<div class="grid-container">
-			{#each mosaic as { project, size }}
+		<div class="grid-container" bind:this={gridEl}>
+			{#each placedMosaic ?? mosaic.map( (t) => ({ item: t, x: -1, y: 0, w: 0, h: 0 }) ) as { item: { project, size }, x, y, w, h } (project.title)}
 				<button
 					class="pcard size-{size}"
+					style={x < 0
+						? undefined
+						: `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`}
 					class:is-featured={project.importance === 3}
 					onclick={() => onGridCardClick(project)}
 				>

@@ -656,7 +656,7 @@
 }
 .pcard.size-m {
 	grid-column: span 2;
-	grid-row: span 3;
+	grid-row: span 4;
 }
 .pcard.size-l {
 	grid-column: span 3;
