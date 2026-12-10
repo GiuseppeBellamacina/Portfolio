@@ -110,6 +110,7 @@ const translations = {
 		proj_winner: '🏆 Winner',
 		proj_hackathonWinner: '🏆 Hackathon Winner',
 		proj_wip: 'Work in progress',
+		proj_aiCover: 'AI-generated cover',
 		proj_stars: 'stars',
 
 		// Contact
@@ -267,6 +268,7 @@ const translations = {
 		proj_winner: '🏆 Vincitore',
 		proj_hackathonWinner: '🏆 Vincitore Hackathon',
 		proj_wip: 'Lavori in corso',
+		proj_aiCover: 'Copertina generata con AI',
 		proj_stars: 'stelle',
 
 		// Contact

@@ -782,3 +782,31 @@
 		transform: translate(-50%, 0) scale(1);
 	}
 }
+
+/* Marks a cover made with an image generator (Project.aiCover); the tooltip carries the full text */
+.ai-chip {
+	position: absolute;
+	z-index: 2;
+	font-size: 0.62rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	padding: 2px 8px;
+	border-radius: var(--radius-pill);
+	color: rgba(255, 255, 255, 0.85);
+	background: rgba(10, 12, 24, 0.72);
+	backdrop-filter: blur(8px);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	cursor: help;
+}
+.ai-chip-carousel {
+	top: 3rem;
+	right: 1rem;
+}
+.ai-chip-tile {
+	top: 0.6rem;
+	left: 0.6rem;
+}
+.ai-chip-panel {
+	bottom: 0.75rem;
+	right: 0.9rem;
+}

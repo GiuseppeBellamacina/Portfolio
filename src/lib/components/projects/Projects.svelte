@@ -529,6 +529,13 @@
 					{#if project.isHackathonWinner}
 						<span class="carousel-badge">🏆 {$t.proj_winner}</span>
 					{/if}
+					{#if project.aiCover}
+						<span
+							class="ai-chip ai-chip-carousel"
+							title={$t.proj_aiCover}
+							aria-label={$t.proj_aiCover}>✨ AI</span
+						>
+					{/if}
 					{#if project.starsLoaded && project.stars !== undefined && project.stars > 0}
 						<span class="carousel-stars">★ {project.stars}</span>
 					{/if}
@@ -616,6 +623,11 @@
 					{:else if project.isHackathonWinner}
 						<span class="pcard-flag">🏆</span>
 					{/if}
+					{#if project.aiCover}
+						<span class="ai-chip ai-chip-tile" title={$t.proj_aiCover} aria-label={$t.proj_aiCover}
+							>✨ AI</span
+						>
+					{/if}
 					<span class="pcard-body">
 						<span class="pcard-title">{project.title}</span>
 						<span class="pcard-sum">{summary(project.description)}</span>
@@ -647,6 +659,11 @@
 					<button class="exp-close" onclick={closePanel} aria-label="Close">✕</button>
 					{#if expandedProject.isHackathonWinner}
 						<span class="exp-trophy">{$t.proj_hackathonWinner}</span>
+					{/if}
+					{#if expandedProject.aiCover}
+						<span class="ai-chip ai-chip-panel" title={$t.proj_aiCover} aria-label={$t.proj_aiCover}
+							>✨ {$t.proj_aiCover}</span
+						>
 					{/if}
 					<div class="exp-title-area">
 						<h3 class="exp-title">{expandedProject.title}</h3>
