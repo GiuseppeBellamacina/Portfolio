@@ -292,12 +292,12 @@
 					{$t.hero_downloadCV}
 				{/if}
 			</a>
-			<a href="https://github.com/GiuseppeBellamacina" target="_blank" class="btn btn-secondary">
-				<i class="fab fa-github"></i> GitHub
-			</a>
 		</div>
 
 		<div class="social-links hero-stagger s5">
+			<a href="https://github.com/GiuseppeBellamacina" target="_blank" title="GitHub">
+				<i class="fab fa-github"></i>
+			</a>
 			<a
 				href="https://www.linkedin.com/in/giuseppe-bellamacina-739b03204/"
 				target="_blank"
@@ -307,9 +307,6 @@
 			</a>
 			<a href="https://www.instagram.com/giuseppe_bellamacina/" target="_blank" title="Instagram">
 				<i class="fab fa-instagram"></i>
-			</a>
-			<a href="https://github.com/GiuseppeBellamacina" target="_blank" title="GitHub">
-				<i class="fab fa-github"></i>
 			</a>
 		</div>
 	</div>

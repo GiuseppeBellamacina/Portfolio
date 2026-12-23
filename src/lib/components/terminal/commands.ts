@@ -154,15 +154,11 @@ const skillsCommand: CommandHandler = () => [
 const contactCommand: CommandHandler = () => [
 	{
 		type: 'html',
-		text: '📧 <a href="mailto:bellamacina50@gmail.com">bellamacina50@gmail.com</a>'
+		text: '🐙 <a href="https://github.com/GiuseppeBellamacina" target="_blank" rel="noopener noreferrer">GitHub</a>'
 	},
 	{
 		type: 'html',
 		text: '💼 <a href="https://www.linkedin.com/in/giuseppe-bellamacina-739b03204/" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
-	},
-	{
-		type: 'html',
-		text: '🐙 <a href="https://github.com/GiuseppeBellamacina" target="_blank" rel="noopener noreferrer">GitHub</a>'
 	}
 ];
 
@@ -171,15 +167,15 @@ const projectsCommand: CommandHandler = () => [...projectEntries];
 const socialsCommand: CommandHandler = () => [
 	{
 		type: 'html',
+		text: '🐙 <a href="https://github.com/GiuseppeBellamacina" target="_blank" rel="noopener noreferrer">GitHub</a>'
+	},
+	{
+		type: 'html',
 		text: '💼 <a href="https://www.linkedin.com/in/giuseppe-bellamacina-739b03204/" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
 	},
 	{
 		type: 'html',
 		text: '📸 <a href="https://www.instagram.com/giuseppe_bellamacina/" target="_blank" rel="noopener noreferrer">Instagram</a>'
-	},
-	{
-		type: 'html',
-		text: '🐙 <a href="https://github.com/GiuseppeBellamacina" target="_blank" rel="noopener noreferrer">GitHub</a>'
 	}
 ];
 
@@ -424,7 +420,7 @@ const themesCommand: CommandHandler = ({ tr }) => [
 	{ type: 'output', text: tr.term_themesTitle },
 	{
 		type: 'html',
-		text: '<span class="cmd-name">default</span>                🌌 Automatic (random variant)'
+		text: '<span class="cmd-name">default</span>                🌌 Automatic day/night'
 	},
 	{
 		type: 'html',

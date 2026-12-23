@@ -212,7 +212,6 @@ This project is open source and available under the [MIT License](LICENSE).
 Giuseppe Bellamacina
 
 - GitHub: [@GiuseppeBellamacina](https://github.com/GiuseppeBellamacina)
-- Email: [g.bellamacina@gmail.com](mailto:g.bellamacina@gmail.com)
 - LinkedIn: [Giuseppe Bellamacina](https://www.linkedin.com/in/giuseppe-bellamacina/)
 
 ---
