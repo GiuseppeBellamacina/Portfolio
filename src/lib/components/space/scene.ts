@@ -1,13 +1,12 @@
-// The trip, one place per section. The hero and About stay inside the galaxy, going down to one star
-// of its arm; then the camera leaves it and everything lies ahead along +y, up to the black hole.
+// The trip, one place per section. The hero and About stay inside the galaxy, going down into
+// one of its arms; then the camera leaves it and everything lies ahead along +y, up to the black hole.
 import { KIND, type Body, type Scene } from './engine';
 import type { Leg } from './journey';
-import { add, basis, between, scale, type V3 } from './math';
+import { add, basis, between, cross, scale, sub, type V3 } from './math';
 import { travel, view, type Place } from './places';
 
 export interface SkyState {
 	leg: Leg;
-	time: number;
 	/** Centre of the hero's photo on screen, -1..1 */
 	hero: [number, number];
 	/** Phones and touch screens */
@@ -16,10 +15,14 @@ export interface SkyState {
 	sel: number;
 }
 
-const STAR: V3 = [0.5, -0.32, 0.01];
+const ARM: V3 = [0.5, -0.32, 0.01];
 const NEBULA: V3 = [0.5, 8, 1.1];
 const SYSTEM: V3 = [2, 18, 0.2];
 const SUN = add(SYSTEM, [-3.4, 5, 1.9]);
+const GIANT = add(SYSTEM, [3.1, -1.2, -0.75]);
+const WORLD = add(SYSTEM, [-3, -0.6, -1]);
+/** Both planets and the asteroid belt circle the sun on one plane, as in a real system */
+const ORBITS = cross(sub(WORLD, SUN), sub(GIANT, SUN));
 const CLUSTERS: V3 = [0, 29, 1.4];
 
 // The hole lies on the camera's line of sight in the skills section, so flying to it means
@@ -36,7 +39,7 @@ const HOLE = add(skillsCamera.pos, scale(skillsCamera.fwd, FLIGHT));
 /** Size of the hole's radius in the world */
 const HOLE_RADIUS = 0.4;
 
-export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
+export function scene({ leg, hero, light, sel }: SkyState): Scene {
 	const narrow = innerWidth < 960;
 	const arrival = narrow
 		? view(HOLE, 11, 0.16, { roll: -0.27, center: [0, 0.42] })
@@ -44,7 +47,7 @@ export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 	const places: Place[] = [
 		{ top: view([0, 0, 0], light ? 3.3 : 1.62, light ? 0.8 : 0.72, { center: hero }), dim: 1 },
 		{
-			top: view(STAR, 0.42, 0.62, { center: narrow ? [0.6, -0.7] : [0.1, -0.72] }),
+			top: view(ARM, 0.42, 0.62, { center: narrow ? [0.6, -0.7] : [0.1, -0.72] }),
 			bottom: { dist: 0.32, el: 0.55 },
 			dim: 0.6
 		},
@@ -53,7 +56,17 @@ export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 			bottom: { dist: 1.9, roll: -0.2, target: add(NEBULA, [-0.4, 0.4, 0.1]) },
 			dim: 0.55
 		},
-		{ top: view(SYSTEM, 6.2, 0.24), bottom: { el: 0.16 }, dim: 0.85 },
+		{
+			// A phone is too narrow for the whole system: it sees the sun and its belt, above the title.
+			// It aims beside the sun, or the way to the clusters would graze it
+			top: narrow
+				? view(add(SUN, [2.6, 0, 0]), 17, 0.24, {
+						center: [0.45 + (0.37 * innerHeight) / innerWidth, 0.56]
+					})
+				: view(SYSTEM, 6.2, 0.24),
+			bottom: { el: 0.16 },
+			dim: 0.85
+		},
 		{ top: skillsView, dim: 0.8 },
 		{ top: arrival, dim: narrow ? 0.75 : 1 }
 	];
@@ -62,13 +75,12 @@ export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 	/** How much of the flight to the hole is behind us */
 	const flown = leg.from < 4 ? 0 : leg.from === 4 ? leg.travel : 1;
 	const bodies: Body[] = [];
-	if (at(1) > 0.01) bodies.push({ kind: 1, at: STAR, radius: 0.0075, tone: 0.2, weight: at(1) });
 	if (system > 0.01)
 		bodies.push(
 			{ kind: 1, at: SUN, radius: 0.42, tone: 0.22, weight: system },
 			{
 				kind: 2,
-				at: add(SYSTEM, [3.1, -1.2, -0.75]),
+				at: GIANT,
 				radius: 0.72,
 				tone: 0.42,
 				seed: 2,
@@ -79,7 +91,7 @@ export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 			},
 			{
 				kind: 3,
-				at: add(SYSTEM, [-3.2 + 0.2 * Math.cos(time * 0.05), -0.6, -1.0]),
+				at: WORLD,
 				radius: 0.34,
 				tone: 0.3,
 				seed: 5,
@@ -108,7 +120,7 @@ export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 			{ kind: KIND.field, count: 30_000, gain: 1.8 - 1.2 * at(0) },
 			{ kind: KIND.galaxy, count: 350_000, gain: at(0, 1) },
 			{ kind: KIND.nebula, count: 90_000, gain: 1.5 * at(2), at: NEBULA },
-			{ kind: KIND.belt, count: 60_000, gain: system, at: SYSTEM },
+			{ kind: KIND.belt, count: 60_000, gain: system, at: SUN, axis: ORBITS },
 			{ kind: KIND.clusters, count: 60_000, gain: at(4), at: CLUSTERS, size: 1.15 }
 		],
 		bodies

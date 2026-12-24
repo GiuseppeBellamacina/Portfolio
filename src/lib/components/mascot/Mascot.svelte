@@ -81,7 +81,7 @@
 	// Font size of the strip's text, by how long the line is (its box has a fixed height)
 	let fit = $derived.by(() => {
 		const n = runs.reduce((sum, r) => sum + r.text.length, 0);
-		return n <= 70 ? 'fit-l' : n <= 115 ? 'fit-m' : 'fit-s';
+		return n <= 60 ? 'fit-l' : n <= 70 ? 'fit-m' : 'fit-s';
 	});
 	let speaking = $state(false);
 	/** Short scream shown while it flies, when normal lines are held back */

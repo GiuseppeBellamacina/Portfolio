@@ -7,13 +7,15 @@ The site is one trip through space, from the galaxy in the hero to the black hol
 | Section    | Place                                   | What the scroll does               |
 | ---------- | --------------------------------------- | ---------------------------------- |
 | Hero       | The galaxy, with the photo at its heart | The first gesture takes off, 2.1 s |
-| About      | One star in the galaxy's arm            | Zooms in                           |
+| About      | One of the galaxy's arms                | Zooms in                           |
 | Experience | A nebula                                | Two trails grow through time       |
-| Projects   | A sun and its planets                   | Passes by                          |
+| Projects   | A sun, its asteroid belt and planets    | Passes by                          |
 | Skills     | Star clusters, one per category         | The black hole appears, far away   |
 | Contacts   | The black hole                          | You fly all the way to it          |
 
 Nothing in the sky fades in from nowhere: a new place is reached by moving the camera.
+
+Everything in the sky must make physical sense: what orbits has something to orbit, light comes from the sun of that place, and orbits of one system share a plane.
 
 ## Colour
 

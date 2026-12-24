@@ -14,7 +14,7 @@ struct Lay {
   off: vec3f, kind: f32,
   gain: f32, sel: f32, size: f32,
   pulse: vec4f, // origin xyz, radius (negative: none)
-  scale: vec4f, // x: size of the place in the world
+  scale: vec4f, // x: size of the place in the world, yzw: axis of its orbits
 }
 struct Pal { c: array<vec4f, 12>, space: vec4f }
 @group(0) @binding(0) var<uniform> cam: Cam;
@@ -96,15 +96,25 @@ fn nebulaStar(ii: u32) -> Star {
   return s;
 }
 
-// Belt of small bodies on Keplerian orbits
+// Asteroid belt around the sun: each rock on its own Keplerian orbit, a little oval and a little
+// tilted, with the gaps a giant planet clears at certain distances
 fn beltStar(ii: u32) -> Star {
   let a = rnd(ii, 0u); let e = rnd(ii, 1u);
   let g = gauss3(ii, 2u);
-  let r = select(1.75 + g.x * 0.13, 2.7 + g.x * 0.3, a.y > 0.6);
-  let phi = a.x * 2.0 * PI + cam.time * 0.1 / pow(r, 1.5);
+  let c = rnd(ii, 5u);
+  var orbit = 2.75 + g.x * 0.3;
+  for (var k = 0; k < 3; k++) {
+    let away = orbit - array<f32, 3>(2.42, 2.78, 3.1)[k];
+    orbit += sign(away) * 0.05 * exp(-away * away / 0.004);
+  }
+  let phi = a.x * 2.0 * PI + cam.time * 0.12 / pow(orbit, 1.5);
+  let r = orbit * (1.0 - 0.04 * abs(g.z) * cos(phi - c.x * 2.0 * PI));
+  let up = normalize(lay.scale.yzw);
+  let u = normalize(cross(up, vec3f(0.0, 1.0, 0.3)));
   var s: Star;
-  s.p = vec3f(r * cos(phi), r * sin(phi), g.y * 0.03 * r);
-  s.lum = pow(e.x, 5.0);
+  s.p = r * (u * cos(phi) + cross(up, u) * sin(phi) + up * g.y * 0.05 * sin(phi - c.y * 2.0 * PI));
+  // lit by the sun: the farther, the dimmer
+  s.lum = pow(e.x, 6.0) * 7.5 / (r * r);
   s.tone = 0.25 + 0.6 * a.z;
   return s;
 }

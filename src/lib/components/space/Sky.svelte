@@ -48,7 +48,7 @@
 			canvas,
 			light,
 			still,
-			scene: (time) => scene({ leg: journey.now, time, hero: heroCentre(), light, sel }),
+			scene: () => scene({ leg: journey.now, hero: heroCentre(), light, sel }),
 			onFail: () => void fallBack()
 		});
 		// The page opens on a sky that is already there

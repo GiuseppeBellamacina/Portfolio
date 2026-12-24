@@ -36,6 +36,8 @@ export interface Layer {
 	size?: number;
 	/** How big the place is in the world (1: as designed) */
 	scale?: number;
+	/** What its orbits turn around, any length (straight up if missing) */
+	axis?: V3;
 }
 export interface Body {
 	/** 1 sun, 2 banded planet, 3 world, 4 black hole */
@@ -69,7 +71,7 @@ export interface SpaceOptions {
 	canvas: HTMLCanvasElement;
 	light: boolean;
 	still: boolean;
-	scene: (time: number) => Scene;
+	scene: () => Scene;
 	onFail: () => void;
 }
 
@@ -214,7 +216,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 
 		let active: { draw: Draw; count: number }[] = [];
 		function update(dt: number) {
-			const s = scene(time);
+			const s = scene();
 			if (s.hole && !holeAsked) buildHole().catch(fail);
 			holeSeen = !!hole && !!s.bodies?.some((x) => x.kind === 4);
 			const v = s.view;
@@ -278,7 +280,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 							sel: s.sel ?? -1,
 							size: l.size ?? 1,
 							pulse: wave,
-							scale: [l.scale ?? 1, 0, 0, 0]
+							scale: [l.scale ?? 1, ...(l.axis ?? [0, 0, 1])]
 						}
 					});
 					return { draw: draws[i]!, count };

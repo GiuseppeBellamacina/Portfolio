@@ -176,9 +176,11 @@
 	min-width: 0;
 	height: calc(100% - 16px);
 	display: flex;
-	align-items: center;
-	overflow: hidden;
-	padding: 0.3rem 1.9rem 0.3rem 0.7rem;
+	/* The few very long lines scroll, from their first word */
+	align-items: safe center;
+	overflow: hidden auto;
+	scrollbar-width: none;
+	padding: 0 1.9rem 0 0.7rem;
 	border-radius: 4px;
 	background: #f4f5f8;
 	color: #14151c;
