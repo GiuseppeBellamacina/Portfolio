@@ -17,7 +17,7 @@ export const anchors: Record<SectionId, Anchor> = {
 	experience: { side: 'left', y: 0.55 },
 	projects: { side: 'right', y: 0.22 },
 	skills: { side: 'left', y: 0.68 },
-	contact: { side: 'right', y: 0.42 }
+	contact: { side: 'right', y: 0.8 }
 };
 
 export type Line = { text: string; face: Expression };

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Giuseppe Bellamacina's personal portfolio: a single-page, cyberpunk-themed SvelteKit site, statically prerendered and deployed to Vercel.
+Giuseppe Bellamacina's personal portfolio: a single-page SvelteKit site told as one trip through space, statically prerendered and deployed to Vercel. The visual rules are in `DESIGN.md`: read it before changing how anything looks.
 
 ## Commands
 
@@ -21,7 +21,7 @@ bun run format          # prettier --write .
 bun run format:check
 ```
 
-There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the only verification commands, mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
+There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
 
 ### Asset scripts
 
@@ -45,7 +45,7 @@ bun scripts/subset-fontawesome.mjs    # regenerate the self-hosted Font Awesome 
 
 ### Single-page structure
 
-The whole site is one route: `src/routes/+page.svelte` sequentially mounts every section (`Navbar`, `Hero`, `About`, `Experience`, `Projects`, `Skills`, `Contact`, `Footer`) plus global chrome (`ScrollProgress`, `BackToTop`). `src/routes/+layout.ts` sets `prerender = true` — the whole app builds to static HTML (via `adapter-vercel`, `nodejs22.x` runtime only for what can't prerender, e.g. `sitemap.xml/+server.ts`).
+The whole site is one route: `src/routes/+page.svelte` mounts the sky (`Sky`), the `Navbar`, every section (`Hero`, `About`, `Experience`, `Projects`, `Skills`, `Contact`) and what floats over them (`TerminalDock`, `TuriFx`, `Mascot`). `src/routes/+layout.ts` sets `prerender = true` — the whole app builds to static HTML (via `adapter-vercel`, `nodejs22.x` runtime only for what can't prerender, e.g. `sitemap.xml/+server.ts`).
 
 Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`, `<name>.css`, and colocated logic/data modules (e.g. `hero/typingEffect.ts`, `hero/gpgpuParticles.ts`, `hero/heroData.ts`). Keep new component logic and data inside that component's folder rather than a shared/global location; put static content in a `*Data.ts` file next to the component.
 
@@ -61,27 +61,36 @@ Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`,
 
 `src/lib/components/terminal/commands.ts` is a command registry: each command is a pure `CommandHandler` over a `CommandContext` (history/input operations are injected, not owned by the handler). A handler returns `HistoryEntry[]` for a synchronous result, or `'async'` when it drives output itself over time via `ctx.pushLine(s)`/`ctx.lockInput` (see `playRandomSong` for the pattern: lock input, push lines with delays, unlock, refocus). Command data (projects, songs, bio) lives in `terminalData.ts`.
 
-### Heavy visual effects: lazy-loaded and pausable
+The panel is `TerminalDock.svelte`; `dock.ts` holds whether it is on screen. By itself it opens beside the bio on windows ≥1100px; opening or closing it by hand (`askTerminal`/`closeDock`) wins until the next choice. Below 1100px it is full screen and only opens on request. `Mascot.svelte` reads the panel's box and glides Turi onto its top edge: never move the mascot with CSS, only through `baseAnchor()`.
 
-Canvas/WebGL-heavy modules (`hero/gpgpuParticles.ts` — GPGPU particles, dynamically `import('three')` so three.js isn't in the main bundle; `about/neuralNetwork.ts`; `skills/skillsConstellation.ts`; `experience/binaryRain.ts`; `seasonal/*Effect.svelte`) are:
+### The sky (`src/lib/components/space/`)
 
-- mounted through `LazySection.svelte`, which only loads the component once an `IntersectionObserver` fires (viewport-based, `rootMargin` configurable) — use this wrapper for any new heavy/offscreen effect rather than importing it eagerly;
-- paused when the tab is hidden (`document.visibilitychange` toggles a `tab-hidden` class on `<body>` in the root layout — effects should respect it or their own pause logic);
-- gated on `prefers-reduced-motion` where the effect is purely decorative (see `sectionSnap.ts`'s `REDUCED_MOTION` check and `+page.svelte`'s parallax setup).
+One fixed WebGPU canvas (vgpu) behind the whole page. `journey.ts` turns the scroll into "leaving section N, this far to the next"; `scene.ts` says where the camera is and what is around it, one place per section; `engine.ts` draws it (stars → gas → suns, planets and black hole → bloom → tone map).
 
-### Hero scroll-snap
+- Colours come only from the theme (`--galaxy-c1..12`, `--bg-dark`), re-read when `<body>`'s class or style changes. A new place must use them too.
+- The black hole is an object of the scene, seen from afar at the end of Skills. Its light paths are traced once into textures (`hole/`), then shaded each frame; it is built when the Projects section begins.
+- `engine.ts` lowers the quality by itself when frames take more than 26 ms, stops with the tab hidden and stands still with `prefers-reduced-motion`.
+- Without WebGPU, `Sky.svelte` falls back to the three.js galaxy (`hero/gpgpuParticles.ts`) in the hero and a still CSS sky elsewhere.
+- No other section draws its own background effect: the sky reacts instead (`sky-pulse` and `skills-category` window events).
 
-`src/lib/components/sectionSnap.ts` implements a custom, hero-only scroll lock: while the viewport is within the Hero section, any wheel/touch/key scroll gesture is intercepted and smoothly snaps straight to the About section; once past the Hero, scrolling is unlocked and normal. This is deliberately hand-rolled (not a scroll-snap CSS/library) to allow the asymmetric behavior (locked in Hero, free everywhere else) and reduced-motion fallback (instant jump instead of animation).
+### Timeline
+
+`experience/timeline.ts` is pure: `SPANS` (one per entry of `experienceData.ts`, same order), a time scale that stretches until the cards fit, and the shape of the two trails. Adding an entry means adding its span, then running `bun scripts/check-timeline.ts`.
+
+### Hero take-off
+
+`src/lib/components/sectionSnap.ts`: at the top of the page the first scroll down becomes a 2.1 s flight to About. Scrolling up or Esc hands the page back; everywhere else scrolling is the browser's. Off with reduced motion.
 
 ### Assets
 
 - Skill icons → `static/assets/icons/`, project screenshots → `static/assets/projects/`, favicons → `static/favicons/`, self-hosted fonts + generated FA subset → `static/fonts/`.
 - Adding a skill: add the icon asset, run `optimize-assets.mjs --apply --icons`, then update `skills/skillsData.ts`.
-- Adding a project: add the screenshot, run `optimize-assets.mjs --apply --to-webp --projects`, then update `projects/projectsData.ts` and, if relevant, the terminal's project entries in `terminal/terminalData.ts`.
+- Adding a project: add the screenshot, run `optimize-assets.mjs --apply --to-webp --projects`, then update `projects/projectsData.ts` (star counts come from one GitHub call that lists all of the owner's repositories, cached for an hour) and, if relevant, the terminal's project entries in `terminal/terminalData.ts`.
 
 ## Conventions
 
 - Svelte 5 runes (`$state`, `$derived`, `$effect`, `$props`) in all components — no legacy `export let`/reactive-statement style.
 - Tabs, Prettier (`prettier-plugin-svelte`), single quotes, no trailing commas, 100-char print width — enforced by `bun run format:check` in CI, not just convention.
+- Component styles use native CSS nesting under the section's class; shared tokens live on `body` in `src/app.css`.
 - Code comments in English even though UI copy is bilingual (en/it).
 - Preserve accessibility (ARIA labels, keyboard nav, skip link), effect cleanup, and offscreen/hidden-tab pausing when touching any animation code.

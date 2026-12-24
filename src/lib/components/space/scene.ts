@@ -34,7 +34,7 @@ const HOLE_RADIUS = 0.4;
 export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 	const narrow = innerWidth < 960;
 	const arrival = narrow
-		? view(HOLE, 7.6, 0.16, { roll: -0.27, center: [0, 0.34] })
+		? view(HOLE, 11, 0.16, { roll: -0.27, center: [0, 0.42] })
 		: view(HOLE, 4.35, 0.16, { roll: -0.27, center: [0.72, 0.3] });
 	const places: Place[] = [
 		{ top: view([0, 0, 0], light ? 3.3 : 1.62, light ? 0.8 : 0.72, { center: hero }), dim: 1 },

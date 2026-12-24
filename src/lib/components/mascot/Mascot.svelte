@@ -366,14 +366,17 @@
 			if (!covered) return spot;
 		}
 		// The terminal is open on his side: he stands on its top edge, clear of it and of the text
-		if (perch && (placed || compact || anchors[section].side === 'right'))
+		if (perch && (placed || anchors[section].side === 'right'))
 			return { x: b.width - margin - 56, y: perch.top - size * 0.4 };
-		// Below ~1360px the content leaves no side margin: park in the bottom-left corner
-		if (compact) return { x: margin, y: innerHeight - margin - 12 };
+		// His feet stay above the page's last line
+		const floor = innerHeight - size * 0.45 - 62;
+		// Tablets leave no side margin: the bottom-right corner, the words are on the left
+		if (innerWidth < 1100) return { x: b.width - margin, y: floor };
 		const a = anchors[section];
 		return {
-			x: a.side === 'right' ? document.documentElement.clientWidth - margin : margin,
-			y: Math.max(NAV_H + radius + 90, innerHeight * a.y)
+			// On the right with room for what circles him
+			x: a.side === 'right' ? document.documentElement.clientWidth - margin - 24 : margin,
+			y: Math.min(floor, Math.max(NAV_H + radius + 90, innerHeight * a.y))
 		};
 	}
 
@@ -468,8 +471,8 @@
 			// Decided once, so the bubble doesn't flip sides as a line grows or the bots bob
 			duoBelow ??= sp.y - half - 150 < NAV_H + 8;
 			if (duoBelow) y = sp.y + half + 4;
-		} else if (y < NAV_H + 8) {
-			// No room above: beside it, on the side facing the page
+		} else if (y < NAV_H + 8 || (section === 'home' && onLeft)) {
+			// No room above, or the profile photo is there: beside it, on the side facing the page
 			edge = onLeft ? sp.x - half - 4 : sp.x + half + 4;
 			y = sp.y - h / 2;
 		}

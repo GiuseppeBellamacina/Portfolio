@@ -1,6 +1,6 @@
 # Giuseppe Bellamacina - Portfolio
 
-A modern, cyberpunk-themed portfolio website showcasing AI/ML engineering projects and skills with immersive visual effects.
+The portfolio of an AI engineer, told as one trip through space: from the galaxy of the opening to the black hole at the end.
 
 🌐 **Live Website**: [Portfolio](https://giuseppebellamacina.com)
 
@@ -8,30 +8,25 @@ A modern, cyberpunk-themed portfolio website showcasing AI/ML engineering projec
 
 ### 🎨 Visual Effects
 
-- **Matrix Rain Animation** - Dynamic character rain effect on the navigation bar
+- **One sky for the whole page** - A single WebGPU scene follows the scroll: the galaxy, one of its stars, a nebula, a planetary system, star clusters and a ray-traced black hole you actually fly to. Without WebGPU, a three.js galaxy and a still sky
+- **Everything follows the theme** - Seasons, night mode and terminal palettes recolour sky, black hole, interface and mascot together
 - **Seasonal Effects System** - Automatic themed animations based on calendar periods:
   - 🎄 **Snow** (Dec 1-30 and Jan 3-6)
   - 🌟 **Summer** (Jun-Aug)
   - 🎆 **New Year** (Dec 31-Jan 2)
 - **Terminal Theme Control** - Seasonal themes can also be selected with the terminal `theme` command
-- **GPGPU Galaxy** - A three.js particle galaxy on the hero (ping-pong float render targets), centred on the profile photo. Phones get a light profile (smaller simulation, 30 fps cap, capped pixel ratio) with a self-abort guard, and fall back to CSS orbs on weak devices
 - **Turi & Arancino, the voxel mascots** - Two three.js voxel bots that guide the visitor (see below)
-- **Neural Network Visualization** - Interactive canvas-based feedforward network with animated impulse propagation
-- **Binary Particle System** - Animated binary digits with neon glow effects
-- **Shooting Stars & Constellations** - Space-themed background animations
-- **Glitch Effects** - Cyberpunk-style text animations and hover effects
+- **Braided timeline** - Two trails on a real time scale, wound together in the years of study and work at once
 
 ### 🚀 Performance
 
-- **Lazy Loading** - Heavy visual effects use IntersectionObserver for viewport-based rendering
-- **GPU Acceleration** - CSS animations use `will-change` and hardware acceleration where appropriate
+- **Quality that adapts** - The sky draws fewer stars when frames take too long, and starts lighter on phones
 - **Pause When Offscreen** - Animations automatically pause when not visible
 - **Optimized Rendering** - Canvas effects are capped at suitable frame rates
 
 ### 📱 Responsive Design
 
 - **Mobile-First Approach** - Responsive across devices
-- **Futuristic Hamburger Menu** - Cyberpunk-styled mobile navigation
 - **Mascot Strip** - On phones Turi lives in a fixed strip under the navbar (its height is reserved through `--turi-strip`), so its lines never cover the page; the project panel, section snap and scroll offsets are adapted to it
 - **Touch-Optimized** - Smooth interactions on mobile devices
 - **Accessibility** - ARIA labels, keyboard navigation support, and semantic HTML
@@ -116,21 +111,18 @@ Dopo aver aggiunto icone Font Awesome, ri-esegui `bun scripts/subset-fontawesome
 │   ├── app.css, app.d.ts, app.html
 │   ├── lib/
 │   │   ├── components/
-│   │   │   ├── hero/        # Hero, typing effect, GPGPU particles
-│   │   │   ├── about/       # About and neural network
-│   │   │   ├── experience/  # Experience and binary rain
-│   │   │   ├── skills/      # Skills and constellation effects
+│   │   │   ├── space/       # The sky: WebGPU scene, scroll journey, black hole
+│   │   │   ├── hero/        # Hero, typing effect, fallback galaxy
+│   │   │   ├── about/       # About
+│   │   │   ├── experience/  # Experience and its timeline
+│   │   │   ├── skills/      # Skills wall
 │   │   │   ├── projects/    # Projects and GitHub integration
-│   │   │   ├── navbar/      # Navigation and matrix effect
+│   │   │   ├── navbar/      # Navigation with the trip's route
 │   │   │   ├── mascot/      # Turi and Arancino: voxel engine, models, lines, behaviour
-│   │   │   ├── terminal/    # Interactive terminal and command data
+│   │   │   ├── terminal/    # Interactive terminal, its panel and command data
 │   │   │   ├── contact/
-│   │   │   ├── footer/
 │   │   │   ├── seasonal/    # SnowEffect, SummerEffect, NewYearEffect
-│   │   │   ├── sectionSnap.ts
-│   │   │   ├── LazySection.svelte
-│   │   │   ├── ScrollProgress.svelte
-│   │   │   └── BackToTop.svelte
+│   │   │   └── sectionSnap.ts   # The take-off from the hero
 │   │   ├── stores/seasonStore.ts
 │   │   └── performance.css, index.ts, cvDownload.ts
 │   └── routes/
@@ -142,6 +134,7 @@ Dopo aver aggiunto icone Font Awesome, ri-esegui `bun scripts/subset-fontawesome
 │   ├── fonts/ and fa-subset.css
 │   └── robots.txt, site.webmanifest, sitemap.xml
 ├── scripts/
+│   ├── check-timeline.ts
 │   ├── optimize-assets.mjs
 │   ├── gen-favicon.mjs
 │   └── subset-fontawesome.mjs
@@ -156,51 +149,50 @@ Dopo aver aggiunto icone Font Awesome, ri-esegui `bun scripts/subset-fontawesome
 
 ### Navbar
 
-Matrix rain, smooth section navigation, active-section highlighting, responsive menu, and backdrop effects.
+Floats, then docks as you scroll. The line under the links is the route of the trip: one stop per section, filled as far as you have travelled.
 
 ### Hero
 
-Typing variations, glitch title animation, cursor blink, profile image, and GPU-accelerated particles.
+Name, role, typing line and profile photo at the heart of the galaxy. The first scroll takes off towards About.
 
 ### About
 
-Canvas-based neural network visualization with layered nodes, animated impulses, trails, and live connections.
+The bio, with the terminal beside it.
 
 ### Projects
 
-Project cards with technology tags, external links, GitHub API star counts, and keyboard-accessible project detail interaction.
+A concave carousel of the highlights and a mosaic of everything, with GitHub star counts read in one call and keyboard-accessible details.
 
 ### Skills
 
-Categorized technology icons with constellation and shooting-star canvas effects, hover states, and animated reveals.
+A moving wall of technologies, filtered by category; the star clusters behind it answer to the filter.
 
 ### Experience
 
-Timeline cards with binary rain background, gradient date styling, and responsive positioning.
+Study on the left, work on the right, on a real time scale. `timeline.ts` keeps the years on the trails and the cards apart; `bun scripts/check-timeline.ts` checks it.
 
 ### Terminal
 
-Interactive terminal backed by a modular command registry, including navigation, project information, CV actions, the `theme` command and `mascot turi|arancino|off`. The first word is the command (green when it exists, red when it does not). On phones the body follows the visible height, so it stays usable with the keyboard up.
+A panel on the right that opens by itself beside the bio and from the `>_` key anywhere else, backed by a modular command registry, including navigation, project information, CV actions, the `theme` command and `mascot turi|arancino|off`. The first word is the command (green when it exists, red when it does not). On phones the body follows the visible height, so it stays usable with the keyboard up.
 
 ### Mascot (Turi and Arancino)
 
 - **Engine** (`mascot/voxelEngine.ts`, `characters.ts`): instanced voxel meshes with 7×5 LED face expressions, a seasonal hat (propeller, santa, nightcap, party, straw; hats keep their colour when the bot is angry), sparks, a rocket and a few extra models (the two helmets and the synth of the DJ scene).
-- **Behaviour** (`Mascot.svelte`): docks next to each section and comments on it, on the project you open, on the experience cards and on the skills; can be carried and thrown (it screams, complains on impact, gets angry if you tap or shake it too much, and on desktop dodges the cursor (or runs from it for a few seconds) when tapped too often in a row); falls asleep when idle; rocket ride (or lift) from the back-to-top button; swaps with the other bot with a little show.
+- **Behaviour** (`Mascot.svelte`): docks next to each section and comments on it, on the project you open, on the experience cards and on the skills; can be carried and thrown (it screams, complains on impact, gets angry if you tap or shake it too much, and on desktop dodges the cursor (or runs from it for a few seconds) when tapped too often in a row); falls asleep when idle; moves aside when the terminal opens; rocket ride (or lift) when you go back to the top; swaps with the other bot with a little show.
 - **Muting**: the × mutes it with a random gag (tape over the mouth, a crossed-out speaker, or powered off: it falls on its side, the propeller stops and it ignores the cursor).
 - **Konami code** (↑↑↓↓←→←→BA): a jump, or a DJ scene with two helmeted bots and a voxel synth.
 - **Lines** (`mascotData.ts`, Italian and English): events have shuffle-bag sets. What it says on a tap or in a quiet spell is chosen by `chatter.ts`: sources compete (its own lines, curiosities and pop culture, ideas, the current section, the season, the other bot); a line already said is strongly discouraged and recovers slowly, a small exhausted set sits out its turn, the source and the topic of the last lines count less, and a section's own lines gain weight the longer you stay in it. The memory lasts until the page is refreshed. It always opens with the same introduction as the guide.
 
 ## 🌟 Performance Optimizations
 
-- IntersectionObserver and lazy sections for viewport-based work
 - RequestAnimationFrame loops for canvas animations
 - Web Animations API for isolated seasonal animations
 - Automatic cleanup and offscreen pausing
 - CSS containment and GPU-friendly effects
 - Debounced scroll handling
-- Lazy GitHub star-count requests
+- One cached GitHub request for all star counts
 - Responsive particle density
-- Light galaxy profile on phones, frame cap and self-abort guard; the mascot engine loads lazily and pauses offscreen
+- The black hole's light paths are traced once, then only shaded; the mascot engine loads lazily and pauses offscreen
 - Static prerendering (SSG) and a self-hosted Font Awesome subset
 
 ## 📄 License

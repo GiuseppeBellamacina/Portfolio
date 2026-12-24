@@ -126,6 +126,8 @@
 			const tilted = (lean: number, draw: () => void) => {
 				for (const p of pens) {
 					p.save();
+					// his body sits a little below the middle of his box
+					p.translate(0, u * 0.09);
 					p.rotate(lean);
 				}
 				draw();
@@ -156,12 +158,12 @@
 			// Home: a small moon on a thin orbit
 			if (home > 0.02)
 				tilted(-0.28, () => {
-					orbit(u * 0.56, u * 0.17, 1, 0.35 * home);
+					orbit(u * 0.48, u * 0.13, 1, 0.35 * home);
 					for (let k = 13; k >= 0; k--) {
 						const a = time * 0.9 - k * 0.07;
 						dot(
-							Math.cos(a) * u * 0.56,
-							Math.sin(a) * u * 0.17,
+							Math.cos(a) * u * 0.48,
+							Math.sin(a) * u * 0.13,
 							u * (k ? 0.012 : 0.026),
 							home * (k ? 0.5 * (1 - k / 14) : 1),
 							near(a)
@@ -215,7 +217,7 @@
 					swarm += dt * (sel > 0 ? 2.4 : 1);
 					for (let k = 0; k < 14; k++) {
 						const a = swarm * (0.35 + (k % 3) * 0.12) + k * 2.618;
-						const rad = u * (0.46 + 0.09 * Math.sin(k * 2.1 + time * 0.5));
+						const rad = u * (0.45 + 0.07 * Math.sin(k * 2.1 + time * 0.5));
 						const lift = Math.sin(k * 1.7) * u * 0.22;
 						dot(
 							Math.cos(a) * rad,
@@ -227,22 +229,33 @@
 					}
 				});
 			// Contact: a small disc of light turns around him, like the one around the black hole:
-			// quicker on the inside, brighter on the side that comes towards us
+			// quicker and whiter on the inside, brighter on the side that comes towards us
 			if (contact > 0.02)
 				tilted(-0.27, () => {
-					for (let k = 0; k < 5; k++)
-						orbit(u * (0.44 + 0.06 * k), u * (0.1 + 0.015 * k), 1, 0.13 * contact);
-					for (let k = 0; k < 90; k++) {
-						const f = (k * 0.618) % 1;
-						const rad = 0.42 + 0.27 * f;
-						const a = k * 2.4 + (time * 0.62) / Math.pow(rad / 0.42, 1.5);
-						dot(
-							Math.cos(a) * rad * u,
-							Math.sin(a) * (0.095 + 0.07 * f) * u,
-							u * (0.0085 - 0.004 * f),
-							contact * (0.55 - 0.4 * Math.cos(a)) * (1 - 0.45 * f),
-							near(a)
+					for (let k = 0; k < 7; k++)
+						orbit(
+							u * (0.4 + 0.03 * k),
+							u * (0.1 + 0.0075 * k),
+							u * 0.01,
+							(0.42 - 0.05 * k) * contact
 						);
+					for (let k = 0; k < 26; k++) {
+						// not in step with the angle, or the streaks would line up in a spiral
+						const f = (k * 0.7549) % 1;
+						const rad = u * (0.4 + 0.2 * f);
+						const a = (k * 2.4 + (time * 1.1) / Math.pow(1 + 0.5 * f, 1.5)) % (2 * Math.PI);
+						const pen = near(a);
+						const light = contact * (0.62 - 0.38 * Math.cos(a)) * (1 - 0.55 * f);
+						for (const [style, width] of [
+							[ink(light), 0.012],
+							[`rgba(255, 255, 255, ${light * (1 - f) * 0.9})`, 0.006]
+						] as const) {
+							pen.strokeStyle = style;
+							pen.lineWidth = u * width;
+							pen.beginPath();
+							pen.ellipse(0, 0, rad, rad * 0.25, 0, a - 0.5, a);
+							pen.stroke();
+						}
 					}
 				});
 			// Thrown: a tail of light, whatever the section

@@ -211,8 +211,11 @@
 			width: 28px;
 			height: 28px;
 		}
-		.terminal-key {
-			display: none;
-		}
+	}
+}
+@media (max-width: 359px) {
+	/* Still in the menu */
+	.navbar .nav-tools .terminal-key {
+		display: none;
 	}
 }

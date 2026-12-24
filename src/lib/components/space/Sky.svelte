@@ -39,6 +39,8 @@
 			failed = true;
 			const { initGpgpuParticles } = await import('../hero/gpgpuParticles');
 			if (gone) return;
+			// Its centre is the photo, like the other galaxy's
+			old.style.left = `${(heroCentre()[0] * innerWidth) / 2}px`;
 			stopOld = await initGpgpuParticles(old, home);
 			if (gone) stopOld?.();
 		}
@@ -97,7 +99,8 @@
 	}
 	.old-galaxy {
 		position: absolute;
-		inset: 0 0 auto;
+		top: 0;
+		width: 100%;
 		height: 120svh;
 		pointer-events: none;
 		mask-image: linear-gradient(#000 70%, transparent);
