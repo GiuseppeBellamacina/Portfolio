@@ -93,11 +93,10 @@ const translations = {
 		exp_downloadCV: 'Download CV',
 		exp_work: 'Work',
 		exp_education: 'Education',
-		exp_totalExperience: 'Professional Experience',
+		exp_totalExperience: 'of professional experience',
 		exp_years: '{n} year | {n} years',
 		exp_months: '{n} month | {n} months',
 		exp_and: 'and',
-		exp_braid: 'Where the trails braid, I was studying and working at once.',
 
 		// Projects
 		proj_title: 'Personal Projects',
@@ -255,11 +254,10 @@ const translations = {
 		exp_downloadCV: 'Scarica CV',
 		exp_work: 'Lavoro',
 		exp_education: 'Formazione',
-		exp_totalExperience: 'Esperienza Professionale',
+		exp_totalExperience: 'di esperienza professionale',
 		exp_years: '{n} anno | {n} anni',
 		exp_months: '{n} mese | {n} mesi',
 		exp_and: 'e',
-		exp_braid: 'Dove le scie si intrecciano, studiavo e lavoravo insieme.',
 
 		// Projects
 		proj_title: 'Progetti Personali',

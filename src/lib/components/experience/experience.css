@@ -10,7 +10,19 @@
 		margin-top: 1rem;
 		font-size: 1.1rem;
 		color: var(--soft);
-		text-wrap: balance;
+	}
+	> header strong {
+		display: block;
+		font:
+			600 clamp(1.3rem, 2.4vw, 1.7rem)/1.1 'Outfit',
+			sans-serif;
+		color: var(--ink);
+	}
+	> header b {
+		font-size: 3em;
+		font-weight: 600;
+		letter-spacing: -0.03em;
+		color: color-mix(in srgb, var(--accent) 70%, white);
 	}
 }
 .tl {

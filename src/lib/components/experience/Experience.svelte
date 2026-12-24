@@ -153,7 +153,14 @@
 <section id="experience" class="experience">
 	<header>
 		<h2>{$t.exp_title}</h2>
-		<p>{$t.exp_totalExperience}: {duration(total, $t)}. {$t.exp_braid}</p>
+		<p>
+			<!-- The digits are the big part -->
+			<strong
+				>{#each duration(total, $t).split(/(\d+)/) as part, i}{#if i % 2}<b>{part}</b
+						>{:else}{part}{/if}{/each}</strong
+			>
+			{$t.exp_totalExperience}
+		</p>
 	</header>
 	<div class="tl" class:wide bind:this={field} style:height={wide ? `${height}px` : undefined}>
 		<svg {width} {height} aria-hidden="true">
