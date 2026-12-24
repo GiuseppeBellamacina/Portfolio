@@ -422,6 +422,13 @@
 		return left > 160 ? left : Infinity;
 	}
 
+	/** Room between him and the title, which the open mosaic brings to his height */
+	function projectsMargin(edge: number) {
+		const title = document.querySelector('.projects .section-title');
+		const room = edge - (title?.getBoundingClientRect().right ?? 0);
+		return room > 150 ? room : Infinity;
+	}
+
 	function place(dt = 0) {
 		el.style.transform = `translate3d(${body.x - size / 2}px, ${body.y - size / 2}px, 0)`;
 		if (shoutEl) {
@@ -454,8 +461,14 @@
 			shoutEl.style.rotate = `${Math.sin(shoutPhase) * 6 * (0.3 + 0.7 * share)}deg`;
 		} else shoutX = null;
 		if (!bubbleEl || !speaking || traveling) return;
-		// Beside the timeline the words keep to the margin he stands in
-		const margin = section === 'experience' && !guestShown ? experienceMargin() : Infinity;
+		// Beside the timeline and the projects' title the words keep to the room he stands in
+		let margin = Infinity;
+		// An open project fills the middle: the words go under him, in the strip that is left
+		const panel = guestShown ? null : document.querySelector('.exp-panel');
+		const strip = panel ? innerWidth - panel.getBoundingClientRect().right : 0;
+		if (strip > 200) margin = strip;
+		else if (section === 'experience' && !guestShown) margin = experienceMargin();
+		else if (section === 'projects') margin = projectsMargin(body.x - size * 0.36);
 		bubbleEl.style.setProperty('--turi-words', `${Math.min(290, margin - 24)}px`);
 		const w = bubbleEl.offsetWidth;
 		const h = bubbleEl.offsetHeight;
@@ -475,6 +488,10 @@
 			// No room above, or the profile photo is there: beside it, on the side facing the page
 			edge = onLeft ? sp.x - half - 4 : sp.x + half + 4;
 			y = sp.y - h / 2;
+		}
+		if (strip > 200 && onLeft) {
+			edge = innerWidth - 32; // the X sticks out of its corner
+			y = sp.y + half + 4;
 		}
 		y = Math.max(NAV_H + 8, Math.min(innerHeight - h - 8, y));
 		const x = onLeft

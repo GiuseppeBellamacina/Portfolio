@@ -364,14 +364,21 @@
 		return { destroy: () => node.remove() };
 	}
 
-	// Lock page scroll while a project panel is open
+	// While a project panel is open the page behind it stands still and out of reach;
+	// the keyboard goes to its close button, then back to where it was
 	$effect(() => {
 		if (!expandedProject) return;
 		const root = document.documentElement;
 		const prev = root.style.overflow;
+		const opener = document.activeElement as HTMLElement | null;
+		const page = document.querySelectorAll<HTMLElement>('nav, #main-content');
 		root.style.overflow = 'hidden';
+		page.forEach((e) => (e.inert = true));
+		document.querySelector<HTMLElement>('.exp-close')?.focus({ preventScroll: true });
 		return () => {
 			root.style.overflow = prev;
+			page.forEach((e) => (e.inert = false));
+			opener?.focus({ preventScroll: true });
 		};
 	});
 
@@ -648,7 +655,13 @@
 			<div class="exp-backdrop" class:is-visible={panelExpanded} onclick={closePanel}></div>
 
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-			<aside class="exp-panel" class:is-open={panelExpanded}>
+			<div
+				class="exp-panel"
+				class:is-open={panelExpanded}
+				role="dialog"
+				aria-modal="true"
+				aria-label={expandedProject.title}
+			>
 				<div
 					class="exp-visual"
 					style={expandedProject.image
@@ -711,7 +724,7 @@
 						</div>
 					</div>
 				</div>
-			</aside>
+			</div>
 		</div>
 	{/if}
 

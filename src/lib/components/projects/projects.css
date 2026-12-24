@@ -16,8 +16,9 @@
 	padding: 0 var(--gutter);
 }
 .projects .section-title {
+	width: fit-content;
 	text-align: center;
-	margin-bottom: 0.4rem;
+	margin: 0 auto 0.4rem;
 }
 
 .carousel-viewport {
@@ -487,15 +488,14 @@
 	.projects-buttons {
 		margin-top: 0.6rem;
 	}
-	.carousel-dot {
-		width: 15px;
+	/* On a row of their own: big enough for a finger */
+	.carousel-nav {
+		flex-wrap: wrap;
 	}
-	.carousel-dot.is-active {
-		width: 30px;
-	}
-	.carousel-dot::before,
-	.carousel-dot.is-active::after {
-		inset: 19px 4px;
+	.carousel-dots {
+		order: -1;
+		flex: 1 0 100%;
+		justify-content: center;
 	}
 	.carousel-nav {
 		gap: 0.3rem;

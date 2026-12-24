@@ -1,22 +1,84 @@
-@font-face { font-family: "Font Awesome 6 Free"; font-style: normal; font-weight: 900; font-display: block; src: url("/fonts/fa-solid-900.subset.woff2") format("woff2"); }
-@font-face { font-family: "Font Awesome 6 Brands"; font-style: normal; font-weight: 400; font-display: block; src: url("/fonts/fa-brands-400.subset.woff2") format("woff2"); }
-.fa, .fas, .fab { -moz-osx-font-smoothing: grayscale; -webkit-font-smoothing: antialiased; display: inline-block; font-style: normal; font-variant: normal; line-height: 1; text-rendering: auto; }
-.fas { font-family: "Font Awesome 6 Free"; font-weight: 900; }
-.fab { font-family: "Font Awesome 6 Brands"; font-weight: 400; }
-.fa-home::before { content: "\f015"; }
-.fa-arrow-left::before { content: "\f060"; }
-.fa-github::before { content: "\f09b"; }
-.fa-linkedin::before { content: "\f08c"; }
-.fa-instagram::before { content: "\f16d"; }
-.fa-th::before { content: "\f00a"; }
-.fa-stream::before { content: "\f550"; }
-.fa-external-link-alt::before { content: "\f35d"; }
-.fa-trophy::before { content: "\f091"; }
-.fa-download::before { content: "\f019"; }
-.fa-youtube::before { content: "\f167"; }
-.fa-terminal::before { content: "\f120"; }
-.fa-check::before { content: "\f00c"; }
-.fa-graduation-cap::before { content: "\f19d"; }
-.fa-laptop-code::before { content: "\f5fc"; }
-.fa-briefcase::before { content: "\f0b1"; }
-.fa-school::before { content: "\f549"; }
+@font-face {
+	font-family: 'Font Awesome 6 Free';
+	font-style: normal;
+	font-weight: 900;
+	font-display: block;
+	src: url('/fonts/fa-solid-900.subset.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Font Awesome 6 Brands';
+	font-style: normal;
+	font-weight: 400;
+	font-display: block;
+	src: url('/fonts/fa-brands-400.subset.woff2') format('woff2');
+}
+.fa,
+.fas,
+.fab {
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-font-smoothing: antialiased;
+	display: inline-block;
+	font-style: normal;
+	font-variant: normal;
+	line-height: 1;
+	text-rendering: auto;
+}
+.fas {
+	font-family: 'Font Awesome 6 Free';
+	font-weight: 900;
+}
+.fab {
+	font-family: 'Font Awesome 6 Brands';
+	font-weight: 400;
+}
+.fa-home::before {
+	content: '\f015';
+}
+.fa-arrow-left::before {
+	content: '\f060';
+}
+.fa-github::before {
+	content: '\f09b';
+}
+.fa-linkedin::before {
+	content: '\f08c';
+}
+.fa-instagram::before {
+	content: '\f16d';
+}
+.fa-th::before {
+	content: '\f00a';
+}
+.fa-stream::before {
+	content: '\f550';
+}
+.fa-external-link-alt::before {
+	content: '\f35d';
+}
+.fa-trophy::before {
+	content: '\f091';
+}
+.fa-download::before {
+	content: '\f019';
+}
+.fa-youtube::before {
+	content: '\f167';
+}
+.fa-terminal::before {
+	content: '\f120';
+}
+.fa-check::before {
+	content: '\f00c';
+}
+.fa-graduation-cap::before {
+	content: '\f19d';
+}
+.fa-laptop-code::before {
+	content: '\f5fc';
+}
+.fa-briefcase::before {
+	content: '\f0b1';
+}
+.fa-school::before {
+	content: '\f549';
+}

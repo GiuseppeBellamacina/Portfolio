@@ -125,7 +125,7 @@
 		<div class="hero-words">
 			<h1>Giuseppe Bellamacina</h1>
 			<p class="hero-role">{$t.hero_role}</p>
-			<p class="hero-typing" aria-hidden="true">{typed}<span class="caret"></span></p>
+			<p class="hero-typing" aria-hidden="true"><span class="caret">{typed}</span></p>
 			<div class="hero-act">
 				<a
 					href="#experience"

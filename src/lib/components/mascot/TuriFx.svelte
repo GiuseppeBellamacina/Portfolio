@@ -87,8 +87,10 @@
 			if (want !== box) {
 				box = want;
 				for (const c of layers) {
-					c.style.width = c.style.height = `${box}px`;
-					c.width = c.height = box * dpr;
+					c.style.width = `${box}px`;
+					c.style.height = `${box}px`;
+					c.width = box * dpr;
+					c.height = box * dpr;
 				}
 			}
 			const cx = r.left + size / 2;
