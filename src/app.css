@@ -16,6 +16,12 @@
 	font-display: block;
 	src: url('/fonts/sora-latin-var.woff2') format('woff2');
 }
+/* Turi's pixel letters */
+@font-face {
+	font-family: 'VT323';
+	font-display: swap;
+	src: url('/fonts/vt323-latin-400-normal.woff2') format('woff2');
+}
 
 :root {
 	--primary-color: #818cf8;
@@ -204,24 +210,6 @@ body.season-newyear {
 	--galaxy-c12: #ddd6fe;
 }
 
-/* ── Seasonal name gradient overrides ─────────────────────────────────────── */
-body.season-snow .glitch {
-	background: linear-gradient(
-		90deg,
-		#dc2626 0%,
-		#f87171 15%,
-		#ffffff 35%,
-		#fecaca 50%,
-		#dc2626 65%,
-		#ffffff 80%,
-		#f87171 100%
-	);
-	background-size: 200% 100%;
-	-webkit-background-clip: text;
-	background-clip: text;
-	filter: drop-shadow(0 0 30px rgba(220, 38, 38, 0.25));
-}
-
 body.season-summer {
 	--primary-color: #38bdf8;
 	--secondary-color: #fbbf24;
@@ -266,40 +254,6 @@ body.season-summer {
 	--galaxy-c10: #7dd3fc;
 	--galaxy-c11: #bae6fd;
 	--galaxy-c12: #e0f2fe;
-}
-
-body.season-summer .glitch {
-	background: linear-gradient(
-		90deg,
-		#38bdf8 0%,
-		#60a5fa 15%,
-		#fbbf24 35%,
-		#38bdf8 55%,
-		#fde68a 70%,
-		#60a5fa 85%,
-		#fbbf24 100%
-	);
-	background-size: 200% 100%;
-	-webkit-background-clip: text;
-	background-clip: text;
-	filter: drop-shadow(0 0 30px rgba(96, 165, 250, 0.2));
-}
-
-body.season-newyear .glitch {
-	background: linear-gradient(
-		90deg,
-		#ffd700 0%,
-		#e2e8f0 18%,
-		#fbbf24 35%,
-		#94a3b8 50%,
-		#ffd700 65%,
-		#cbd5e1 80%,
-		#f59e0b 100%
-	);
-	background-size: 200% 100%;
-	-webkit-background-clip: text;
-	background-clip: text;
-	filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.25));
 }
 
 /* ── Day/Night ─────────────────────────────────────────────────────────────
@@ -510,8 +464,22 @@ body {
 		system-ui,
 		-apple-system,
 		sans-serif;
+	/* What the components use, on top of the season's colours (see DESIGN.md) */
+	--ink: #f1f2f6;
+	--soft: #c3c7d3;
+	--mute: #979cad;
+	--accent: var(--primary-color);
+	--on-accent: #0a0b10;
+	--surface: rgba(255, 255, 255, 0.08);
+	--surface-hover: rgba(255, 255, 255, 0.14);
+	--line: rgba(255, 255, 255, 0.12);
+	--panel: color-mix(in srgb, var(--bg-dark) 88%, white);
+	--r-s: 10px;
+	--r: 16px;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--gutter: clamp(20px, 5vw, 72px);
 	background: var(--bg-dark);
-	color: var(--text-light);
+	color: var(--ink);
 	line-height: 1.6;
 	overflow-x: hidden;
 	position: relative;
@@ -548,6 +516,8 @@ html {
 	scrollbar-width: thin;
 	/* Keep the scrollbar's space when scroll is locked (project panel), so the page doesn't shift */
 	scrollbar-gutter: stable;
+	/* Sections stop under the docked navbar */
+	scroll-padding-top: 64px;
 }
 
 /* Heading font — Outfit for all display/title elements */
@@ -556,207 +526,106 @@ h2,
 h3,
 h4,
 h5,
-h6,
-.glitch,
-.section-title,
-.nav-brand {
+h6 {
 	font-family: 'Outfit', sans-serif;
 }
 
-/* Subtle noise grain overlay for premium depth */
-body > .noise-overlay {
-	position: fixed;
-	inset: 0;
+/* ── Page ── */
+main {
+	position: relative;
 	z-index: 1;
-	pointer-events: none;
-	opacity: 0.03;
-	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-	background-repeat: repeat;
-	background-size: 256px 256px;
-	mix-blend-mode: overlay;
+	/* clip, not hidden: it keeps the sticky parts working */
+	overflow-x: clip;
 }
-
-/* Lava Lamp Effect — uses opacity crossfade for GPU compositing */
-body::before,
-body::after {
-	content: '';
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	z-index: -1;
-	filter: blur(40px);
-	pointer-events: none;
-	will-change: opacity;
+/* Everything is written straight on the sky */
+#main-content > section {
+	position: relative;
+	background: none;
 }
-
-body::before {
-	background:
-		radial-gradient(circle at 20% 80%, rgba(var(--indigo-rgb), 0.08) 0%, transparent 50%),
-		radial-gradient(circle at 80% 20%, rgba(var(--secondary-rgb), 0.08) 0%, transparent 50%),
-		radial-gradient(circle at 40% 40%, rgba(var(--neon-pink-rgb), 0.05) 0%, transparent 50%);
-	animation: lavaFade 25s ease-in-out infinite alternate;
-}
-
-body::after {
-	background:
-		radial-gradient(circle at 70% 60%, rgba(var(--primary-rgb), 0.08) 0%, transparent 50%),
-		radial-gradient(circle at 30% 30%, rgba(var(--secondary-rgb), 0.08) 0%, transparent 50%),
-		radial-gradient(circle at 60% 90%, rgba(var(--neon-pink-rgb), 0.05) 0%, transparent 50%);
-	animation: lavaFade 25s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes lavaFade {
-	0% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 0.3;
-	}
-}
-
-/* Pause lava animation when tab is hidden */
-body.tab-hidden::before,
-body.tab-hidden::after {
-	animation-play-state: paused;
-}
-
-/* ── Seamless sections ──
-   Every section is transparent over the body's --bg-dark. Background effects fade
-   out at their top and bottom edges, so one section dissolves into the next. */
-.hero::before,
-.hero-spotlight {
-	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 260px), transparent);
-	mask-image: linear-gradient(to bottom, #000 calc(100% - 260px), transparent);
-}
-/* The galaxy layer hangs 45vh below the hero and fades out inside About */
-.hero-canvas {
-	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70vh), transparent);
-	mask-image: linear-gradient(to bottom, #000 calc(100% - 70vh), transparent);
-}
-
-/* Section canvases stay inside their section and fade at its edges */
-.neural-canvas,
-.binary-canvas,
-.skills > canvas {
-	--edge-fade: min(30%, 320px);
-	-webkit-mask-image: linear-gradient(
-		to bottom,
-		transparent,
-		#000 var(--edge-fade),
-		#000 calc(100% - var(--edge-fade)),
-		transparent
-	);
-	mask-image: linear-gradient(
-		to bottom,
-		transparent,
-		#000 var(--edge-fade),
-		#000 calc(100% - var(--edge-fade)),
-		transparent
-	);
-}
-
-/* Background washes reach 320px past their section on both sides (sections clip
-   only horizontally), so each fade-out crosses the next section's fade-in instead
-   of dropping to black in between */
-#main-content .about::before,
-#main-content .about::after,
-#main-content .experience::before,
-#main-content .experience::after,
-#main-content .projects::before,
-#main-content .skills::before,
-#main-content .skills::after,
-#main-content .contact::before {
-	top: -320px;
-	bottom: -320px;
-	height: auto;
-	pointer-events: none;
-	-webkit-mask-image: linear-gradient(
-		to bottom,
-		transparent,
-		#000 320px,
-		#000 calc(100% - 320px),
-		transparent
-	);
-	mask-image: linear-gradient(
-		to bottom,
-		transparent,
-		#000 320px,
-		#000 calc(100% - 320px),
-		transparent
-	);
-}
-
-/* Night is pure OLED black: the soft colour washes and the moving data stream only
-   show up there as grey circles and bands, so they are switched off */
-body.tod-night .hero::before,
-body.tod-night .about::before,
-body.tod-night .experience::after,
-body.tod-night .projects::before,
-body.tod-night .skills::after,
-body.tod-night .contact::before {
-	display: none;
-}
-
-/* ── Section Entrance Animations ── */
-.about,
-.experience,
-.projects,
-.skills,
-.contact {
-	animation: sectionFadeIn 1s ease-out;
-}
-
-@keyframes sectionFadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(40px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
 .container {
 	max-width: 1200px;
 	margin: 0 auto;
 	padding: 0 20px;
 }
-
-/* ── Shared Button Styles ── */
-.btn {
-	padding: clamp(10px, 0.5rem + 0.2vw, 12px) clamp(22px, 1rem + 0.8vw, 30px);
-	border-radius: 50px;
-	text-decoration: none;
-	font-weight: bold;
-	transition: all 0.3s;
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	position: relative;
-	overflow: hidden;
+#main-content h2 {
+	font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem);
+	font-weight: 600;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	color: var(--ink);
+	text-wrap: balance;
 }
-
-.btn::before {
+/* Text over the sky keeps a soft patch of dark behind it instead of a box */
+.veil {
+	position: relative;
+	isolation: isolate;
+}
+.veil::before {
 	content: '';
 	position: absolute;
-	top: 50%;
-	left: 50%;
-	width: 0;
-	height: 0;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.3);
-	transform: translate(-50%, -50%);
-	transition:
-		width 0.6s,
-		height 0.6s;
+	z-index: -1;
+	inset: -3rem -4rem;
+	background: rgba(var(--bg-dark-rgb), 0.72);
+	filter: blur(36px);
+	border-radius: 80px;
+	pointer-events: none;
+}
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
-.btn:hover::before {
-	width: 300px;
-	height: 300px;
+/* ── Buttons ── */
+.btn {
+	position: relative;
+	overflow: hidden;
+	min-height: 48px;
+	padding: 0 1.4rem;
+	border: 0;
+	border-radius: var(--r-s);
+	font:
+		600 1rem/1 'Sora',
+		sans-serif;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	cursor: pointer;
+	transition:
+		background 0.2s,
+		transform 0.2s var(--ease);
+}
+.btn:active {
+	transform: scale(0.98);
+}
+.btn-primary {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.btn-primary:hover {
+	background: color-mix(in srgb, var(--accent) 82%, white);
+}
+.btn-secondary {
+	background: var(--surface);
+	color: var(--ink);
+	backdrop-filter: blur(10px);
+}
+.btn-secondary:hover {
+	background: var(--surface-hover);
+}
+/* A button that looks like the text around it */
+.plain {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
 }
 
 /* ── CV download button states ── */
@@ -825,149 +694,10 @@ body.tod-night .contact::before {
 	}
 }
 
-.btn-primary {
-	background: var(--gradient-1);
-	color: white;
-	box-shadow:
-		0 4px 20px rgba(var(--indigo-rgb), 0.3),
-		0 0 15px rgba(var(--primary-rgb), 0.2);
-	position: relative;
-	overflow: hidden;
-}
-
-.btn-primary::after {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 60%;
-	height: 100%;
-	background: linear-gradient(
-		90deg,
-		transparent 0%,
-		rgba(255, 255, 255, 0.15) 40%,
-		rgba(255, 255, 255, 0.25) 50%,
-		rgba(255, 255, 255, 0.15) 60%,
-		transparent 100%
-	);
-	transform: translateX(-100%);
-	animation: btnShimmer 3s ease-in-out infinite;
-	pointer-events: none;
-	will-change: transform;
-}
-
-@keyframes btnShimmer {
-	0% {
-		transform: translateX(-100%);
-	}
-	100% {
-		transform: translateX(500%);
-	}
-}
-
-.btn-primary:hover {
-	transform: translateY(var(--lift-md-y));
-	box-shadow:
-		0 8px 30px rgba(var(--indigo-rgb), 0.4),
-		0 0 20px rgba(var(--warm-accent-rgb), 0.18);
-}
-
-.btn-secondary {
-	background: transparent;
-	border: 1.5px solid rgba(var(--primary-rgb), 0.5);
-	color: var(--primary-color);
-	box-shadow: 0 0 10px rgba(var(--primary-rgb), 0.15);
-	text-shadow: 0 0 8px rgba(var(--primary-rgb), 0.3);
-}
-
-.btn-secondary:hover {
-	background: rgba(var(--primary-rgb), 0.1);
-	border-color: var(--primary-color);
-	color: #fff;
-	box-shadow: 0 4px 20px rgba(var(--primary-rgb), 0.15);
-}
-
-/* ── Shared Section Title ── */
-.section-title {
-	font-size: var(--fs-5);
-	text-align: center;
-	margin-bottom: var(--title-gap);
-	background: var(--gradient-1);
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-	background-clip: text;
-	letter-spacing: -0.03em;
-	font-weight: 800;
-	opacity: 0;
-	transform: translateY(30px);
-	animation: fadeInUp 0.8s ease-out forwards;
-	position: relative;
-	display: inline-block;
-	width: 100%;
-	will-change: transform;
-	transition: transform 0.1s linear;
-}
-
-/* Night mode: gradient-1 is now a dark button-background gradient (see the
-   day/night block above), unusable as gradient-clip text — solid white reads
-   correctly instead. Day mode keeps the per-season gradient untouched. */
-body.tod-night .section-title {
-	background: none;
-	-webkit-text-fill-color: var(--text-light);
-	color: var(--text-light);
-}
-
-.section-title::after {
-	content: '';
-	display: block;
-	width: 100px;
-	height: 3px;
-	margin: 0.8rem auto 0;
-	border-radius: 2px;
-	background: linear-gradient(
-		90deg,
-		var(--primary-color),
-		var(--secondary-color),
-		var(--warm-accent)
-	);
-	animation: lineExpand 1s 0.6s ease-out forwards;
-	transform: scaleX(0);
-	transform-origin: center;
-	will-change: transform;
-	box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.3);
-}
-
-@keyframes lineExpand {
-	from {
-		transform: scaleX(0);
-	}
-	to {
-		transform: scaleX(1);
-	}
-}
-
-@keyframes fadeInUp {
-	from {
-		opacity: 0;
-		transform: translateY(30px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-/* ── Responsive ── */
-@media (max-width: 768px) {
-	.section-title {
-		font-size: 2rem;
-	}
-}
-
 /* ── Accessibility: Skip Link ─────────────────────────────────────────────── */
 .skip-link {
 	position: absolute;
-	top: -40px;
+	top: -80px;
 	left: 0;
 	background: var(--primary-color);
 	color: white;
@@ -1018,11 +748,14 @@ button:focus:not(:focus-visible) {
 	/* The strip's room is reserved from the first paint, so it appearing moves nothing
 	   (the mascot then sets the real values; 0 if it is switched off) */
 	:root {
-		--turi-nav: 63px;
+		--turi-nav: 64px;
 		--turi-strip: 84px;
 	}
 	html {
-		scroll-padding-top: var(--turi-strip, 0px);
+		scroll-padding-top: calc(64px + var(--turi-strip, 0px));
+	}
+	.veil::before {
+		inset: -1.5rem -1rem;
 	}
 }
 

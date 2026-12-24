@@ -1,143 +1,70 @@
-/* About Section */
+/* The bio keeps to the left: the right side is the terminal's, or Turi's when it is closed */
 .about {
-	min-height: 100vh;
-	padding: var(--section-padding) 0;
-	background: transparent; /* body paints --bg-dark; the hero galaxy bleeds through */
-	position: relative;
-	overflow-x: clip;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
+	min-height: 115svh;
+	padding: 130px var(--gutter) 160px;
+	display: grid;
+	align-content: center;
 
-/* Neural Network Background for About */
-.about::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background-image:
-		radial-gradient(circle at 20% 30%, rgba(var(--indigo-rgb), 0.06) 0%, transparent 50%),
-		radial-gradient(circle at 80% 20%, rgba(var(--secondary-rgb), 0.05) 0%, transparent 50%),
-		radial-gradient(circle at 60% 70%, rgba(var(--neon-green-rgb), 0.04) 0%, transparent 50%),
-		radial-gradient(circle at 30% 80%, rgba(var(--neon-pink-rgb), 0.03) 0%, transparent 50%),
-		radial-gradient(circle at 90% 60%, rgba(var(--indigo-rgb), 0.04) 0%, transparent 50%);
-	animation: neuralPulse 10s ease-in-out infinite;
-	z-index: 0;
-	pointer-events: none;
-}
-
-.about::after {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background:
-		linear-gradient(90deg, transparent 48%, rgba(var(--indigo-rgb), 0.04) 50%, transparent 52%) 0
-			0 / 80px 80px,
-		linear-gradient(0deg, transparent 48%, rgba(var(--secondary-rgb), 0.04) 50%, transparent 52%) 0
-			0 / 80px 80px;
-	animation: gridSlide 25s linear infinite;
-	z-index: 0;
-	pointer-events: none;
-	opacity: 0.3;
-}
-
-@keyframes neuralPulse {
-	0%,
-	100% {
-		opacity: 1;
-		transform: scale(1);
+	.veil {
+		max-width: 940px;
+		margin: 0 auto;
 	}
-	50% {
-		opacity: 0.85;
-		transform: scale(1.04);
+	.about-lead {
+		font:
+			500 clamp(1.7rem, 1.1rem + 2.1vw, 2.9rem) / 1.2 'Outfit',
+			sans-serif;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	.about-rest {
+		margin-top: 2.6rem;
+		columns: 2;
+		column-gap: 3rem;
+		color: var(--soft);
+		line-height: 1.65;
+	}
+	.about-rest p {
+		break-inside: avoid;
+		margin-bottom: 1.1rem;
+	}
+	.about-lead strong {
+		font-weight: 600;
+	}
+	.about-rest strong {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.about-terminal {
+		margin-top: 1.4rem;
 	}
 }
+@media (min-width: 1100px) {
+	.about {
+		padding-right: calc(var(--dock-w) + 20px + clamp(40px, 4vw, 90px));
 
-@keyframes gridSlide {
-	0% {
-		transform: translate(0, 0);
-	}
-	100% {
-		transform: translate(80px, 80px);
-	}
-}
-
-.about .container {
-	position: relative;
-	z-index: 1;
-	/* Column flow: title pinned at the top, terminal centered in the space below.
-	   width: 100% is essential: as a flex item of the section, the container
-	   would otherwise be fit-content sized, making the terminal width follow
-	   its content (e.g. narrowing after `clear`). */
-	display: flex;
-	flex-direction: column;
-	align-self: stretch;
-	width: 100%;
-}
-
-/* Title in its own clean band at the top of the section — the network starts
-   below it (TITLE_BAND in neuralNetwork.ts), so they never overlap */
-.about .section-title {
-	margin-bottom: clamp(2rem, 4vh, 3.5rem);
-}
-
-/* The terminal is the sole content block, centered in the remaining space
-   below the title */
-.about-terminal-wrap {
-	flex: 1;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-}
-
-/* Sparse neural graph canvas: covers the WHOLE section — the graph is the
-   section's living backdrop, readable behind both the title and the glass */
-.neural-canvas {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	pointer-events: none;
-	z-index: 0;
-}
-.about-terminal {
-	position: relative;
-	/* Fixed width: never content- or flex-driven (min() only guards narrow viewports) */
-	flex: 0 0 auto;
-	width: min(100%, 1050px);
-}
-
-/* ── Responsive ── */
-@media (max-width: 480px) {
-	/* Fix neural network grid on mobile */
-	.about::after {
-		background:
-			linear-gradient(90deg, transparent 48%, rgba(var(--indigo-rgb), 0.04) 50%, transparent 52%) 0
-				0 / 40px 40px,
-			linear-gradient(0deg, transparent 48%, rgba(var(--secondary-rgb), 0.04) 50%, transparent 52%)
-				0 0 / 40px 40px;
+		.about-terminal {
+			display: none;
+		}
 	}
 }
+@media (min-width: 1100px) and (max-width: 1799px) {
+	.about {
+		.about-lead {
+			font-size: clamp(1.7rem, 0.7rem + 1.6vw, 2.5rem);
+		}
+		.about-rest {
+			columns: 1;
+			margin-top: 2rem;
+			font-size: 0.98rem;
+		}
+	}
+}
+@media (max-width: 767px) {
+	.about {
+		padding: calc(100px + var(--turi-strip, 84px)) 20px 100px;
 
-/* ── Staggered reveal ── */
-.about-block {
-	opacity: 0;
-	transform: translateY(40px);
-	transition:
-		opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-		transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.about-block.show {
-	opacity: 1;
-	transform: translateY(0);
-}
-.about-block[data-idx='1'] {
-	transition-delay: 0.1s;
+		.about-rest {
+			columns: 1;
+		}
+	}
 }

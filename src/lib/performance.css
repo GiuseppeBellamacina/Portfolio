@@ -12,31 +12,6 @@
 	contain: layout style;
 }
 
-/* No content-visibility on sections: it implies paint containment, which would clip
-   the background washes that deliberately overlap the neighbouring sections.
-   The heavy canvases start only when their section scrolls into view anyway. */
-
-/* ── Hint al browser per animazioni smooth ── */
-.profile-image {
-	will-change: transform;
-}
-
-.profile-image:hover,
-.tech-icon:hover {
-	will-change: transform;
-}
-
-/* ── Pause always-running CSS animations when tab is hidden ── */
-/* Animations on body pseudo-elements are paused via JS (tab-hidden class in app.css) */
-
-/* ── GPU acceleration per animazioni ── */
-
-/* ── Riduci repaint per elementi fissi ── */
-.navbar {
-	will-change: background-color;
-	transform: translateZ(0);
-}
-
 /* ── Ottimizza scroll ── */
 html {
 	scroll-behavior: smooth;

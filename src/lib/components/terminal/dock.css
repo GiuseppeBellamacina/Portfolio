@@ -1,0 +1,78 @@
+/* The terminal's panel, on the right edge. It starts low: Turi stands on its top edge */
+:root {
+	--dock-w: clamp(420px, 36vw, 540px);
+	--dock-top: 238px;
+}
+.terminal-dock {
+	position: fixed;
+	z-index: 950;
+	top: var(--dock-top);
+	bottom: 20px;
+	right: 20px;
+	width: var(--dock-w);
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--r);
+	background: color-mix(in srgb, var(--bg-dark) 60%, black);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+	transform: translateX(60px);
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		transform 0.65s var(--ease),
+		opacity 0.3s,
+		visibility 0.65s;
+
+	&.shown {
+		transform: none;
+		opacity: 1;
+		visibility: visible;
+	}
+	header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.6rem 0.6rem 0 1.3rem;
+	}
+	h2 {
+		font-size: 1.15rem;
+		font-weight: 600;
+		line-height: 1;
+	}
+	header button {
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		color: var(--soft);
+		border-radius: var(--r-s);
+	}
+	header button:hover {
+		background: var(--surface);
+		color: var(--ink);
+	}
+	.terminal {
+		flex: 1;
+	}
+	> p {
+		padding: 0.4rem 1.3rem 1.1rem;
+		font-size: 0.88rem;
+		color: var(--mute);
+	}
+}
+/* Not enough room beside the text: the whole screen */
+@media (max-width: 1099px) {
+	.terminal-dock {
+		inset: 0;
+		width: auto;
+		height: 100dvh;
+		z-index: 10002;
+		border-radius: 0;
+		transform: translateY(40px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.terminal-dock {
+		transform: none;
+	}
+}

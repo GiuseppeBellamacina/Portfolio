@@ -10,7 +10,7 @@ struct Cam {
   mouse: vec2f, wide: f32, core: f32,
 }
 struct Pal { c: array<vec4f, 12>, space: vec4f }
-// ball: centre xyz + radius. look: kind (0 none, 1 sun, 2 banded, 3 world), tone, seed, weight.
+// ball: centre xyz + radius. look: kind (0 none, 1 sun, 2 banded, 3 world, 4 black hole), tone, seed, weight.
 // axis: xyz + ring size (0 none). sun: direction of the light, in camera space
 struct Bodies { ball: array<vec4f, 7>, look: array<vec4f, 7>, axis: array<vec4f, 7>, sun: array<vec4f, 7>, dim: vec4f }
 @group(0) @binding(0) var<uniform> cam: Cam;
@@ -19,6 +19,53 @@ struct Bodies { ball: array<vec4f, 7>, look: array<vec4f, 7>, axis: array<vec4f,
 @group(0) @binding(3) var stars: texture_2d<f32>;
 @group(0) @binding(4) var clouds: texture_2d<f32>;
 @group(0) @binding(5) var linearSampler: sampler;
+@group(0) @binding(6) var holePicture: texture_2d<f32>;
+
+// The camera the picture was taken with, see hole/hole.ts
+const HOLE_DISTANCE: f32 = 13.5;
+const HOLE_FOCAL: f32 = 2.14;
+
+fn sky(uv: vec2f) -> vec3f {
+  let g = textureSampleLevel(clouds, linearSampler, uv, 0.0);
+  return textureSampleLevel(stars, linearSampler, uv, 0.0).rgb * g.a + g.rgb;
+}
+/// The hole seen along d, over `under`; c is its centre in its own radii
+fn hole(under: vec3f, uv: vec2f, d: vec3f, c: vec3f, axis: vec3f, weight: f32) -> vec3f {
+  let D = length(c);
+  let to = c / D;
+  let ahead = dot(d, to);
+  if (ahead < 0.05) { return under; }
+  let up = normalize(axis - to * dot(axis, to));
+  let right = cross(up, to);
+  let p = d / ahead - to;
+  // where the ray passes, in radii at the hole's own distance
+  let at = vec2f(dot(p, right), dot(p, up)) * D;
+  let r = length(at);
+
+  // its gravity bends the stars around it
+  let push = -at * (7.0 / (r * r + 4.0)) * exp(-r * 0.05) / D;
+  let ndcPush = (right.xy * push.x + up.xy * push.y) * cam.focal * vec2f(cam.res.y / cam.res.x, 1.0);
+  var color = mix(under, sky(clamp(uv + ndcPush * vec2f(0.5, -0.5), vec2f(0.0), vec2f(1.0))), weight);
+
+  let size = vec2f(textureDimensions(holePicture));
+  let q = at / HOLE_DISTANCE * HOLE_FOCAL * vec2f(size.y / size.x, 1.0);
+  if (max(abs(q.x), abs(q.y)) >= 1.0) { return color; }
+  // far away one pixel covers many of the picture: average them, or it would sparkle
+  let texels = D / HOLE_DISTANCE * HOLE_FOCAL * size.y / (cam.focal * cam.res.y);
+  let n = clamp(i32(ceil(texels * 0.5)), 1, 6);
+  var pic = vec4f(0.0);
+  for (var j = 0; j < n; j++) {
+    for (var i = 0; i < n; i++) {
+      let o = ((vec2f(f32(i), f32(j)) + 0.5) / f32(n) - 0.5) * texels / size;
+      pic += textureSampleLevel(holePicture, linearSampler, vec2f(q.x, -q.y) * 0.5 + 0.5 + o, 0.0);
+    }
+  }
+  pic *= weight / f32(n * n);
+  let light = dot(pic.rgb, vec3f(0.2126, 0.7152, 0.0722));
+  // white-hot where it is brightest, the theme's colour everywhere else
+  let glow = mix(pcol(0.44), pcol(0.0), smoothstep(0.25, 1.5, light));
+  return color * (1.0 - pic.a) + glow * light * 1.9;
+}
 
 fn pcol(d: f32) -> vec3f {
   var e = array<f32, 12>(0.0, 0.05, 0.1, 0.17, 0.25, 0.34, 0.44, 0.54, 0.64, 0.74, 0.86, 1.0);
@@ -59,6 +106,10 @@ fn fbm3(p: vec3f) -> f32 {
     let h = sqrt(h2);
     let px = max(b, 0.001) / (cam.focal * cam.res.y * 0.5);
     let axis = bodies.axis[i].xyz;
+    if (look.x > 3.5) {
+      color = hole(color, uv, d, c, axis, look.w);
+      continue;
+    }
     let L = bodies.sun[i].xyz;
     let ahead = select(0.0, 1.0, b > 0.0);
     let cover = smoothstep(1.0 + px, 1.0 - px, h) * ahead * look.w;

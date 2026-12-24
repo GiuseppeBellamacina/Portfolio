@@ -1,0 +1,108 @@
+// The trip, one place per section. The hero and About stay inside the galaxy, going down to one star
+// of its arm; then the camera leaves it and everything lies ahead along +y, up to the black hole.
+import { KIND, type Body, type Scene } from './engine';
+import type { Leg } from './journey';
+import { add, basis, between, scale, type V3 } from './math';
+import { travel, view, type Place } from './places';
+
+export interface SkyState {
+	leg: Leg;
+	time: number;
+	/** Centre of the hero's photo on screen, -1..1 */
+	hero: [number, number];
+	/** Phones and touch screens */
+	light: boolean;
+	/** Selected skill category, or -1 */
+	sel: number;
+}
+
+const STAR: V3 = [0.5, -0.32, 0.01];
+const NEBULA: V3 = [0.5, 8, 1.1];
+const SYSTEM: V3 = [2, 18, 0.2];
+const SUN = add(SYSTEM, [-3.4, 5, 1.9]);
+const CLUSTERS: V3 = [0, 29, 1.4];
+
+// The hole lies on the camera's line of sight in the skills section, so flying to it means
+// pointing at it all the way while the distance shrinks: it grows at an even pace
+const FAR = 100;
+const skillsView = view(CLUSTERS, 3.5, 0.12);
+const skillsCamera = basis(skillsView);
+const HOLE = add(skillsCamera.pos, scale(skillsCamera.fwd, FAR));
+/** Size of the hole's radius in the world */
+const HOLE_RADIUS = 0.4;
+
+export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
+	const narrow = innerWidth < 960;
+	const arrival = narrow
+		? view(HOLE, 7.6, 0.16, { roll: -0.27, center: [0, 0.34] })
+		: view(HOLE, 4.35, 0.16, { roll: -0.27, center: [0.72, 0.3] });
+	const places: Place[] = [
+		{ top: view([0, 0, 0], light ? 3.3 : 1.62, light ? 0.8 : 0.72, { center: hero }), dim: 1 },
+		{
+			top: view(STAR, 0.42, 0.62, { center: narrow ? [0.6, -0.7] : [0.1, -0.72] }),
+			bottom: { dist: 0.32, el: 0.55 },
+			dim: 0.6
+		},
+		{
+			top: view(NEBULA, 3.1, 0.02),
+			bottom: { dist: 1.9, roll: -0.2, target: add(NEBULA, [-0.4, 0.4, 0.1]) },
+			dim: 0.55
+		},
+		{ top: view(SYSTEM, 6.2, 0.24), bottom: { el: 0.16 }, dim: 0.85 },
+		{ top: skillsView, dim: 0.8 },
+		{ top: arrival, dim: narrow ? 0.75 : 1 }
+	];
+	const { view: v, dim, at } = travel(places, leg);
+	const system = at(3);
+	const bodies: Body[] = [];
+	if (at(1) > 0.01) bodies.push({ kind: 1, at: STAR, radius: 0.0075, tone: 0.2, weight: at(1) });
+	if (system > 0.01)
+		bodies.push(
+			{ kind: 1, at: SUN, radius: 0.42, tone: 0.22, weight: system },
+			{
+				kind: 2,
+				at: add(SYSTEM, [3.1, -1.2, -0.75]),
+				radius: 0.72,
+				tone: 0.42,
+				seed: 2,
+				axis: [0.35, -0.2, 1],
+				ring: 2.1,
+				sun: SUN,
+				weight: system
+			},
+			{
+				kind: 3,
+				at: add(SYSTEM, [-3.2 + 0.2 * Math.cos(time * 0.05), -0.6, -1.0]),
+				radius: 0.34,
+				tone: 0.3,
+				seed: 5,
+				sun: SUN,
+				weight: system
+			}
+		);
+	if (at(4, 5) > 0.01)
+		bodies.push({
+			kind: 4,
+			at: HOLE,
+			radius: HOLE_RADIUS,
+			tone: 0,
+			axis: [0, 0, 1],
+			weight: at(4, 5)
+		});
+	return {
+		view: leg.from === 4 ? between(view(HOLE, FAR, 0.12), arrival, leg.travel) : v,
+		dim,
+		sel,
+		hole: leg.from >= 3,
+		galaxy: at(0, 1),
+		nebula: { at: NEBULA, radius: 2.3, weight: at(2) },
+		layers: [
+			{ kind: KIND.field, count: 30_000, gain: 1.8 - 1.2 * at(0) },
+			{ kind: KIND.galaxy, count: 350_000, gain: at(0, 1) },
+			{ kind: KIND.nebula, count: 90_000, gain: 1.5 * at(2), at: NEBULA },
+			{ kind: KIND.belt, count: 60_000, gain: system, at: SYSTEM },
+			{ kind: KIND.clusters, count: 60_000, gain: at(4), at: CLUSTERS, size: 1.15 }
+		],
+		bodies
+	};
+}

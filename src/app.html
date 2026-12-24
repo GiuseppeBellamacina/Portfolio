@@ -100,16 +100,6 @@
 				#boot {
 					display: none;
 				}
-				.hero-stagger {
-					opacity: 1 !important;
-					transform: none !important;
-					filter: none !important;
-				}
-				.hero-canvas,
-				.navbar {
-					opacity: 1 !important;
-					transform: none !important;
-				}
 			</style>
 		</noscript>
 		<meta
@@ -259,8 +249,6 @@
 				var mode = h >= noon - halfDay && h < noon + halfDay ? 'day' : 'night';
 				document.body.classList.add('tod-' + mode);
 
-				// WebGPU browsers get the vgpu galaxy, which has its own canvas shape (see hero.css)
-				if (navigator.gpu) document.documentElement.setAttribute('data-gpu', '');
 				// If the app never boots (broken chunk, blocked script) the page opens anyway
 				setTimeout(function () {
 					document.documentElement.setAttribute('data-ready', '');

@@ -1,5 +1,4 @@
 // Every star of the journey: one procedural instanced draw per place, no buffers.
-// The galaxy is the site's own (hero/galaxy/stars.wgsl), seen through a free camera.
 import { pcg3d, unitFloat } from "@vgpu/wgsl-std/hash";
 
 struct Cam {
@@ -13,22 +12,14 @@ struct Cam {
 }
 struct Lay {
   off: vec3f, kind: f32,
-  gain: f32, blend: f32, sel: f32, size: f32,
+  gain: f32, sel: f32, size: f32,
   pulse: vec4f, // origin xyz, radius (negative: none)
   scale: vec4f, // x: size of the place in the world
 }
 struct Pal { c: array<vec4f, 12>, space: vec4f }
-// Constellations: nodes (xyz, brightness) and edges (from, to), the shape before and the one after.
-// count = nodes, edges, nodes, edges; a shape without nodes is the galaxy itself
-struct Graph {
-  count: vec4f,
-  n0: array<vec4f, 128>, e0: array<vec4f, 160>,
-  n1: array<vec4f, 128>, e1: array<vec4f, 160>,
-}
 @group(0) @binding(0) var<uniform> cam: Cam;
 @group(0) @binding(1) var<uniform> pal: Pal;
 @group(0) @binding(2) var<uniform> lay: Lay;
-@group(0) @binding(3) var<uniform> graph: Graph;
 
 const PI: f32 = 3.14159265;
 const GALAXY_R: f32 = 1.5;
@@ -133,71 +124,6 @@ fn clusterStar(ii: u32) -> Star {
   return s;
 }
 
-fn swirlIn(ii: u32) -> Star {
-  let a = rnd(ii, 0u); let e = rnd(ii, 1u); let g = gauss3(ii, 2u);
-  let life = fract(a.x + cam.time * 0.012);
-  let r = 0.5 + 3.4 * pow(1.0 - life, 0.7);
-  let phi = a.y * 2.0 * PI + 5.0 * log(4.2 / r);
-  var s: Star;
-  s.p = vec3f(r * cos(phi), r * sin(phi), g.x * 0.05 * r);
-  s.lum = pow(e.x, 5.0) * smoothstep(0.0, 0.15, life);
-  s.tone = clamp(r / 4.0, 0.0, 1.0);
-  return s;
-}
-
-// A constellation made of dust: the first stars are its nodes, the others lie along its lines
-fn shape(ii: u32, after: bool) -> Star {
-  let nn = u32(select(graph.count.x, graph.count.z, after));
-  let ne = u32(select(graph.count.y, graph.count.w, after));
-  if (nn == 0u) { return galaxyStar(ii); }
-  let a = rnd(ii, 20u); let g = gauss3(ii, 21u);
-  var s: Star;
-  s.tone = 0.35 + 0.4 * a.z;
-  if (ii < 128u) {
-    let id = ii % nn;
-    let n = select(graph.n0[id], graph.n1[id], after);
-    s.p = n.xyz;
-    s.lum = select(0.0, 3.5 * n.w, ii < nn);
-    s.white = 0.8;
-    return s;
-  }
-  if (a.x < 0.22) {
-    // a wide, faint veil, so the sky never looks empty
-    s.p = g * vec3f(3.0, 1.7, 1.6);
-    s.lum = pow(a.y, 6.0) * 0.6;
-  } else if (a.x < 0.5 || ne == 0u) {
-    let id = u32(a.y * f32(nn)) % nn;
-    let n = select(graph.n0[id], graph.n1[id], after);
-    // a soft cloud around each node, dense in the middle
-    s.p = n.xyz + g * 0.062 * n.w * (0.25 + 1.5 * a.z * a.z);
-    s.lum = (0.12 + 0.9 * pow(rnd(ii, 25u).y, 7.0)) * min(n.w, 1.0);
-  } else {
-    let id = u32(a.y * f32(ne)) % max(ne, 1u);
-    let ed = select(graph.e0[id], graph.e1[id], after);
-    let p0 = select(graph.n0[u32(ed.x)], graph.n1[u32(ed.x)], after).xyz;
-    let p1 = select(graph.n0[u32(ed.y)], graph.n1[u32(ed.y)], after).xyz;
-    s.p = mix(p0, p1, a.z) + g * 0.009;
-    s.lum = (0.10 + 0.5 * pow(rnd(ii, 25u).x, 6.0)) * min(1.0, 1.4 * select(graph.n0[u32(ed.y)], graph.n1[u32(ed.y)], after).w);
-  }
-  return s;
-}
-
-fn morphStar(ii: u32) -> Star {
-  let s0 = shape(ii, false);
-  if (lay.blend <= 0.0) { return s0; }
-  let s1 = shape(ii, true);
-  // each star leaves at its own moment and takes a slightly curved way
-  let k = rnd(ii, 30u);
-  let t = smoothstep(0.0, 1.0, clamp(lay.blend * 1.6 - k.x * 0.6, 0.0, 1.0));
-  let away = sin(t * PI);
-  var s: Star;
-  s.p = mix(s0.p, s1.p, t) + away * 0.55 * sin(s0.p.yzx * 2.0 + k * 6.0) * (0.4 + k.y);
-  s.lum = mix(s0.lum, s1.lum, t);
-  s.tone = mix(s0.tone, s1.tone, t);
-  s.white = mix(s0.white, s1.white, t);
-  return s;
-}
-
 fn toNdc(rel: vec3f) -> vec3f {
   let depth = dot(rel, cam.fwd);
   let s = cam.focal / max(depth, 0.0000001);
@@ -222,9 +148,7 @@ fn toNdc(rel: vec3f) -> vec3f {
     if (kind == 1) { s = galaxyStar(ii); }
     else if (kind == 2) { s = nebulaStar(ii); }
     else if (kind == 3) { s = beltStar(ii); }
-    else if (kind == 4) { s = clusterStar(ii); }
-    else if (kind == 5) { s = morphStar(ii); }
-    else { s = swirlIn(ii); }
+    else { s = clusterStar(ii); }
     rel = s.p * lay.scale.x + lay.off - cam.pos;
   }
 

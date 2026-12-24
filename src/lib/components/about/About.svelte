@@ -1,97 +1,29 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { t } from '$lib/i18n';
-	import Terminal from '../terminal/Terminal.svelte';
-	import { createNeuralGraphViz, createMobileParticles, type VizHandle } from './neuralNetwork';
+	import { baseTranslation, t, type Translation } from '$lib/i18n';
+	import { askTerminal } from '../terminal/dock';
 	import './about.css';
 
-	let canvasElement: HTMLCanvasElement;
-	let aboutSection: HTMLElement;
-	let isVisible = false;
-	let isSmallScreen = false;
-	let revealed = $state<boolean[]>([]);
-	let vizHandle: VizHandle | undefined;
-
-	onMount(() => {
-		const checkScreenSize = () => {
-			isSmallScreen = window.innerWidth < 768;
-		};
-		checkScreenSize();
-		window.addEventListener('resize', checkScreenSize);
-
-		// Staggered reveal for section title + terminal
-		const BLOCK_COUNT = 2;
-		revealed = Array(BLOCK_COUNT).fill(false);
-		const revealBlocks = aboutSection?.querySelectorAll('.about-block');
-		const revealObs = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (entry.isIntersecting) {
-						const idx = Number((entry.target as HTMLElement).dataset.idx);
-						if (!isNaN(idx)) revealed[idx] = true;
-					}
-				});
-			},
-			{ threshold: 0.15 }
-		);
-		revealBlocks?.forEach((el) => revealObs.observe(el));
-
-		const observer = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (entry.isIntersecting) {
-						if (!isVisible) {
-							isVisible = true;
-							setTimeout(() => {
-								const factory = isSmallScreen ? createMobileParticles : createNeuralGraphViz;
-								vizHandle = factory(canvasElement, aboutSection, () => isVisible);
-								// Greeting wave: the graph reacts to your arrival
-								vizHandle?.triggerWave();
-							}, 0);
-						} else {
-							isVisible = true;
-						}
-					} else {
-						isVisible = false;
-					}
-				});
-			},
-			{ threshold: 0.05, rootMargin: '50px' }
-		);
-
-		if (aboutSection) {
-			observer.observe(aboutSection);
-		}
-
-		return () => {
-			window.removeEventListener('resize', checkScreenSize);
-			vizHandle?.destroy();
-			revealObs.disconnect();
-			if (aboutSection) {
-				observer.disconnect();
-			}
-		};
+	// The prerendered page is English, and hydration keeps {@html} as it finds it: start from the same
+	// words, then change them, or an Italian visitor would read English here
+	let bio = $state<Translation>(baseTranslation);
+	$effect(() => {
+		bio = $t;
 	});
-
-	// The network "processes" every valid command typed in the terminal
-	function handleCommandExecuted() {
-		vizHandle?.triggerWave();
-	}
 </script>
 
-<section id="about" class="about" bind:this={aboutSection}>
-	<canvas class="neural-canvas" bind:this={canvasElement}></canvas>
-	<div class="container">
-		<!-- Title -->
-		<h2 class="section-title about-block" class:show={revealed[0]} data-idx="0">
-			{$t.about_title}
-		</h2>
-
-		<!-- Interactive terminal: fixed width, centered in the space below the title -->
-		<div class="about-terminal-wrap about-block" class:show={revealed[1]} data-idx="1">
-			<div class="about-terminal">
-				<Terminal onCommandExecuted={handleCommandExecuted} />
-			</div>
+<section id="about" class="about">
+	<div class="veil">
+		<h2 class="sr-only">{$t.about_title}</h2>
+		<p class="about-lead">{@html bio.about_p1}</p>
+		<div class="about-rest">
+			<p>{@html bio.about_p2}</p>
+			<p>{@html bio.about_p3}</p>
+			<p>{@html bio.about_p4}</p>
+			<p>{@html bio.about_p5}</p>
 		</div>
+		<button class="btn btn-secondary about-terminal" onclick={askTerminal}>
+			<i class="fas fa-terminal" aria-hidden="true"></i>
+			{$t.term_open}
+		</button>
 	</div>
 </section>

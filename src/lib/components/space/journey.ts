@@ -29,6 +29,7 @@ export function createJourney(still: boolean) {
 	addEventListener('resize', measure);
 
 	return {
+		now: { from: 0, within: 0, travel: 0 } as Leg,
 		/** Eased scroll position: wheel steps become one continuous movement */
 		step(dt: number): Leg {
 			y = still || dt === 0 ? scrollY : y + (scrollY - y) * (1 - Math.exp(-dt * 7));
@@ -40,7 +41,7 @@ export function createJourney(still: boolean) {
 			let travel = next && y > s.end ? clamp((y - s.end) / (next.top - s.end)) : 0;
 			// Reduced motion: no flight, one place or the other
 			if (still) travel = travel > 0.5 ? 1 : 0;
-			return { from: i, within: still ? 0 : within, travel: smooth(0, 1, travel) };
+			return (this.now = { from: i, within: still ? 0 : within, travel: smooth(0, 1, travel) });
 		},
 		dispose() {
 			ro.disconnect();

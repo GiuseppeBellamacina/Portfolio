@@ -12,7 +12,7 @@ export interface Anchor {
 
 // Kept above the BackToTop button (bottom-right) and below the navbar
 export const anchors: Record<SectionId, Anchor> = {
-	home: { side: 'right', y: 0.6 },
+	home: { side: 'right', y: 0.84 },
 	about: { side: 'right', y: 0.3 },
 	experience: { side: 'left', y: 0.55 },
 	projects: { side: 'right', y: 0.22 },
@@ -87,7 +87,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			}
 		],
 		about: [
-			{ text: 'Il terminale qui sotto è vero, eh. Prova a scrivere **help**.', face: 'wink' },
+			{ text: 'Il terminale di Giuseppe è vero, eh. Prova a scrivere **help**.', face: 'wink' },
 			{
 				text: 'Psst: nel terminale c’è un comando tutto per me. Prova a scrivere **mascot**.',
 				face: 'happy'
@@ -162,7 +162,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			}
 		],
 		about: [
-			{ text: 'The terminal below is real. Try typing **help**.', face: 'wink' },
+			{ text: 'That terminal is real. Try typing **help**.', face: 'wink' },
 			{
 				text: 'Psst: that terminal has a command just for me. Try typing **mascot**.',
 				face: 'happy'
@@ -1069,24 +1069,24 @@ export const konamiLines: Lines<string[]> = {
 export const friendLines: Lines<Record<CharacterId, string[]>> = {
 	it: {
 		turi: [
-			'smug|Sai che ho un **amico**? Scrivi **mascot arancino** nel terminale in About e te lo presento.',
+			'smug|Sai che ho un **amico**? Scrivi **mascot arancino** nel terminale e te lo presento.',
 			'smug|Un **arancino** con lo schermo? Esiste. **mascot arancino** nel terminale e lo conosci.',
 			'wink|Non sono l’**unico bot** qui. Prova **mascot arancino** nel terminale.'
 		],
 		arancino: [
-			'smug|Lo sai che esiste **Turi**, il bot col cappello? Scrivi **mascot turi** nel terminale in About.',
+			'smug|Lo sai che esiste **Turi**, il bot col cappello? Scrivi **mascot turi** nel terminale.',
 			'smug|Nel terminale c’è anche **Turi**. Scrivi **mascot turi** e lo trovi.',
 			'wink|**Arancino.** Punto. Se vuoi un altro bot: **mascot turi**.'
 		]
 	},
 	en: {
 		turi: [
-			'smug|Did you know I have a **friend**? Type **mascot arancino** in the About terminal and I’ll introduce you.',
+			'smug|Did you know I have a **friend**? Type **mascot arancino** in the terminal and I’ll introduce you.',
 			'smug|An **arancino** with a screen? It exists. **mascot arancino** in the terminal and you’ll meet it.',
 			'wink|I’m not the **only bot** here. Try **mascot arancino** in the terminal.'
 		],
 		arancino: [
-			'smug|Did you know **Turi** exists, the bot with the hat? Type **mascot turi** in the About terminal.',
+			'smug|Did you know **Turi** exists, the bot with the hat? Type **mascot turi** in the terminal.',
 			'smug|**Turi** is in the terminal too. Type **mascot turi** and you’ll find him.',
 			'wink|**Arancino.** Full stop. If you want another bot: **mascot turi**.'
 		]

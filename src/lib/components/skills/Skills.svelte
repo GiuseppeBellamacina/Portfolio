@@ -1,12 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { skillCategories, type SkillCategory } from './skillsData';
-	import { createCanvasConstellation } from './skillsConstellation';
 	import './skills.css';
-
-	let skillsSection: HTMLElement;
-	let isVisible = false;
 
 	// Wall: every tech dealt round-robin into rows so categories mix along each row
 	const ROWS = 4;
@@ -21,33 +16,6 @@
 		const key = index === null ? null : skillCategories[index].key;
 		window.dispatchEvent(new CustomEvent('skills-category', { detail: key }));
 	}
-
-	onMount(() => {
-		let cleanupCanvas: (() => void) | undefined;
-		const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (entry.isIntersecting && !isVisible) {
-						isVisible = true;
-						if (!isMobile) {
-							cleanupCanvas = createCanvasConstellation(skillsSection);
-						}
-					}
-				});
-			},
-			{ threshold: 0.05, rootMargin: '100px' }
-		);
-
-		if (skillsSection) {
-			observer.observe(skillsSection);
-		}
-
-		return () => {
-			observer.disconnect();
-			cleanupCanvas?.();
-		};
-	});
 </script>
 
 {#snippet tile(icon: SkillCategory['icons'][number], i = 0, copy = false)}
@@ -66,7 +34,7 @@
 	</a>
 {/snippet}
 
-<section id="skills" class="skills" bind:this={skillsSection}>
+<section id="skills" class="skills">
 	<div class="container">
 		<h2 class="section-title">{$t.skills_title}</h2>
 

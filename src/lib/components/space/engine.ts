@@ -1,10 +1,11 @@
-// One fixed canvas for the whole page: stars -> gas -> suns and planets -> bloom -> screen.
-// A direction only says, frame by frame, where the camera is and what is around it.
+// One fixed canvas for the whole page: stars -> gas -> suns, planets, black hole -> bloom -> screen.
+// scene.ts says, frame by frame, where the camera is and what is around it.
 import type { Draw, Effect, Frame, Gpu, Surface, Target } from 'vgpu';
-import bloomWgsl from '$lib/components/hero/blackhole/bloom.wgsl';
+import bloomWgsl from './bloom.wgsl';
 import bodiesWgsl from './bodies.wgsl';
 import gasWgsl from './gas.wgsl';
 import glowWgsl from './glow.wgsl';
+import { createHole } from './hole/hole';
 import starsWgsl from './stars.wgsl';
 import { add, basis, dot, readPalette, scale, sub, type V3 } from './math';
 
@@ -13,9 +14,7 @@ export const KIND = {
 	galaxy: 1,
 	nebula: 2,
 	belt: 3,
-	clusters: 4,
-	constellation: 5,
-	swirl: 6
+	clusters: 4
 };
 
 export interface View {
@@ -34,13 +33,13 @@ export interface Layer {
 	count: number;
 	gain: number;
 	at?: V3;
-	blend?: number;
 	size?: number;
 	/** How big the place is in the world (1: as designed) */
 	scale?: number;
 }
 export interface Body {
-	kind: 1 | 2 | 3;
+	/** 1 sun, 2 banded planet, 3 world, 4 black hole */
+	kind: 1 | 2 | 3 | 4;
 	at: V3;
 	radius: number;
 	tone: number;
@@ -51,10 +50,6 @@ export interface Body {
 	/** World position of the light */
 	sun?: V3;
 }
-export interface Shape {
-	nodes: number[][];
-	edges: number[][];
-}
 export interface Scene {
 	view: View;
 	layers: Layer[];
@@ -63,15 +58,16 @@ export interface Scene {
 	bodies?: Body[];
 	/** Overall light: lower behind long text */
 	dim?: number;
-	shapes?: [Shape | null, Shape | null];
 	/** Highlighted cluster, or -1 */
 	sel?: number;
+	/** The black hole takes a moment to build: true from the section before the one that shows it */
+	hole?: boolean;
 }
 export interface SpaceOptions {
 	canvas: HTMLCanvasElement;
 	light: boolean;
 	still: boolean;
-	scene: (time: number, dt: number) => Scene;
+	scene: (time: number) => Scene;
 	onFail: () => void;
 }
 
@@ -99,11 +95,9 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 	let hover = 0;
 	let mouseWorld: [number, number] = [99, 99];
 	let pulse: { at: V3 | null; r: number } | null = null;
-	let shapesKey: unknown[] = [];
 	const gaps: number[] = [];
 	const stats = { ms: 0, quality };
 	let cleanup = () => {};
-	let lastView: View | null = null;
 
 	const onMove = (e: PointerEvent) => {
 		if (e.pointerType === 'mouse')
@@ -151,6 +145,18 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			};
 		};
 		let t = makeTargets();
+		const noHole = vgpu.target(g, { size: [1, 1], colors: [{ format: 'rgba16float' }] });
+		let hole: Awaited<ReturnType<typeof createHole>> | undefined;
+		let holeAsked = false;
+		let holeSeen = false;
+		async function buildHole() {
+			holeAsked = true;
+			// shortcut: its size is chosen once, rebuild it if a device slows down only later
+			const made = await createHole(vgpu, g, [1, 0.7, 0.45][quality]!);
+			if (disposed) return;
+			hole = made;
+			bind();
+		}
 		const all = (x: Targets) => [x.stars, x.gas, x.scene, ...x.levels.flatMap((l) => [l.a, l.b])];
 		const color = (x: Target) => x.colors[0]!;
 		const L = () => t.levels;
@@ -163,15 +169,6 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			return vgpu.effect(g, bloomWgsl, { label: 'space-bloom' });
 		}
 
-		const emptyGraph = {
-			count: [0, 0, 0, 0],
-			n0: pad([], 128),
-			e0: pad([], 160),
-			n1: pad([], 128),
-			e1: pad([], 160)
-		};
-		for (const d of draws) d.set({ graph: emptyGraph });
-
 		let display: number[] = [0, 0, 0, 1];
 		function paint() {
 			const p = readPalette();
@@ -183,7 +180,12 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			glow.set({ glow: { params: [0.8, 0, 0, 0], space: display } });
 		}
 		function bind() {
-			bodies.set({ stars: color(t.stars), clouds: color(t.gas), linearSampler: sampler });
+			bodies.set({
+				stars: color(t.stars),
+				clouds: color(t.gas),
+				linearSampler: sampler,
+				holePicture: color(hole?.picture ?? noHole)
+			});
 			const radius = 1.5 * (Math.min(Math.max(devicePixelRatio, 1), 2) / 2);
 			steps.forEach((s, i) => {
 				const blur = i % 3 !== 0;
@@ -210,9 +212,10 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 
 		let active: { draw: Draw; count: number }[] = [];
 		function update(dt: number) {
-			const s = scene(time, dt);
+			const s = scene(time);
+			if (s.hole && !holeAsked) buildHole().catch(fail);
+			holeSeen = !!hole && !!s.bodies?.some((x) => x.kind === 4);
 			const v = s.view;
-			lastView = v;
 			const b = basis(v);
 			const [w, h] = surface.size;
 			const vel = prevPos && dt > 0 && !still ? scale(sub(b.pos, prevPos), 0.022 / dt) : [0, 0, 0];
@@ -270,34 +273,12 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 							off: l.at ?? [0, 0, 0],
 							kind: l.kind,
 							gain: l.gain * 0.22 * Math.pow(l.count / Math.max(count, 1), 0.6),
-							blend: l.blend ?? 0,
 							sel: s.sel ?? -1,
 							size: l.size ?? 1,
 							pulse: wave,
 							scale: [l.scale ?? 1, 0, 0, 0]
 						}
 					});
-					if (
-						l.kind === KIND.constellation &&
-						s.shapes &&
-						s.shapes.some((x, k) => x !== shapesKey[k])
-					) {
-						shapesKey = [...s.shapes];
-						const [x, y] = s.shapes;
-						const graph = {
-							count: [
-								x?.nodes.length ?? 0,
-								x?.edges.length ?? 0,
-								y?.nodes.length ?? 0,
-								y?.edges.length ?? 0
-							],
-							n0: pad(x?.nodes ?? [], 128),
-							e0: pad(x?.edges ?? [], 160),
-							n1: pad(y?.nodes ?? [], 128),
-							e1: pad(y?.edges ?? [], 160)
-						};
-						for (const d of draws) d.set({ graph });
-					}
 					return { draw: draws[i]!, count };
 				});
 
@@ -345,6 +326,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 		}
 
 		const render = (frame: Frame) => {
+			if (holeSeen) hole!.draw(frame, time);
 			frame.pass({ target: t.stars, clear: CLEAR }, (p) => {
 				for (const a of active) p.draw(a.draw, { instances: a.count });
 			});
@@ -379,9 +361,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 				update(dt);
 				vgpu.frame(g, render);
 			} catch (error) {
-				console.error(error);
-				dispose();
-				onFail();
+				fail(error);
 			}
 		};
 
@@ -416,17 +396,18 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 		gpu?.dispose();
 	}
 
-	const ready = start().catch((error: unknown) => {
-		console.error(error);
+	function fail(error: unknown) {
+		if (disposed) return;
+		console.warn('Sky stopped:', error);
 		dispose();
 		onFail();
-	});
+	}
+	const ready = start().catch(fail);
 
 	return {
 		ready,
 		dispose,
 		stats,
-		view: () => lastView,
 		/** A wave of light from the centre of the scene */
 		pulse() {
 			if (!still) pulse = { at: null, r: 0 };

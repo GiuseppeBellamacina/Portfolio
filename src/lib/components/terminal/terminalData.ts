@@ -57,9 +57,7 @@ export function buildBioEntries(tr: Translation): HistoryEntry[] {
  */
 export function buildInitialHistory(tr: Translation): HistoryEntry[] {
 	return [
-		{ type: 'input', text: 'about' },
-		...buildBioEntries(tr),
-		{ type: 'output', text: '' },
+		{ type: 'output', text: tr.term_hello },
 		{ type: 'output', text: tr.term_bootHelp }
 	];
 }

@@ -50,9 +50,11 @@ const translations = {
 		nav_contact: 'Contact',
 		nav_close: 'Close menu',
 		nav_open: 'Open menu',
+		nav_switchLang: 'Passa all’italiano',
 
 		// Hero
 		hero_viewExperience: 'View Experience',
+		hero_role: 'AI Engineer. I design LLM systems and multi-agent architectures.',
 		hero_downloadCV: 'Download CV',
 		cv_downloading: 'Downloading…',
 		cv_downloaded: 'Downloaded!',
@@ -95,6 +97,7 @@ const translations = {
 		exp_years: '{n} year | {n} years',
 		exp_months: '{n} month | {n} months',
 		exp_and: 'and',
+		exp_braid: 'Where the trails braid, I was studying and working at once.',
 
 		// Projects
 		proj_title: 'Personal Projects',
@@ -112,19 +115,16 @@ const translations = {
 		proj_wip: 'Work in progress',
 		proj_aiCover: 'AI-generated cover',
 		proj_stars: 'stars',
+		proj_pause: 'Pause the carousel',
+		proj_play: 'Play the carousel',
+		proj_prev: 'Previous project',
+		proj_next: 'Next project',
 
 		// Contact
 		contact_title: 'Get In Touch',
 		contact_subtitle: "I'm always open to new opportunities and collaborations!",
-
-		// Footer
-		footer_built: 'Built with ❤️ and lots of',
-		footer_tagline: '🚀 Always learning, always building.',
-		footer_nav: 'Navigation',
-		footer_social: 'Connect',
-
-		// Back to top
-		backToTop: 'Back to top',
+		contact_built: 'Built with ❤️ and lots of',
+		contact_top: 'Back to the galaxy',
 
 		// Error page
 		error_home: 'Return Home',
@@ -136,6 +136,10 @@ const translations = {
 
 		// Terminal
 		term_helpTitle: 'Available commands:',
+		term_title: 'Terminal',
+		term_open: 'Open the terminal',
+		term_close: 'Close the terminal',
+		term_hint: 'Type a command, such as skills or theme',
 		term_helpMascot: 'Switch the mascot (turi, arancino, off)',
 		term_mascotUsage: 'Usage: mascot',
 		term_mascotSet: 'Mascot:',
@@ -208,9 +212,11 @@ const translations = {
 		nav_contact: 'Contatti',
 		nav_close: 'Chiudi menu',
 		nav_open: 'Apri menu',
+		nav_switchLang: 'Switch to English',
 
 		// Hero
 		hero_viewExperience: 'Vedi Esperienze',
+		hero_role: 'AI Engineer. Progetto sistemi LLM e architetture multi-agente.',
 		hero_downloadCV: 'Scarica CV',
 		cv_downloading: 'Download in corso…',
 		cv_downloaded: 'Scaricato!',
@@ -253,6 +259,7 @@ const translations = {
 		exp_years: '{n} anno | {n} anni',
 		exp_months: '{n} mese | {n} mesi',
 		exp_and: 'e',
+		exp_braid: 'Dove le scie si intrecciano, studiavo e lavoravo insieme.',
 
 		// Projects
 		proj_title: 'Progetti Personali',
@@ -270,19 +277,16 @@ const translations = {
 		proj_wip: 'Lavori in corso',
 		proj_aiCover: 'Copertina generata con AI',
 		proj_stars: 'stelle',
+		proj_pause: 'Ferma il carosello',
+		proj_play: 'Fai ripartire il carosello',
+		proj_prev: 'Progetto precedente',
+		proj_next: 'Progetto successivo',
 
 		// Contact
 		contact_title: 'Contattami',
 		contact_subtitle: 'Sono sempre aperto a nuove opportunità e collaborazioni!',
-
-		// Footer
-		footer_built: 'Fatto con ❤️ e tanto',
-		footer_tagline: '🚀 Sempre al passo, sempre a costruire.',
-		footer_nav: 'Navigazione',
-		footer_social: 'Connettiti',
-
-		// Back to top
-		backToTop: 'Torna su',
+		contact_built: 'Fatto con ❤️ e tanto',
+		contact_top: 'Torna alla galassia',
 
 		// Error page
 		error_home: 'Torna alla Home',
@@ -294,6 +298,10 @@ const translations = {
 
 		// Terminal
 		term_helpTitle: 'Comandi disponibili:',
+		term_title: 'Terminale',
+		term_open: 'Apri il terminale',
+		term_close: 'Chiudi il terminale',
+		term_hint: 'Scrivi un comando, per esempio skills o theme',
 		term_helpMascot: 'Cambia la mascotte (turi, arancino, off)',
 		term_mascotUsage: 'Uso: mascot',
 		term_mascotSet: 'Mascotte:',

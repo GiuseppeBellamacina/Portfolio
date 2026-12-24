@@ -50,6 +50,7 @@
 		type SectionId
 	} from './mascotData';
 	import type { VoxelMascot } from './voxelEngine';
+	import { dockShown } from '$lib/components/terminal/dock';
 	import './mascot.css';
 
 	const CHAR_KEY = 'portfolio-mascot';
@@ -336,6 +337,14 @@
 		return { x: a.x + Math.sin(clock * 0.7) * 7, y: a.y + Math.sin(clock * 1.1) * 9 + rideLag };
 	}
 
+	/** Top and left edge of the terminal's panel while it is open beside the page */
+	function terminalEdge() {
+		if (!$dockShown || strip || innerWidth < 1100) return null;
+		// Layout position: the panel itself may still be sliding in
+		const panel = document.querySelector<HTMLElement>('.terminal-dock');
+		return panel && { left: panel.offsetLeft, top: panel.offsetTop };
+	}
+
 	function baseAnchor() {
 		// A scene is directing it (leaving the stage, taking its place)
 		if (sceneGoal) return sceneGoal;
@@ -349,8 +358,16 @@
 		// Phones: in the strip under the navbar, always (after a drag it goes back there)
 		if (strip) return dock;
 		const b = bounds();
-		if (placed) return { x: placed.fx * b.width, y: placed.fy * b.height };
 		const margin = size / 2 + 12;
+		const perch = terminalEdge();
+		if (placed) {
+			const spot = { x: placed.fx * b.width, y: placed.fy * b.height };
+			const covered = perch && spot.x > perch.left - radius && spot.y > perch.top - radius;
+			if (!covered) return spot;
+		}
+		// The terminal is open on his side: he stands on its top edge, clear of it and of the text
+		if (perch && (placed || compact || anchors[section].side === 'right'))
+			return { x: b.width - margin - 56, y: perch.top - size * 0.4 };
 		// Below ~1360px the content leaves no side margin: park in the bottom-left corner
 		if (compact) return { x: margin, y: innerHeight - margin - 12 };
 		const a = anchors[section];
@@ -396,6 +413,12 @@
 	let shoutY = 0;
 	let shoutPhase = 0;
 
+	/** Room on the left of the timeline; none to speak of on narrow windows, where he floats over it */
+	function experienceMargin() {
+		const left = document.querySelector('.tl')?.getBoundingClientRect().left ?? 0;
+		return left > 160 ? left : Infinity;
+	}
+
 	function place(dt = 0) {
 		el.style.transform = `translate3d(${body.x - size / 2}px, ${body.y - size / 2}px, 0)`;
 		if (shoutEl) {
@@ -428,6 +451,9 @@
 			shoutEl.style.rotate = `${Math.sin(shoutPhase) * 6 * (0.3 + 0.7 * share)}deg`;
 		} else shoutX = null;
 		if (!bubbleEl || !speaking || traveling) return;
+		// Beside the timeline the words keep to the margin he stands in
+		const margin = section === 'experience' && !guestShown ? experienceMargin() : Infinity;
+		bubbleEl.style.setProperty('--turi-words', `${Math.min(290, margin - 24)}px`);
 		const w = bubbleEl.offsetWidth;
 		const h = bubbleEl.offsetHeight;
 		const half = size * 0.36; // half the visible model, inside the padded box
@@ -450,7 +476,7 @@
 		y = Math.max(NAV_H + 8, Math.min(innerHeight - h - 8, y));
 		const x = onLeft
 			? `max(8px, calc(${Math.min(innerWidth - 8, edge)}px - 100%))`
-			: `${Math.max(8, Math.min(innerWidth - w - 8, edge))}px`;
+			: `${margin < 330 ? 8 : Math.max(8, Math.min(innerWidth - w - 8, edge))}px`;
 		bubbleEl.style.transform = `translate3d(${x}, ${y}px, 0)`;
 	}
 
