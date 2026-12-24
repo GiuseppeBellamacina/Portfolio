@@ -13,6 +13,8 @@ const apps: Record<string, () => Promise<{ default: Component }>> = {
 };
 
 document.documentElement.dataset.mock = pick;
-void (apps[pick] ?? apps.a)!().then((m) =>
+// After the first paint: until then a phone reports the width of a desktop page
+const painted = new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+void Promise.all([(apps[pick] ?? apps.a)!(), painted]).then(([m]) =>
 	mount(m.default, { target: document.getElementById('app')! })
 );

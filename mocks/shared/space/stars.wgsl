@@ -15,6 +15,7 @@ struct Lay {
   off: vec3f, kind: f32,
   gain: f32, blend: f32, sel: f32, size: f32,
   pulse: vec4f, // origin xyz, radius (negative: none)
+  scale: vec4f, // x: size of the place in the world
 }
 struct Pal { c: array<vec4f, 12>, space: vec4f }
 // Constellations: nodes (xyz, brightness) and edges (from, to), the shape before and the one after.
@@ -167,16 +168,16 @@ fn shape(ii: u32, after: bool) -> Star {
   } else if (a.x < 0.5 || ne == 0u) {
     let id = u32(a.y * f32(nn)) % nn;
     let n = select(graph.n0[id], graph.n1[id], after);
-    let l = length(g) + 0.001;
-    s.p = n.xyz + g / l * 0.17 * n.w * pow(a.z, 2.2);
-    s.lum = 0.25 * pow(1.0 - a.z, 2.0) + pow(a.z, 9.0);
+    // a soft cloud around each node, dense in the middle
+    s.p = n.xyz + g * 0.062 * n.w * (0.25 + 1.5 * a.z * a.z);
+    s.lum = (0.12 + 0.9 * pow(rnd(ii, 25u).y, 7.0)) * min(n.w, 1.0);
   } else {
     let id = u32(a.y * f32(ne)) % max(ne, 1u);
     let ed = select(graph.e0[id], graph.e1[id], after);
     let p0 = select(graph.n0[u32(ed.x)], graph.n1[u32(ed.x)], after).xyz;
     let p1 = select(graph.n0[u32(ed.y)], graph.n1[u32(ed.y)], after).xyz;
     s.p = mix(p0, p1, a.z) + g * 0.009;
-    s.lum = 0.10 + 0.5 * pow(rnd(ii, 25u).x, 6.0);
+    s.lum = (0.10 + 0.5 * pow(rnd(ii, 25u).x, 6.0)) * min(1.0, 1.4 * select(graph.n0[u32(ed.y)], graph.n1[u32(ed.y)], after).w);
   }
   return s;
 }
@@ -199,7 +200,7 @@ fn morphStar(ii: u32) -> Star {
 
 fn toNdc(rel: vec3f) -> vec3f {
   let depth = dot(rel, cam.fwd);
-  let s = cam.focal / max(depth, 0.0001);
+  let s = cam.focal / max(depth, 0.0000001);
   return vec3f(dot(rel, cam.right) * s * cam.res.y / cam.res.x + cam.center.x, dot(rel, cam.up) * s + cam.center.y, depth);
 }
 
@@ -224,7 +225,7 @@ fn toNdc(rel: vec3f) -> vec3f {
     else if (kind == 4) { s = clusterStar(ii); }
     else if (kind == 5) { s = morphStar(ii); }
     else { s = swirlIn(ii); }
-    rel = s.p + lay.off - cam.pos;
+    rel = s.p * lay.scale.x + lay.off - cam.pos;
   }
 
   let b = rnd(ii, 1u);
@@ -235,17 +236,17 @@ fn toNdc(rel: vec3f) -> vec3f {
   // A wave of light that runs through the stars (a terminal command, a tap on Turi)
   var wave = 0.0;
   if (lay.pulse.w >= 0.0) {
-    let d = abs(length(rel + cam.pos - lay.pulse.xyz) - lay.pulse.w);
+    let d = abs(length(rel + cam.pos - lay.pulse.xyz) / clamp(cam.dist, 0.001, 1.0) - lay.pulse.w);
     wave = smoothstep(0.32, 0.0, d) * exp(-lay.pulse.w * 0.5);
   }
 
   let c = toNdc(rel);
   let depth = c.z;
   // stars brushing past the camera fade instead of popping
-  fade *= smoothstep(0.0, 0.06, depth);
+  fade *= smoothstep(0.0, 0.06 * min(cam.dist * 2.0, 1.0), depth);
   var out: Out;
   out.q = corners[vi];
-  if (depth <= 0.002 || fade <= 0.0) {
+  if (depth <= 0.002 * min(cam.dist, 1.0) || fade <= 0.0) {
     out.position = vec4f(2.0, 2.0, 0.5, 1.0);
     out.color = vec3f(0.0);
     return out;

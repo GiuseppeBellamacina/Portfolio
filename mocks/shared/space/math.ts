@@ -51,7 +51,10 @@ export function between(a: View, b: View, t: number): View {
 	};
 }
 
-const FALLBACK = '#fff #f5f0ff #ede4ff #ddd0ff #c4b5fd #a78bfa #8b5cf6 #7c3aed #7e5cdb #8a7ace #9d9ad4 #b8b8e0'.split(' ');
+const FALLBACK =
+	'#fff #f5f0ff #ede4ff #ddd0ff #c4b5fd #a78bfa #8b5cf6 #7c3aed #7e5cdb #8a7ace #9d9ad4 #b8b8e0'.split(
+		' '
+	);
 
 /** The theme's galaxy colours (season, night, terminal palettes), in linear light */
 export function readPalette() {

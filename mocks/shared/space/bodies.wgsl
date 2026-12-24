@@ -12,7 +12,7 @@ struct Cam {
 struct Pal { c: array<vec4f, 12>, space: vec4f }
 // ball: centre xyz + radius. look: kind (0 none, 1 sun, 2 banded, 3 world), tone, seed, weight.
 // axis: xyz + ring size (0 none). sun: direction of the light, in camera space
-struct Bodies { ball: array<vec4f, 5>, look: array<vec4f, 5>, axis: array<vec4f, 5>, sun: array<vec4f, 5>, dim: vec4f }
+struct Bodies { ball: array<vec4f, 7>, look: array<vec4f, 7>, axis: array<vec4f, 7>, sun: array<vec4f, 7>, dim: vec4f }
 @group(0) @binding(0) var<uniform> cam: Cam;
 @group(0) @binding(1) var<uniform> pal: Pal;
 @group(0) @binding(2) var<uniform> bodies: Bodies;
@@ -49,7 +49,7 @@ fn fbm3(p: vec3f) -> f32 {
   let ndc = vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
   let d = normalize(vec3f((ndc.x - cam.center.x) * cam.res.x / cam.res.y, ndc.y - cam.center.y, cam.focal));
 
-  for (var i = 0; i < 5; i++) { // far to near
+  for (var i = 0; i < 7; i++) { // far to near
     let look = bodies.look[i];
     if (look.x < 0.5 || look.w <= 0.001) { continue; }
     let R = bodies.ball[i].w;

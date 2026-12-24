@@ -36,6 +36,8 @@ export interface Layer {
 	at?: V3;
 	blend?: number;
 	size?: number;
+	/** How big the place is in the world (1: as designed) */
+	scale?: number;
 }
 export interface Body {
 	kind: 1 | 2 | 3;
@@ -128,7 +130,12 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 		const bodies: Effect = vgpu.effect(g, bodiesWgsl, { label: 'space-bodies' });
 		const glow: Effect = vgpu.effect(g, glowWgsl, { label: 'space-glow' });
 
-		type Targets = { stars: Target; gas: Target; scene: Target; levels: { a: Target; b: Target }[] };
+		type Targets = {
+			stars: Target;
+			gas: Target;
+			scene: Target;
+			levels: { a: Target; b: Target }[];
+		};
 		const makeTargets = (): Targets => {
 			const [w, h] = surface.size;
 			const make = (div: number) =>
@@ -266,10 +273,15 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 							blend: l.blend ?? 0,
 							sel: s.sel ?? -1,
 							size: l.size ?? 1,
-							pulse: wave
+							pulse: wave,
+							scale: [l.scale ?? 1, 0, 0, 0]
 						}
 					});
-					if (l.kind === KIND.constellation && s.shapes && s.shapes.some((x, k) => x !== shapesKey[k])) {
+					if (
+						l.kind === KIND.constellation &&
+						s.shapes &&
+						s.shapes.some((x, k) => x !== shapesKey[k])
+					) {
 						shapesKey = [...s.shapes];
 						const [x, y] = s.shapes;
 						const graph = {
@@ -307,25 +319,25 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			const list = [...(s.bodies ?? [])]
 				.map((x) => ({ x, c: view(x.at) }))
 				.sort((m, o) => o.c[2] - m.c[2])
-				.slice(0, 5);
+				.slice(0, 7);
 			bodies.set({
 				cam,
 				bodies: {
 					ball: pad(
 						list.map(({ x, c }) => [...c, x.radius]),
-						5
+						7
 					).map((r) => (r[3] ? r : [0, 0, -1, 1])),
 					look: pad(
 						list.map(({ x }) => [x.kind, x.tone, x.seed ?? 0, x.weight ?? 1]),
-						5
+						7
 					),
 					axis: pad(
 						list.map(({ x }) => [...turn(unit(x.axis ?? [0.2, 0.1, 1])), x.ring ?? 0]),
-						5
+						7
 					),
 					sun: pad(
 						list.map(({ x }) => [...turn(unit(x.sun ? sub(x.sun, x.at) : [1, -1, 0.6])), 0]),
-						5
+						7
 					),
 					dim: [s.dim ?? 1, 0, 0, 0]
 				}
@@ -338,8 +350,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			});
 			frame.pass({ target: t.gas, clear: CLEAR }, (p) => p.draw(gas));
 			frame.pass({ target: t.scene, clear: CLEAR }, (p) => p.draw(bodies));
-			for (const s of steps)
-				frame.pass({ target: s.dst(), clear: CLEAR }, (p) => p.draw(s.fx));
+			for (const s of steps) frame.pass({ target: s.dst(), clear: CLEAR }, (p) => p.draw(s.fx));
 			frame.pass({ target: surface, clear: CLEAR }, (p) => p.draw(glow));
 		};
 

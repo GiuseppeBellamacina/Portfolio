@@ -3,7 +3,7 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import wgslVitePlugin from '@vgpu/wgsl/loader-vite';
 import { readFileSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, dirname, relative, resolve } from 'node:path';
 import sharp from 'sharp';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -71,11 +71,65 @@ function inlineImages(): Plugin {
 	};
 }
 
+// The site's CSS asks for /fonts/...: a relative path lets Vite ship the files with the page
+function relativeFonts(): Plugin {
+	return {
+		name: 'mock-relative-fonts',
+		apply: 'build',
+		enforce: 'pre',
+		transform(code, id) {
+			const file = id.split('?')[0]!;
+			if (!file.endsWith('.css') || !code.includes("url('/fonts/")) return;
+			const fonts = relative(dirname(file), resolve(site, 'static/fonts')).replaceAll('\\', '/');
+			return code.replaceAll("url('/fonts/", `url('./${fonts}/`);
+		}
+	};
+}
+
+const ABOUT: Record<string, [string, string]> = {
+	a: [
+		'Mockup A: Traversata',
+		'Primo dei tre mockup per il redesign di un portfolio. Lo scroll guida un volo continuo dalla galassia al buco nero. Il terminale sta in un pannello laterale e la linea temporale ha due scie intrecciate.'
+	],
+	b: [
+		'Mockup B: Zoom cosmico',
+		'Secondo dei tre mockup per il redesign di un portfolio. Il primo scroll fa partire un decollo automatico, poi si scende di scala dalla galassia a un pianeta. Le esperienze sono pianeti in orbita e il terminale è una barra in basso.'
+	],
+	c: [
+		'Mockup C: Costellazione',
+		'Terzo dei tre mockup per il redesign di un portfolio. Un solo cielo, le cui stelle formano una rete neurale, due rami per studi e lavoro e un disegno per ogni gruppo di competenze. Il terminale è al centro della pagina.'
+	]
+};
+
+// Title and description of the published page
+function pageHead(mode: string): Plugin {
+	return {
+		name: 'mock-page-head',
+		apply: 'build',
+		transformIndexHtml: (html) => {
+			const [title, search] = ABOUT[mode] ?? ABOUT.a!;
+			return html.replace(
+				/<title>.*<\/title>/,
+				`<title>${title}</title>\n\t\t<meta name="claude:search" content="${search}" />`
+			);
+		}
+	};
+}
+
 export default defineConfig(({ mode, command }) => ({
 	root: here,
 	base: './',
+	// Its own cache: sharing the site's breaks a dev server already running
+	cacheDir: resolve(here, 'dist/.vite'),
 	publicDir: command === 'serve' ? resolve(site, 'static') : false,
-	plugins: [realComponents(), inlineImages(), svelte(), wgslVitePlugin({ minify: true })],
+	plugins: [
+		realComponents(),
+		inlineImages(),
+		relativeFonts(),
+		pageHead(mode),
+		svelte(),
+		wgslVitePlugin({ minify: true })
+	],
 	resolve: {
 		alias: { $lib: resolve(site, 'src/lib'), '$app/environment': shared('environment.ts') }
 	},

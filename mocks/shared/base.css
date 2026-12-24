@@ -1,0 +1,247 @@
+/* The mockups' own look, on top of the site's theme variables (seasons and night still apply) */
+@font-face {
+	font-family: 'VT323';
+	src: url('./fonts/vt323-latin-400-normal.woff2') format('woff2');
+	font-display: swap;
+}
+
+body {
+	--ink: #f1f2f6;
+	--soft: #c3c7d3;
+	--mute: #979cad;
+	--accent: var(--primary-color);
+	--on-accent: #0a0b10;
+	--ground: rgba(var(--bg-dark-rgb), 0.78);
+	--surface: rgba(255, 255, 255, 0.08);
+	--surface-hover: rgba(255, 255, 255, 0.14);
+	--line: rgba(255, 255, 255, 0.12);
+	--panel: color-mix(in srgb, var(--bg-dark) 88%, white);
+	--r-s: 10px;
+	--r: 16px;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--gutter: clamp(20px, 5vw, 72px);
+	color: var(--ink);
+}
+html {
+	scroll-padding-top: 64px;
+}
+body::before,
+body::after,
+.section-title::after,
+.btn::before,
+.btn-primary::after {
+	display: none !important;
+}
+
+main {
+	position: relative;
+	z-index: 1;
+	/* clip, not hidden: it keeps the sticky parts working */
+	overflow-x: clip;
+}
+main > section {
+	animation: none;
+	position: relative;
+	background: none;
+}
+main h2,
+.section-title,
+body.tod-night .section-title {
+	font:
+		600 clamp(2.2rem, 1.4rem + 3vw, 4rem) / 1.05 'Outfit',
+		sans-serif;
+	letter-spacing: -0.03em;
+	color: var(--ink);
+	background: none;
+	-webkit-text-fill-color: currentColor;
+	opacity: 1;
+	transform: none;
+	animation: none;
+	text-wrap: balance;
+	margin: 0;
+}
+
+/* Text over the sky keeps a soft patch of dark behind it instead of a box */
+.veil {
+	position: relative;
+	isolation: isolate;
+}
+.veil::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: -3rem -4rem;
+	background: rgba(var(--bg-dark-rgb), 0.72);
+	filter: blur(36px);
+	border-radius: 80px;
+	pointer-events: none;
+}
+
+.btn {
+	min-height: 48px;
+	padding: 0 1.4rem;
+	border: 0;
+	border-radius: var(--r-s);
+	font:
+		600 1rem/1 'Sora',
+		sans-serif;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	cursor: pointer;
+	box-shadow: none;
+	text-shadow: none;
+	transition:
+		background 0.2s,
+		transform 0.2s var(--ease);
+}
+.btn:active {
+	transform: scale(0.98);
+}
+.btn-primary {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.btn-primary:hover {
+	background: color-mix(in srgb, var(--accent) 82%, white);
+	transform: none;
+	box-shadow: none;
+}
+.btn-secondary {
+	background: var(--surface);
+	color: var(--ink);
+	backdrop-filter: blur(10px);
+}
+.btn-secondary:hover {
+	background: var(--surface-hover);
+	color: var(--ink);
+	box-shadow: none;
+}
+.plain {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ── Turi: pixel letters, one flat bubble ── */
+html .mascot-bubble,
+html .mascot-say,
+html .mascot-say.fit-l,
+html .mascot-say.fit-m,
+html .mascot-say.fit-s,
+html .mascot-say .mascot-hint,
+html .mascot-shout {
+	font-family: 'VT323', monospace;
+}
+html .mascot-bubble {
+	font-size: 1.36rem;
+	line-height: 1.12;
+	border-radius: 4px;
+	background: #f4f5f8;
+	color: #14151c;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+	/* corners cut one pixel-art step at a time */
+	clip-path: polygon(
+		4px 0,
+		calc(100% - 4px) 0,
+		calc(100% - 4px) 4px,
+		100% 4px,
+		100% calc(100% - 4px),
+		calc(100% - 4px) calc(100% - 4px),
+		calc(100% - 4px) 100%,
+		4px 100%,
+		4px calc(100% - 4px),
+		0 calc(100% - 4px),
+		0 4px,
+		4px 4px
+	);
+}
+html .mascot-bubble strong,
+html .mascot-say strong {
+	font-weight: 400;
+	color: color-mix(in srgb, var(--primary-color) 45%, #14151c);
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 2px;
+}
+html .mascot-shout {
+	font-size: 2.2rem;
+	font-weight: 400;
+	text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+}
+html .mascot-say {
+	border-radius: 4px;
+	background: #f4f5f8;
+	box-shadow: none;
+}
+html .mascot-say.fit-l {
+	font-size: 1.3rem;
+	line-height: 1.05;
+}
+html .mascot-say.fit-m {
+	font-size: 1.16rem;
+	line-height: 1.02;
+}
+html .mascot-say.fit-s {
+	font-size: 1rem;
+	line-height: 1;
+}
+html .mascot-strip {
+	border: 0;
+	background: color-mix(in srgb, var(--bg-dark) 92%, white);
+	box-shadow: none;
+}
+/* A panel on the right pushes the one that would stand on it (see A) */
+.mascot,
+.mascot-bubble,
+.mascot-shout {
+	translate: var(--turi-shift, 0px) var(--turi-lift, 0px);
+	transition:
+		translate 0.6s var(--ease),
+		opacity 0.2s ease;
+}
+
+@media (max-width: 767px) {
+	html {
+		scroll-padding-top: calc(64px + var(--turi-strip, 84px));
+	}
+	.veil::before {
+		inset: -1.5rem -1rem;
+	}
+	/* The terminal bar and the theme picker sit at the bottom of B */
+	[data-mock='b'] #contact {
+		padding-bottom: 130px;
+	}
+}
+
+/* Turi and its bubble keep clear of the hero's name and of the experience texts */
+@media (min-width: 768px) and (max-width: 1700px) {
+	[data-mock='a'] body[data-at='home'] {
+		--turi-lift: 195px;
+	}
+	[data-mock='b'] body[data-at='home'] {
+		--turi-lift: -120px;
+	}
+	[data-mock='c'] body[data-at='home'] {
+		--turi-lift: -140px;
+	}
+}
+@media (min-width: 1360px) {
+	html body[data-at='experience'] .mascot-bubble {
+		margin-left: -50px;
+		max-width: 190px;
+		padding: 2rem 0.8rem 0.7rem;
+	}
+}

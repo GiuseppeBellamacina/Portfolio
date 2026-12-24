@@ -46,7 +46,7 @@ export const scene: SceneOf = ({ leg, time, hero, light, sel }) => {
 			{ kind: KIND.nebula, count: 90_000, gain: 1.5 * at(2), at: NEBULA },
 			{ kind: KIND.belt, count: 60_000, gain: at(3), at: SYSTEM },
 			{ kind: KIND.clusters, count: 60_000, gain: at(4), at: CLUSTERS, size: 1.15 },
-			{ kind: KIND.swirl, count: 120_000, gain: at(5), at: HOLE }
+			{ kind: KIND.swirl, count: 120_000, gain: 0.6 * at(5), at: HOLE }
 		],
 		bodies:
 			at(3) > 0.01

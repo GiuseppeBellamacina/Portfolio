@@ -1,9 +1,52 @@
 <script lang="ts">
-	import Sky from '../shared/space/Sky.svelte';
+	import Skills from '$lib/components/skills/Skills.svelte';
+	import Contact from '../shared/Contact.svelte';
+	import { w } from '../shared/copy';
+	import Hero from '../shared/Hero.svelte';
+	import Projects from '../shared/Projects.svelte';
+	import Shell from '../shared/Shell.svelte';
+	import About from './About.svelte';
+	import Dock from './Dock.svelte';
+	import Hole from './Hole.svelte';
 	import { scene } from './scene';
-	document.body.classList.toggle('season-snow', new URLSearchParams(location.search).has('snow'));
+	import Timeline from './Timeline.svelte';
+
+	let open = $state(false);
+	let inAbout = $state(false);
+	let near = $state(0);
+	let dock: Dock;
 </script>
-<Sky {scene} />
-{#each ['home','about','experience','projects','skills','contact'] as id}
-<section {id} style="height:{id==='experience'?'220vh':'100vh'};position:relative"><h2>{id}</h2>{#if id==='home'}<div class="hero-photo" style="position:absolute;left:50%;top:26%;width:120px;height:120px;margin-left:-60px"></div>{/if}</section>
-{/each}
+
+<Shell
+	{scene}
+	onleg={({ from, travel }) => {
+		inAbout = (from === 0 && travel > 0.72) || (from === 1 && travel < 0.35);
+		near = from === 5 ? 1 : from === 4 ? Math.max(0, travel * 1.6 - 0.6) : 0;
+	}}
+>
+	{#snippet tool()}
+		<button class="plain tool" aria-label={$w.openTerminal} onclick={() => dock.toggle()}
+			>{$w.terminal}</button
+		>
+	{/snippet}
+	<Hero layout="core" />
+	<About />
+	<Timeline />
+	<Projects />
+	<Skills />
+	<Contact layout="side" />
+</Shell>
+<Hole {near} />
+<Dock bind:this={dock} bind:open {inAbout} />
+
+<style>
+	.tool {
+		min-height: 44px;
+		padding: 0 0.7rem;
+		font-size: 0.94rem;
+		color: var(--soft);
+	}
+	.tool:hover {
+		color: var(--ink);
+	}
+</style>
