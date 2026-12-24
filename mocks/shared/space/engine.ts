@@ -1,0 +1,424 @@
+// One fixed canvas for the whole page: stars -> gas -> suns and planets -> bloom -> screen.
+// A direction only says, frame by frame, where the camera is and what is around it.
+import type { Draw, Effect, Frame, Gpu, Surface, Target } from 'vgpu';
+import bloomWgsl from '$lib/components/hero/blackhole/bloom.wgsl';
+import bodiesWgsl from './bodies.wgsl';
+import gasWgsl from './gas.wgsl';
+import glowWgsl from './glow.wgsl';
+import starsWgsl from './stars.wgsl';
+import { add, basis, dot, readPalette, scale, sub, type V3 } from './math';
+
+export const KIND = {
+	field: 0,
+	galaxy: 1,
+	nebula: 2,
+	belt: 3,
+	clusters: 4,
+	constellation: 5,
+	swirl: 6
+};
+
+export interface View {
+	target: V3;
+	/** Distance from the target; interpolated as a ratio, so a zoom feels even */
+	dist: number;
+	/** Where the camera stands around the target, radians */
+	az: number;
+	el: number;
+	roll: number;
+	/** Where the target sits on screen, -1..1 */
+	center: [number, number];
+}
+export interface Layer {
+	kind: number;
+	count: number;
+	gain: number;
+	at?: V3;
+	blend?: number;
+	size?: number;
+}
+export interface Body {
+	kind: 1 | 2 | 3;
+	at: V3;
+	radius: number;
+	tone: number;
+	seed?: number;
+	weight?: number;
+	axis?: V3;
+	ring?: number;
+	/** World position of the light */
+	sun?: V3;
+}
+export interface Shape {
+	nodes: number[][];
+	edges: number[][];
+}
+export interface Scene {
+	view: View;
+	layers: Layer[];
+	galaxy?: number;
+	nebula?: { at: V3; radius: number; weight: number };
+	bodies?: Body[];
+	/** Overall light: lower behind long text */
+	dim?: number;
+	shapes?: [Shape | null, Shape | null];
+	/** Highlighted cluster, or -1 */
+	sel?: number;
+}
+export interface SpaceOptions {
+	canvas: HTMLCanvasElement;
+	light: boolean;
+	still: boolean;
+	scene: (time: number, dt: number) => Scene;
+	onFail: () => void;
+}
+
+const FOCAL = 2.414;
+const QUALITY = [
+	{ stars: 1, steps: 22 },
+	{ stars: 0.5, steps: 14 },
+	{ stars: 0.25, steps: 9 }
+];
+const SLOW_MS = 26;
+const CLEAR: readonly [number, number, number, number] = [0, 0, 0, 1];
+const PULSE_SPEED = 2.4;
+const pad = (rows: number[][], n: number) =>
+	Array.from({ length: n }, (_, i) => rows[i] ?? [0, 0, 0, 0]);
+
+export function createSpace({ canvas, light, still, scene, onFail }: SpaceOptions) {
+	let disposed = false;
+	let quality = light ? 1 : 0;
+	let gpu: Gpu | undefined;
+	let raf = 0;
+	let time = 0;
+	let last = 0;
+	let prevPos: V3 | null = null;
+	let mouse: [number, number] | null = null;
+	let hover = 0;
+	let mouseWorld: [number, number] = [99, 99];
+	let pulse: { at: V3 | null; r: number } | null = null;
+	let shapesKey: unknown[] = [];
+	const gaps: number[] = [];
+	const stats = { ms: 0, quality };
+	let cleanup = () => {};
+	let lastView: View | null = null;
+
+	const onMove = (e: PointerEvent) => {
+		if (e.pointerType === 'mouse')
+			mouse = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2];
+	};
+
+	async function start() {
+		const vgpu = await import('vgpu');
+		const g = await vgpu.init();
+		if (disposed) return g.dispose();
+		gpu = g;
+		const surface: Surface = vgpu.surface(g, canvas, { dpr: light ? 1 : [1, 1.5] });
+		const sampler = vgpu.sampler(g, { minFilter: 'linear', magFilter: 'linear' });
+		const draws: Draw[] = Array.from({ length: 6 }, (_, i) =>
+			vgpu.draw(g, {
+				shader: starsWgsl,
+				vertices: 6,
+				instances: 1000,
+				blend: 'additive',
+				label: `space-stars-${i}`
+			})
+		);
+		const gas: Effect = vgpu.effect(g, gasWgsl, { label: 'space-gas' });
+		const bodies: Effect = vgpu.effect(g, bodiesWgsl, { label: 'space-bodies' });
+		const glow: Effect = vgpu.effect(g, glowWgsl, { label: 'space-glow' });
+
+		type Targets = { stars: Target; gas: Target; scene: Target; levels: { a: Target; b: Target }[] };
+		const makeTargets = (): Targets => {
+			const [w, h] = surface.size;
+			const make = (div: number) =>
+				vgpu.target(g, {
+					size: [Math.max(1, Math.floor(w / div)), Math.max(1, Math.floor(h / div))],
+					colors: [{ format: 'rgba16float' }]
+				});
+			return {
+				stars: make(1),
+				gas: make(2),
+				scene: make(1),
+				levels: [2, 4, 8].map((d) => ({ a: make(d), b: make(d) }))
+			};
+		};
+		let t = makeTargets();
+		const all = (x: Targets) => [x.stars, x.gas, x.scene, ...x.levels.flatMap((l) => [l.a, l.b])];
+		const color = (x: Target) => x.colors[0]!;
+		const L = () => t.levels;
+		const steps: { fx: Effect; src: () => Target; dst: () => Target }[] = [0, 1, 2].flatMap((i) => [
+			{ fx: bloom(), src: () => (i === 0 ? t.scene : L()[i - 1]!.a), dst: () => L()[i]!.a },
+			{ fx: bloom(), src: () => L()[i]!.a, dst: () => L()[i]!.b },
+			{ fx: bloom(), src: () => L()[i]!.b, dst: () => L()[i]!.a }
+		]);
+		function bloom() {
+			return vgpu.effect(g, bloomWgsl, { label: 'space-bloom' });
+		}
+
+		const emptyGraph = {
+			count: [0, 0, 0, 0],
+			n0: pad([], 128),
+			e0: pad([], 160),
+			n1: pad([], 128),
+			e1: pad([], 160)
+		};
+		for (const d of draws) d.set({ graph: emptyGraph });
+
+		let display: number[] = [0, 0, 0, 1];
+		function paint() {
+			const p = readPalette();
+			const pal = { c: p.colors, space: [0, 0, 0, 1] };
+			display = p.display;
+			for (const d of draws) d.set({ pal });
+			gas.set({ pal });
+			bodies.set({ pal });
+			glow.set({ glow: { params: [0.8, 0, 0, 0], space: display } });
+		}
+		function bind() {
+			bodies.set({ stars: color(t.stars), clouds: color(t.gas), linearSampler: sampler });
+			const radius = 1.5 * (Math.min(Math.max(devicePixelRatio, 1), 2) / 2);
+			steps.forEach((s, i) => {
+				const blur = i % 3 !== 0;
+				s.fx.set({
+					source: color(s.src()),
+					linearSampler: sampler,
+					bloom: {
+						sourceSize: s.src().size,
+						direction: blur ? (i % 3 === 1 ? [1, 0] : [0, 1]) : [0, 0],
+						params: [i === 0 ? 0.8 : -1, 0.5, radius, blur ? 1 : 0]
+					}
+				});
+			});
+			glow.set({
+				scene: color(t.scene),
+				bloomNear: color(L()[0]!.a),
+				bloomMedium: color(L()[1]!.a),
+				bloomFar: color(L()[2]!.a),
+				linearSampler: sampler
+			});
+		}
+		paint();
+		bind();
+
+		let active: { draw: Draw; count: number }[] = [];
+		function update(dt: number) {
+			const s = scene(time, dt);
+			const v = s.view;
+			lastView = v;
+			const b = basis(v);
+			const [w, h] = surface.size;
+			const vel = prevPos && dt > 0 && !still ? scale(sub(b.pos, prevPos), 0.022 / dt) : [0, 0, 0];
+			prevPos = b.pos;
+
+			// The cursor's place on the galaxy's plane
+			hover += ((mouse && !light && (s.galaxy ?? 0) > 0.6 ? 1 : 0) - hover) * Math.min(1, dt * 3);
+			if (mouse && hover > 0.01) {
+				const sx = (mouse[0] - v.center[0]) * (w / h);
+				const sy = mouse[1] - v.center[1];
+				const d = add(add(scale(b.right, sx), scale(b.up, sy)), scale(b.fwd, FOCAL));
+				const k = -b.pos[2] / d[2];
+				if (k > 0) {
+					const hit = [b.pos[0] + d[0] * k, b.pos[1] + d[1] * k];
+					const e = hover < 0.05 ? 1 : 1 - Math.exp(-dt / 0.1);
+					mouseWorld = [
+						mouseWorld[0] + (hit[0]! - mouseWorld[0]) * e,
+						mouseWorld[1] + (hit[1]! - mouseWorld[1]) * e
+					];
+				}
+			}
+			const cam = {
+				pos: b.pos,
+				focal: FOCAL,
+				right: b.right,
+				time,
+				up: b.up,
+				dist: v.dist,
+				fwd: b.fwd,
+				spin: time * 0.05,
+				vel,
+				hover,
+				res: [w, h],
+				center: v.center,
+				mouse: mouseWorld,
+				wide: light ? 1.4 : 1,
+				core: light ? 0.3 : 0.55
+			};
+			if (pulse) {
+				pulse.at ??= v.target;
+				pulse.r += dt * PULSE_SPEED;
+				if (pulse.r > 9) pulse = null;
+			}
+			const wave = pulse ? [...pulse.at!, pulse.r] : [0, 0, 0, -1];
+
+			const q = QUALITY[quality]!;
+			active = s.layers
+				.filter((l) => l.gain > 0.003)
+				.slice(0, draws.length)
+				.map((l, i) => {
+					const count = Math.round(l.count * q.stars * (light ? 0.5 : 1));
+					draws[i]!.set({
+						cam,
+						lay: {
+							off: l.at ?? [0, 0, 0],
+							kind: l.kind,
+							gain: l.gain * 0.22 * Math.pow(l.count / Math.max(count, 1), 0.6),
+							blend: l.blend ?? 0,
+							sel: s.sel ?? -1,
+							size: l.size ?? 1,
+							pulse: wave
+						}
+					});
+					if (l.kind === KIND.constellation && s.shapes && s.shapes.some((x, k) => x !== shapesKey[k])) {
+						shapesKey = [...s.shapes];
+						const [x, y] = s.shapes;
+						const graph = {
+							count: [
+								x?.nodes.length ?? 0,
+								x?.edges.length ?? 0,
+								y?.nodes.length ?? 0,
+								y?.edges.length ?? 0
+							],
+							n0: pad(x?.nodes ?? [], 128),
+							e0: pad(x?.edges ?? [], 160),
+							n1: pad(y?.nodes ?? [], 128),
+							e1: pad(y?.edges ?? [], 160)
+						};
+						for (const d of draws) d.set({ graph });
+					}
+					return { draw: draws[i]!, count };
+				});
+
+			const n = s.nebula;
+			gas.set({
+				cam,
+				gas: {
+					neb: n ? [...n.at, n.radius] : [0, 0, 0, 1],
+					w: [s.galaxy ?? 0, n?.weight ?? 0, q.steps, 0]
+				}
+			});
+
+			const view = (p: V3): V3 => {
+				const r = sub(p, b.pos);
+				return [dot(r, b.right), dot(r, b.up), dot(r, b.fwd)];
+			};
+			const turn = (p: V3): V3 => [dot(p, b.right), dot(p, b.up), dot(p, b.fwd)];
+			const unit = (p: V3): V3 => scale(p, 1 / (Math.hypot(...p) || 1));
+			const list = [...(s.bodies ?? [])]
+				.map((x) => ({ x, c: view(x.at) }))
+				.sort((m, o) => o.c[2] - m.c[2])
+				.slice(0, 5);
+			bodies.set({
+				cam,
+				bodies: {
+					ball: pad(
+						list.map(({ x, c }) => [...c, x.radius]),
+						5
+					).map((r) => (r[3] ? r : [0, 0, -1, 1])),
+					look: pad(
+						list.map(({ x }) => [x.kind, x.tone, x.seed ?? 0, x.weight ?? 1]),
+						5
+					),
+					axis: pad(
+						list.map(({ x }) => [...turn(unit(x.axis ?? [0.2, 0.1, 1])), x.ring ?? 0]),
+						5
+					),
+					sun: pad(
+						list.map(({ x }) => [...turn(unit(x.sun ? sub(x.sun, x.at) : [1, -1, 0.6])), 0]),
+						5
+					),
+					dim: [s.dim ?? 1, 0, 0, 0]
+				}
+			});
+		}
+
+		const render = (frame: Frame) => {
+			frame.pass({ target: t.stars, clear: CLEAR }, (p) => {
+				for (const a of active) p.draw(a.draw, { instances: a.count });
+			});
+			frame.pass({ target: t.gas, clear: CLEAR }, (p) => p.draw(gas));
+			frame.pass({ target: t.scene, clear: CLEAR }, (p) => p.draw(bodies));
+			for (const s of steps)
+				frame.pass({ target: s.dst(), clear: CLEAR }, (p) => p.draw(s.fx));
+			frame.pass({ target: surface, clear: CLEAR }, (p) => p.draw(glow));
+		};
+
+		// Steps down when frames come too slowly, like the galaxy does today
+		function watch(gap: number) {
+			if (gap > 400) return;
+			gaps.push(gap);
+			if (gaps.length < 90) return;
+			stats.ms = gaps.sort((a, b2) => a - b2)[45]!;
+			gaps.length = 0;
+			if (stats.ms > SLOW_MS && quality < QUALITY.length - 1) stats.quality = ++quality;
+		}
+
+		const tick = (now: number) => {
+			if (disposed) return;
+			raf = requestAnimationFrame(tick);
+			if (document.hidden) {
+				last = 0;
+				return;
+			}
+			const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+			if (last) watch(now - last);
+			last = now;
+			if (!still) time += dt;
+			try {
+				update(dt);
+				vgpu.frame(g, render);
+			} catch (error) {
+				console.error(error);
+				dispose();
+				onFail();
+			}
+		};
+
+		let resizing = 0;
+		const ro = new ResizeObserver(() => {
+			cancelAnimationFrame(resizing);
+			resizing = requestAnimationFrame(() => {
+				if (disposed) return;
+				const old = t;
+				t = makeTargets();
+				bind();
+				for (const x of all(old)) (x as { destroy?: () => void }).destroy?.();
+			});
+		});
+		ro.observe(canvas);
+		const mo = new MutationObserver(paint);
+		mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
+		addEventListener('pointermove', onMove, { passive: true });
+		cleanup = () => {
+			ro.disconnect();
+			mo.disconnect();
+			removeEventListener('pointermove', onMove);
+		};
+		raf = requestAnimationFrame(tick);
+	}
+
+	function dispose() {
+		if (disposed) return;
+		disposed = true;
+		cancelAnimationFrame(raf);
+		cleanup();
+		gpu?.dispose();
+	}
+
+	const ready = start().catch((error: unknown) => {
+		console.error(error);
+		dispose();
+		onFail();
+	});
+
+	return {
+		ready,
+		dispose,
+		stats,
+		view: () => lastView,
+		/** A wave of light from the centre of the scene */
+		pulse() {
+			if (!still) pulse = { at: null, r: 0 };
+		}
+	};
+}
