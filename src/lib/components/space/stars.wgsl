@@ -58,8 +58,11 @@ fn galaxyStar(ii: u32) -> Star {
     let r = -rd * log(1.0 - a.y * (1.0 - exp(-GALAXY_R / rd)));
     let inArm = a.z < 0.72;
     var phi = b.y * 2.0 * PI + cam.spin;
-    if (inArm) { phi = armPhase(r) + floor(b.x * 3.0) * 2.0 * PI / 3.0 + gauss(c) * 0.22 * cam.wide + cam.spin; }
+    // the arms melt into a round core: kept sharp down to r = 0 they would meet as straight spokes
+    let melt = 1.6 * exp(-r * r / 0.03);
+    if (inArm) { phi = armPhase(r) + floor(b.x * 3.0) * 2.0 * PI / 3.0 + gauss(c) * (0.22 * cam.wide + melt) + cam.spin; }
     s.p = vec3f(r * cos(phi), r * sin(phi), gauss(d) * (0.015 + 0.03 * r));
+    s.p += vec3f(gauss(rnd(ii, 5u)), gauss(rnd(ii, 6u)), 0.0) * 0.03 * exp(-r * r / 0.03);
     s.lum = pow(e.x, 3.0) * select(1.0, 1.4, inArm) * mix(cam.core, 1.0, smoothstep(0.0, 0.35, r));
   } else if (a.x < 0.96) {
     let q = vec3f(gauss(b), gauss(c), gauss(d)) * 0.12 * vec3f(1.0, 1.0, 0.75) * (0.5 + 1.5 * e.x * e.x);

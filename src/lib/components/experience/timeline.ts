@@ -25,9 +25,9 @@ export const SPANS: Span[] = [
 	{ from: m(2016, 9), to: m(2021, 7), strand: 'education' } // high school
 ];
 const START = Math.min(...SPANS.map((s) => s.from));
-/** Januaries on the line */
+/** Januaries on the line: a new year is there from its first day */
 export const YEARS = Array.from({ length: 60 }, (_, i) => 2016 + i).filter(
-	(y) => monthOf(y) > START && monthOf(y) < NOW
+	(y) => monthOf(y) > START && monthOf(y) <= NOW
 );
 
 export const LEAD = 30;

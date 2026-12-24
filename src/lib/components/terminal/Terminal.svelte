@@ -235,7 +235,7 @@
 			{:else if entry.type === 'error'}
 				<div class="line err">{entry.text}</div>
 			{:else if entry.type === 'html' || entry.type === 'ascii'}
-				<div class="line rich">{@html entry.text}</div>
+				<div class="line rich" class:ascii={entry.type === 'ascii'}>{@html entry.text}</div>
 			{/if}
 		{/each}
 

@@ -132,12 +132,12 @@
 				pen.arc(x, y, Math.max(rad, 0.1), 0, 7);
 				pen.fill();
 			};
-			/** Draws on both layers in a plane leaning by `lean` */
-			const tilted = (lean: number, draw: () => void) => {
+			/** Draws on both layers in a plane leaning by `lean`. His body sits a little below the
+			 * middle of his box: `down` is how far below it the plane crosses him */
+			const tilted = (lean: number, down: number, draw: () => void) => {
 				for (const p of pens) {
 					p.save();
-					// his body sits a little below the middle of his box
-					p.translate(0, u * 0.09);
+					p.translate(0, u * down);
 					p.rotate(lean);
 				}
 				draw();
@@ -167,7 +167,7 @@
 
 			// Home: a small moon on a thin orbit
 			if (home > 0.02)
-				tilted(-0.28, () => {
+				tilted(-0.28, 0.09, () => {
 					orbit(u * 0.48, u * 0.13, 1, 0.35 * home);
 					for (let k = 13; k >= 0; k--) {
 						const a = time * 0.9 - k * 0.07;
@@ -223,7 +223,7 @@
 			}
 			// Skills: his own little cluster, livelier when a category is picked
 			if (skills > 0.02)
-				tilted(0.2, () => {
+				tilted(0.2, 0.09, () => {
 					swarm += dt * (sel > 0 ? 2.4 : 1);
 					for (let k = 0; k < 14; k++) {
 						const a = swarm * (0.35 + (k % 3) * 0.12) + k * 2.618;
@@ -239,9 +239,10 @@
 					}
 				});
 			// Contact: a small disc of light turns around him, like the one around the black hole:
-			// quicker and whiter on the inside, brighter on the side that comes towards us
+			// quicker and whiter on the inside, brighter on the side that comes towards us. Round his
+			// waist, clear of his face
 			if (contact > 0.02)
-				tilted(-0.27, () => {
+				tilted(-0.27, 0.26, () => {
 					for (let k = 0; k < 7; k++)
 						orbit(
 							u * (0.4 + 0.03 * k),

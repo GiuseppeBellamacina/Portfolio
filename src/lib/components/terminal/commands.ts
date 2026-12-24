@@ -14,7 +14,8 @@ import {
 	type Song,
 	projectEntries,
 	musicCatalog,
-	buildBioEntries
+	buildBioEntries,
+	row
 } from './terminalData';
 
 export interface CommandContext {
@@ -103,25 +104,26 @@ function playRandomSong(ctx: CommandContext, artistKey?: string): 'async' {
 
 const helpCommand: CommandHandler = ({ tr }) => [
 	{ type: 'output', text: tr.term_helpTitle },
-	{ type: 'html', text: `<span class="cmd-name">help</span>          ${tr.term_helpHelp}` },
-	{ type: 'html', text: `<span class="cmd-name">about</span>         ${tr.term_helpAbout}` },
-	{ type: 'html', text: `<span class="cmd-name">skills</span>        ${tr.term_helpSkills}` },
-	{ type: 'html', text: `<span class="cmd-name">contact</span>       ${tr.term_helpContact}` },
-	{ type: 'html', text: `<span class="cmd-name">projects</span>      ${tr.term_helpProjects}` },
-	{ type: 'html', text: `<span class="cmd-name">socials</span>       ${tr.term_helpSocials}` },
-	{ type: 'html', text: `<span class="cmd-name">whoami</span>        ${tr.term_helpWhoami}` },
-	{ type: 'html', text: `<span class="cmd-name">date</span>          ${tr.term_helpDate}` },
-	{ type: 'html', text: `<span class="cmd-name">echo</span> [text]   ${tr.term_helpEcho}` },
-	{ type: 'html', text: `<span class="cmd-name">clear</span>         ${tr.term_helpClear}` },
-	{ type: 'html', text: `<span class="cmd-name">neofetch</span>      ${tr.term_helpNeofetch}` },
-	{ type: 'html', text: `<span class="cmd-name">anime</span>         ${tr.term_helpAnime}` },
-	{ type: 'html', text: `<span class="cmd-name">music</span> [-l]    ${tr.term_helpMusic}` },
-	{ type: 'html', text: `<span class="cmd-name">themes</span>        ${tr.term_helpThemes}` },
-	{
-		type: 'html',
-		text: `<span class="cmd-name">day</span> / <span class="cmd-name">night</span>   ${tr.term_helpDayNight}`
-	},
-	{ type: 'html', text: `<span class="cmd-name">mascot</span> [name]  ${tr.term_helpMascot}` },
+	row('<span class="cmd-name">help</span>', tr.term_helpHelp, 13),
+	row('<span class="cmd-name">about</span>', tr.term_helpAbout, 13),
+	row('<span class="cmd-name">skills</span>', tr.term_helpSkills, 13),
+	row('<span class="cmd-name">contact</span>', tr.term_helpContact, 13),
+	row('<span class="cmd-name">projects</span>', tr.term_helpProjects, 13),
+	row('<span class="cmd-name">socials</span>', tr.term_helpSocials, 13),
+	row('<span class="cmd-name">whoami</span>', tr.term_helpWhoami, 13),
+	row('<span class="cmd-name">date</span>', tr.term_helpDate, 13),
+	row('<span class="cmd-name">echo</span> [text]', tr.term_helpEcho, 13),
+	row('<span class="cmd-name">clear</span>', tr.term_helpClear, 13),
+	row('<span class="cmd-name">neofetch</span>', tr.term_helpNeofetch, 13),
+	row('<span class="cmd-name">anime</span>', tr.term_helpAnime, 13),
+	row('<span class="cmd-name">music</span> [-l]', tr.term_helpMusic, 13),
+	row('<span class="cmd-name">themes</span>', tr.term_helpThemes, 13),
+	row(
+		'<span class="cmd-name">day</span> / <span class="cmd-name">night</span>',
+		tr.term_helpDayNight,
+		13
+	),
+	row('<span class="cmd-name">mascot</span> [name]', tr.term_helpMascot, 13),
 	{ type: 'output', text: '' },
 	{ type: 'output', text: tr.term_helpHidden }
 ];
@@ -129,26 +131,11 @@ const helpCommand: CommandHandler = ({ tr }) => [
 const aboutCommand: CommandHandler = ({ tr }) => buildBioEntries(tr);
 
 const skillsCommand: CommandHandler = () => [
-	{
-		type: 'html',
-		text: '<span class="sk-cat">Languages:</span>  Python, TypeScript, C/C++, Java, SQL'
-	},
-	{
-		type: 'html',
-		text: '<span class="sk-cat">AI/ML:</span>      PyTorch, TensorFlow, Scikit-learn, Langchain'
-	},
-	{
-		type: 'html',
-		text: '<span class="sk-cat">Web:</span>        Svelte, React, Node.js, FastAPI'
-	},
-	{
-		type: 'html',
-		text: '<span class="sk-cat">DevOps:</span>     Docker, Git, Linux, Vercel, CI/CD'
-	},
-	{
-		type: 'html',
-		text: '<span class="sk-cat">Security:</span>   Pentesting, Network Analysis, CTFs'
-	}
+	row('<span class="sk-cat">Languages:</span>', 'Python, TypeScript, C/C++, Java, SQL', 10),
+	row('<span class="sk-cat">AI/ML:</span>', 'PyTorch, TensorFlow, Scikit-learn, Langchain', 10),
+	row('<span class="sk-cat">Web:</span>', 'Svelte, React, Node.js, FastAPI', 10),
+	row('<span class="sk-cat">DevOps:</span>', 'Docker, Git, Linux, Vercel, CI/CD', 10),
+	row('<span class="sk-cat">Security:</span>', 'Pentesting, Network Analysis, CTFs', 10)
 ];
 
 const contactCommand: CommandHandler = () => [
@@ -195,40 +182,40 @@ const clearCommand: CommandHandler = (ctx) => {
 const neofetchCommand: CommandHandler = () => [
 	{
 		type: 'ascii',
-		text: `       ⠀⠀⠀⠀⣠⣤⣤⣤⣤⣤⣄⡀⠀⠀⠀⠀⠀      <span class="nf-label">visitor</span>@<span class="nf-value">giuseppe-portfolio</span>`
+		text: `⠀⠀⠀⠀⣠⣤⣤⣤⣤⣤⣄⡀⠀⠀⠀⠀⠀  <span class="nf-label">visitor</span>@<span class="nf-value">giuseppe-portfolio</span>`
 	},
-	{ type: 'ascii', text: `       ⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣷⡀⠀⠀⠀      ──────────────────────────` },
+	{ type: 'ascii', text: `⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣷⡀⠀⠀⠀  ──────────────────────────` },
 	{
 		type: 'ascii',
-		text: `       ⠀⠀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀      <span class="nf-label">OS:</span>     Portfolio v2.0`
-	},
-	{
-		type: 'ascii',
-		text: `       ⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧       <span class="nf-label">Host:</span>   Vercel Edge`
+		text: `⠀⠀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀  <span class="nf-label">OS:</span>     Portfolio v2.0`
 	},
 	{
 		type: 'ascii',
-		text: `       ⣾⣿⡿⠛⠉⠁⠀⠈⠉⠛⢿⣿⣿⣿⣿⣿⡇      <span class="nf-label">Kernel:</span> SvelteKit 2.x`
+		text: `⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧   <span class="nf-label">Host:</span>   Vercel Edge`
 	},
 	{
 		type: 'ascii',
-		text: `       ⣿⣿⠁⠀⠀⢀⣀⡀⠀⠀⠈⣿⣿⣿⣿⣿⡇      <span class="nf-label">Shell:</span>  TypeScript 5.x`
+		text: `⣾⣿⡿⠛⠉⠁⠀⠈⠉⠛⢿⣿⣿⣿⣿⣿⡇  <span class="nf-label">Kernel:</span> SvelteKit 2.x`
 	},
 	{
 		type: 'ascii',
-		text: `       ⢿⣿⣦⡀⠀⠈⠉⠁⠀⢀⣴⣿⣿⣿⣿⡿⠁      <span class="nf-label">Theme:</span>  Cyberpunk Neon`
+		text: `⣿⣿⠁⠀⠀⢀⣀⡀⠀⠀⠈⣿⣿⣿⣿⣿⡇  <span class="nf-label">Shell:</span>  TypeScript 5.x`
 	},
 	{
 		type: 'ascii',
-		text: `       ⠘⢿⣿⣿⣷⣶⣶⣶⣾⣿⣿⣿⣿⡿⠟⠁⠀      <span class="nf-label">Icons:</span>  Font Awesome 6`
+		text: `⢿⣿⣦⡀⠀⠈⠉⠁⠀⢀⣴⣿⣿⣿⣿⡿⠁  <span class="nf-label">Theme:</span>  Cyberpunk Neon`
 	},
 	{
 		type: 'ascii',
-		text: `       ⠀⠀⠙⠿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠁⠀⠀⠀      <span class="nf-label">CPU:</span>    Bun Runtime`
+		text: `⠘⢿⣿⣿⣷⣶⣶⣶⣾⣿⣿⣿⣿⡿⠟⠁⠀  <span class="nf-label">Icons:</span>  Font Awesome 6`
 	},
 	{
 		type: 'ascii',
-		text: `       ⠀⠀⠀⠀⠀⠉⠛⠛⠛⠉⠀⠀⠀⠀⠀⠀⠀      <span class="nf-label">GPU:</span>    Canvas 2D`
+		text: `⠀⠀⠙⠿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠁⠀⠀⠀  <span class="nf-label">CPU:</span>    Bun Runtime`
+	},
+	{
+		type: 'ascii',
+		text: `⠀⠀⠀⠀⠀⠉⠛⠛⠛⠉⠀⠀⠀⠀⠀⠀⠀  <span class="nf-label">GPU:</span>    Canvas 2D`
 	}
 ];
 
@@ -320,10 +307,9 @@ const musicCommand: CommandHandler = (ctx) => {
 		const lines: HistoryEntry[] = [{ type: 'output', text: tr.term_musicAvailable }];
 		for (const [key, songs] of Object.entries(musicCatalog)) {
 			const unique = [...new Set(songs.map((s) => s.title))];
-			lines.push({
-				type: 'html',
-				text: `<span class="sk-cat">${key}</span>  ${unique.map((t) => `"${t}"`).join(', ')}`
-			});
+			lines.push(
+				row(`<span class="sk-cat">${key}</span>`, unique.map((t) => `"${t}"`).join(', '), 10)
+			);
 		}
 		lines.push({ type: 'output', text: '' });
 		lines.push({ type: 'output', text: tr.term_musicTipArtist });
@@ -396,11 +382,13 @@ const pingCommand: CommandHandler = ({ args }) => [
 ];
 
 const cowsayCommand: CommandHandler = ({ args }) => {
-	const msg = args.join(' ') || 'Moo!';
-	const border = '-'.repeat(msg.length + 2);
+	// The cow's words wrap inside its bubble, which must fit the panel
+	const said = (args.join(' ') || 'Moo!').match(/\S.{0,27}(?!\S)|\S{28}/gu) ?? [];
+	const width = Math.max(...said.map((l) => l.length));
+	const border = '-'.repeat(width + 2);
 	return [
 		{ type: 'output', text: ` ${border}` },
-		{ type: 'output', text: `< ${msg} >` },
+		...said.map((l) => ({ type: 'output' as const, text: `< ${l.padEnd(width)} >` })),
 		{ type: 'output', text: ` ${border}` },
 		{ type: 'output', text: '        \\   ^__^' },
 		{ type: 'output', text: '         \\  (oo)\\_______' },
@@ -418,26 +406,27 @@ const helloCommand: CommandHandler = ({ tr }) => [{ type: 'output', text: tr.ter
 
 const themesCommand: CommandHandler = ({ tr }) => [
 	{ type: 'output', text: tr.term_themesTitle },
-	{
-		type: 'html',
-		text: '<span class="cmd-name">default</span>                🌌 Automatic day/night'
-	},
-	{
-		type: 'html',
-		text: '<span class="cmd-name">rainbow</span> <span class="cmt">(arcobaleno)</span>   🌈 Rainbow'
-	},
-	{
-		type: 'html',
-		text: '<span class="cmd-name">christmas</span> <span class="cmt">(natale)</span>     🎄 Christmas Red/Gold'
-	},
-	{
-		type: 'html',
-		text: '<span class="cmd-name">summer</span> <span class="cmt">(estate)</span>        ☀️ Summer Cyan/Gold'
-	},
-	{
-		type: 'html',
-		text: '<span class="cmd-name">newyear</span> <span class="cmt">(capodanno)</span>    🎆 New Year Gold/Blue'
-	},
+	row('<span class="cmd-name">default</span>', '🌌 Automatic day/night', 20),
+	row(
+		'<span class="cmd-name">rainbow</span> <span class="cmt">(arcobaleno)</span>',
+		'🌈 Rainbow',
+		20
+	),
+	row(
+		'<span class="cmd-name">christmas</span> <span class="cmt">(natale)</span>',
+		'🎄 Christmas Red/Gold',
+		20
+	),
+	row(
+		'<span class="cmd-name">summer</span> <span class="cmt">(estate)</span>',
+		'☀️ Summer Cyan/Gold',
+		20
+	),
+	row(
+		'<span class="cmd-name">newyear</span> <span class="cmt">(capodanno)</span>',
+		'🎆 New Year Gold/Blue',
+		20
+	),
 	{ type: 'output', text: '' },
 	{ type: 'output', text: tr.term_themesUsage },
 	{

@@ -112,7 +112,9 @@ fn fbm3(p: vec3f) -> f32 {
     }
     let L = bodies.sun[i].xyz;
     let ahead = select(0.0, 1.0, b > 0.0);
-    let cover = smoothstep(1.0 + px, 1.0 - px, h) * ahead * look.w;
+    // the globe's own outline: what glows around it must stay out of it even while it fades in
+    let globe = smoothstep(1.0 + px, 1.0 - px, h) * ahead;
+    let cover = globe * look.w;
     let tb = b - sqrt(max(1.0 - h2, 0.0));
 
     if (cover > 0.0) {
@@ -163,11 +165,11 @@ fn fbm3(p: vec3f) -> f32 {
     if (look.x < 1.5) {
       // corona
       let e = max(h - 1.0, 0.0);
-      color += pcol(look.y) * (0.5 * exp(-e * 5.0) + 0.10 * exp(-e * 1.1)) * ahead * (1.0 - cover) * look.w;
+      color += pcol(look.y) * (0.5 * exp(-e * 5.0) + 0.10 * exp(-e * 1.1)) * ahead * (1.0 - globe) * look.w;
     } else {
       let e = max(h - 1.0, 0.0);
       let rim = normalize(d * b - c + vec3f(0.00001));
-      color += pcol(look.y) * exp(-e * 26.0) * smoothstep(-0.25, 0.8, dot(rim, L)) * 0.55 * ahead * (1.0 - cover) * look.w;
+      color += pcol(look.y) * exp(-e * 26.0) * smoothstep(-0.25, 0.8, dot(rim, L)) * 0.55 * ahead * (1.0 - globe) * look.w;
     }
     let ringR = bodies.axis[i].w;
     if (ringR > 0.0) {
@@ -175,7 +177,7 @@ fn fbm3(p: vec3f) -> f32 {
       let t = dot(c, axis) / select(dn, 0.0001, abs(dn) < 0.0001);
       let hit = d * t - c;
       let r = length(hit);
-      if (t > 0.0 && r > 1.35 && r < ringR && !(cover > 0.5 && t > tb)) {
+      if (t > 0.0 && r > 1.35 && r < ringR && !(globe > 0.5 && t > tb)) {
         let k = (r - 1.35) / (ringR - 1.35);
         let grain = noise3(vec3f(r * 26.0, 3.0, look.z)) * 0.6 + noise3(vec3f(r * 90.0, 7.0, look.z)) * 0.4;
         let gap = smoothstep(0.0, 0.03, abs(k - 0.62) - 0.02);

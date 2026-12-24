@@ -14,6 +14,7 @@
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	padding: 1.1rem 1.3rem;
+	container-type: inline-size;
 	scrollbar-width: thin;
 	scrollbar-color: var(--line) transparent;
 }
@@ -64,6 +65,22 @@
 		600 1.5em/1.3 'Outfit',
 		sans-serif;
 	color: var(--ink);
+}
+.rich .row {
+	display: grid;
+	grid-template-columns: var(--c) 1fr;
+	gap: 2ch;
+}
+.rich .under {
+	display: block;
+	padding-left: 2ch;
+	margin-bottom: 0.4em;
+}
+/* Drawings never wrap: they shrink with the panel */
+.ascii {
+	white-space: pre;
+	overflow-wrap: normal;
+	font-size: min(1em, 3.4cqi);
 }
 .rich .bio-row {
 	display: grid;

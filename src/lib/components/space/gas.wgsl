@@ -84,7 +84,8 @@ fn armOffset(t: f32) -> f32 {
       let phi = atan2(hit.y, hit.x);
       let theta = phi - armPhase(r) - cam.spin;
       let m = armOffset(theta);
-      let arm = exp(-m * m / (0.1352 * cam.wide * cam.wide));
+      // no arms in the core, see stars.wgsl
+      let arm = mix(0.45, exp(-m * m / (0.1352 * cam.wide * cam.wide)), smoothstep(0.04, 0.3, r));
       let ml = armOffset(theta - 0.14);
       let lane = exp(-ml * ml / (0.0648 * cam.wide * cam.wide));
       let nang = phi - cam.spin;
