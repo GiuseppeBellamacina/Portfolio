@@ -6,7 +6,8 @@ export const PLACES = ['home', 'about', 'experience', 'projects', 'skills', 'con
 export interface Leg {
 	/** Index of the place we are in, or leaving */
 	from: number;
-	/** 0..1 through that section, while it fills the screen */
+	/** 0..1 through that section, while it fills the screen; a section barely taller than the
+	 * screen stays near 0, or the camera would cross the whole place in a few pixels */
 	within: number;
 	/** 0..1 of the way to the next place, eased */
 	travel: number;
@@ -37,7 +38,8 @@ export function createJourney(still: boolean) {
 			while (i < spans.length - 1 && y >= spans[i + 1]!.top) i++;
 			const s = spans[i]!;
 			const next = spans[i + 1];
-			const within = s.end > s.top ? clamp((y - s.top) / (s.end - s.top)) : 1;
+			const room = s.end - s.top;
+			const within = room > 0 ? clamp((y - s.top) / room) * Math.min(1, room / innerHeight) : 0;
 			let travel = next && y > s.end ? clamp((y - s.end) / (next.top - s.end)) : 0;
 			// Reduced motion: no flight, one place or the other
 			if (still) travel = travel > 0.5 ? 1 : 0;

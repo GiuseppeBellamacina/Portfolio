@@ -17,7 +17,7 @@ Nothing in the sky fades in from nowhere: a new place is reached by moving the c
 
 ## Colour
 
-One accent, the theme's `--primary-color`, for the main action, the route and the live parts of the timeline. Everything else is a neutral. The sky uses the theme's twelve galaxy colours. Any colour added must follow all seasons, night mode and the terminal palettes.
+One accent, the theme's `--primary-color`, for the main action, the route and the live parts of the timeline. Everything else is a neutral. The sky uses the theme's twelve galaxy colours. Any colour added must follow all seasons, night mode and the terminal palettes. Two exceptions, in the terminal: a typed command is green when it exists and red when it does not, in every theme.
 
 | Token                          | Use                                                                |
 | ------------------------------ | ------------------------------------------------------------------ |

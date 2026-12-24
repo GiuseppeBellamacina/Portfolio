@@ -1,7 +1,7 @@
-/* The end of the trip: words on the left, the black hole on the right. The empty stretch above is
-   the flight to it */
+/* The end of the trip: words on the left, the black hole on the right. The stretch above gives the
+   flight to it some room, but short: the wall of skills or these words are always on screen */
 .contact {
-	margin-top: 70svh;
+	margin-top: 15svh;
 	min-height: 100svh;
 	padding: 130px var(--gutter) 24px;
 	display: flex;

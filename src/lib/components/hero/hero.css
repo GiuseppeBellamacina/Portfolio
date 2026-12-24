@@ -27,6 +27,8 @@
 		aspect-ratio: 1;
 		border-radius: 50%;
 		object-fit: cover;
+		outline: 3px solid var(--accent);
+		outline-offset: 6px;
 	}
 	h1 {
 		font-size: clamp(2.9rem, 1.4rem + 5.4vw, 6.2rem);

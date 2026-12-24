@@ -52,6 +52,8 @@ export interface Body {
 }
 export interface Scene {
 	view: View;
+	/** Distance at which stars have their designed size; the view's own if missing */
+	focus?: number;
 	layers: Layer[];
 	galaxy?: number;
 	nebula?: { at: V3; radius: number; weight: number };
@@ -243,7 +245,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 				right: b.right,
 				time,
 				up: b.up,
-				dist: v.dist,
+				dist: s.focus ?? v.dist,
 				fwd: b.fwd,
 				spin: time * 0.05,
 				vel,

@@ -33,11 +33,12 @@
 }
 .cmd-word {
 	font-weight: 600;
-	color: color-mix(in srgb, var(--accent) 75%, white);
+	/* Fixed, not the theme's: a real command is green and a wrong one red, whatever the season */
+	color: #4ade80;
 }
 .cmd-word.bad,
 .err {
-	color: #ff9c8f;
+	color: #ff5f57;
 }
 .rich a,
 .rich .song-title,

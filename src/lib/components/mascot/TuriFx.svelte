@@ -34,6 +34,7 @@
 		let last = 0;
 		let px = 0;
 		let py = 0;
+		let seen = false;
 		let time = 0;
 		let box = 0;
 		let muted = false;
@@ -65,8 +66,10 @@
 			if (document.hidden) return;
 			time += dt;
 			const turi = document.querySelector<HTMLElement>('.mascot:not(.mascot-guest)');
-			if (!turi || turi.classList.contains('is-hidden')) {
+			// No transform yet: he is still loading and has no place on the page
+			if (!turi || !turi.style.transform || turi.classList.contains('is-hidden')) {
 				for (const c of layers) c.style.opacity = '0';
+				seen = false;
 				return;
 			}
 			if ((slow += dt) > 0.6 || !color) {
@@ -95,6 +98,11 @@
 			}
 			const cx = r.left + size / 2;
 			const cy = r.top + size / 2;
+			if (!seen) {
+				seen = true;
+				px = cx;
+				py = cy;
+			}
 			const vx = dt ? (cx - px) / dt : 0;
 			const vy = dt ? (cy - py) / dt : 0;
 			// What was left behind stays where it was while he moves on

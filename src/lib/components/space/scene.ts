@@ -23,11 +23,16 @@ const SUN = add(SYSTEM, [-3.4, 5, 1.9]);
 const CLUSTERS: V3 = [0, 29, 1.4];
 
 // The hole lies on the camera's line of sight in the skills section, so flying to it means
-// pointing at it all the way while the distance shrinks: it grows at an even pace
+// pointing at it all the way while the distance shrinks: it grows at an even pace.
+// From there it must look FAR away, but a flight that long would smear every star on the first
+// notch of the wheel: the camera covers FLIGHT, and the hole is as much smaller at the start
 const FAR = 100;
-const skillsView = view(CLUSTERS, 3.5, 0.12);
+const FLIGHT = 16;
+/** Stars keep the size they have among the clusters, however far the hole is */
+const FOCUS = 3.5;
+const skillsView = view(CLUSTERS, FOCUS, 0.12);
 const skillsCamera = basis(skillsView);
-const HOLE = add(skillsCamera.pos, scale(skillsCamera.fwd, FAR));
+const HOLE = add(skillsCamera.pos, scale(skillsCamera.fwd, FLIGHT));
 /** Size of the hole's radius in the world */
 const HOLE_RADIUS = 0.4;
 
@@ -54,6 +59,8 @@ export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 	];
 	const { view: v, dim, at } = travel(places, leg);
 	const system = at(3);
+	/** How much of the flight to the hole is behind us */
+	const flown = leg.from < 4 ? 0 : leg.from === 4 ? leg.travel : 1;
 	const bodies: Body[] = [];
 	if (at(1) > 0.01) bodies.push({ kind: 1, at: STAR, radius: 0.0075, tone: 0.2, weight: at(1) });
 	if (system > 0.01)
@@ -84,13 +91,14 @@ export function scene({ leg, time, hero, light, sel }: SkyState): Scene {
 		bodies.push({
 			kind: 4,
 			at: HOLE,
-			radius: HOLE_RADIUS,
+			radius: HOLE_RADIUS * Math.pow(FLIGHT / FAR, 1 - flown),
 			tone: 0,
 			axis: [0, 0, 1],
 			weight: at(4, 5)
 		});
 	return {
-		view: leg.from === 4 ? between(view(HOLE, FAR, 0.12), arrival, leg.travel) : v,
+		view: leg.from === 4 ? between(view(HOLE, FLIGHT, 0.12), arrival, leg.travel) : v,
+		focus: leg.from >= 4 ? FOCUS : v.dist,
 		dim,
 		sel,
 		hole: leg.from >= 3,
