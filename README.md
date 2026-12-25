@@ -8,7 +8,7 @@ The portfolio of an AI engineer, told as one trip through space: from the galaxy
 
 ### 🎨 Visual Effects
 
-- **One sky for the whole page** - A single WebGPU scene follows the scroll: the galaxy, one of its stars, a nebula, a planetary system, star clusters and a ray-traced black hole you actually fly to. Without WebGPU, a three.js galaxy and a still sky
+- **One sky for the whole page** - A single WebGPU scene (WebGL2 where there is no WebGPU) follows the scroll: the galaxy, one of its stars, a nebula, a planetary system, star clusters and a ray-traced black hole you actually fly to.
 - **Everything follows the theme** - Seasons, night mode and terminal palettes recolour sky, black hole, interface and mascot together
 - **Seasonal Effects System** - Automatic themed animations based on calendar periods:
   - 🎄 **Snow** (Dec 1-30 and Jan 3-6)
@@ -111,8 +111,8 @@ Dopo aver aggiunto icone Font Awesome, ri-esegui `bun scripts/subset-fontawesome
 │   ├── app.css, app.d.ts, app.html
 │   ├── lib/
 │   │   ├── components/
-│   │   │   ├── space/       # The sky: WebGPU scene, scroll journey, black hole
-│   │   │   ├── hero/        # Hero, typing effect, fallback galaxy
+│   │   │   ├── space/       # The sky: WebGPU/WebGL2 scene, scroll journey, black hole
+│   │   │   ├── hero/        # Hero, typing effect
 │   │   │   ├── about/       # About
 │   │   │   ├── experience/  # Experience and its timeline
 │   │   │   ├── skills/      # Skills wall

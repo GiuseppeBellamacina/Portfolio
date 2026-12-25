@@ -1,11 +1,12 @@
 // One fixed canvas for the whole page: stars -> gas -> suns, planets, black hole -> bloom -> screen.
 // scene.ts says, frame by frame, where the camera is and what is around it.
+// It draws with vgpu (WebGPU); without it, gl/ answers the same calls with WebGL2.
 import type { Draw, Effect, Frame, Gpu, Surface, Target } from 'vgpu';
 import bloomWgsl from './bloom.wgsl';
 import bodiesWgsl from './bodies.wgsl';
 import gasWgsl from './gas.wgsl';
 import glowWgsl from './glow.wgsl';
-import { createHole } from './hole/hole';
+import * as wgpuHole from './hole/hole';
 import starsWgsl from './stars.wgsl';
 import { add, basis, dot, readPalette, scale, sub, type V3 } from './math';
 
@@ -72,6 +73,8 @@ export interface SpaceOptions {
 	light: boolean;
 	still: boolean;
 	scene: () => Scene;
+	/** Draw with WebGL2 even where there is WebGPU */
+	gl?: boolean;
 	onFail: () => void;
 }
 
@@ -79,15 +82,60 @@ const FOCAL = 2.414;
 const QUALITY = [
 	{ stars: 1, steps: 22 },
 	{ stars: 0.5, steps: 14 },
-	{ stars: 0.25, steps: 9 }
+	{ stars: 0.25, steps: 9 },
+	// Half the pixels each way: the stars blur, so only when the frames are really late
+	{ stars: 0.25, steps: 9, coarse: true }
 ];
 const SLOW_MS = 26;
+/** Above the 33 ms of a phone that holds the page at 30 frames to save its battery */
+const LATE_MS = 40;
+/** At the lowest quality: no graphics card behind it, a still sky is better */
+const HOPELESS_MS = 90;
 const CLEAR: readonly [number, number, number, number] = [0, 0, 0, 1];
 const PULSE_SPEED = 2.4;
 const pad = (rows: number[][], n: number) =>
 	Array.from({ length: n }, (_, i) => rows[i] ?? [0, 0, 0, 0]);
 
-export function createSpace({ canvas, light, still, scene, onFail }: SpaceOptions) {
+type Vgpu = typeof import('vgpu');
+/** What draws the sky: the library, its shaders and its way to make the black hole */
+interface Backend {
+	vgpu: Vgpu;
+	gpu: Gpu;
+	shaders: Record<'stars' | 'gas' | 'bodies' | 'bloom' | 'glow', typeof starsWgsl>;
+	createHole: typeof wgpuHole.createHole;
+	compiled?: () => Promise<void>;
+}
+
+async function webgpu(): Promise<Backend> {
+	const vgpu = await import('vgpu');
+	return {
+		vgpu,
+		gpu: await vgpu.init(),
+		shaders: {
+			stars: starsWgsl,
+			gas: gasWgsl,
+			bodies: bodiesWgsl,
+			bloom: bloomWgsl,
+			glow: glowWgsl
+		},
+		createHole: wgpuHole.createHole
+	};
+}
+
+async function webgl(canvas: HTMLCanvasElement): Promise<Backend> {
+	const [gl, shaders] = await Promise.all([import('./gl/gl'), import('./gl/shaders')]);
+	const g = gl.init(canvas);
+	// It has only the calls made here, with the same shape
+	return {
+		vgpu: gl,
+		gpu: g,
+		shaders,
+		createHole: gl.createHole,
+		compiled: () => gl.compiled(g)
+	} as unknown as Backend;
+}
+
+export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOptions) {
 	let disposed = false;
 	let quality = light ? 1 : 0;
 	let gpu: Gpu | undefined;
@@ -109,24 +157,26 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 	};
 
 	async function start() {
-		const vgpu = await import('vgpu');
-		const g = await vgpu.init();
+		const backend = await (gl ? webgl(canvas) : webgpu().catch(() => webgl(canvas)));
+		const { vgpu, gpu: g, shaders } = backend;
 		if (disposed) return g.dispose();
 		gpu = g;
-		const surface: Surface = vgpu.surface(g, canvas, { dpr: light ? 1 : [1, 1.5] });
+		// Stars are a pixel or two wide: on a phone they need its real pixels, the soft gas and bloom don't
+		const fine = light ? Math.min(Math.max(devicePixelRatio, 1), 2) : 1;
+		const surface: Surface = vgpu.surface(g, canvas, { dpr: light ? fine : [1, 1.5] });
 		const sampler = vgpu.sampler(g, { minFilter: 'linear', magFilter: 'linear' });
 		const draws: Draw[] = Array.from({ length: 6 }, (_, i) =>
 			vgpu.draw(g, {
-				shader: starsWgsl,
+				shader: shaders.stars,
 				vertices: 6,
 				instances: 1000,
 				blend: 'additive',
 				label: `space-stars-${i}`
 			})
 		);
-		const gas: Effect = vgpu.effect(g, gasWgsl, { label: 'space-gas' });
-		const bodies: Effect = vgpu.effect(g, bodiesWgsl, { label: 'space-bodies' });
-		const glow: Effect = vgpu.effect(g, glowWgsl, { label: 'space-glow' });
+		const gas: Effect = vgpu.effect(g, shaders.gas, { label: 'space-gas' });
+		const bodies: Effect = vgpu.effect(g, shaders.bodies, { label: 'space-bodies' });
+		const glow: Effect = vgpu.effect(g, shaders.glow, { label: 'space-glow' });
 
 		type Targets = {
 			stars: Target;
@@ -141,22 +191,29 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 					size: [Math.max(1, Math.floor(w / div)), Math.max(1, Math.floor(h / div))],
 					colors: [{ format: 'rgba16float' }]
 				});
+			const full = QUALITY[quality]!.coarse ? 2 : 1;
 			return {
-				stars: make(1),
-				gas: make(2),
-				scene: make(1),
-				levels: [2, 4, 8].map((d) => ({ a: make(d), b: make(d) }))
+				stars: make(full),
+				gas: make(2 * fine),
+				scene: make(full),
+				levels: [2, 4, 8].map((d) => ({ a: make(d * fine), b: make(d * fine) }))
 			};
 		};
 		let t = makeTargets();
+		function remake() {
+			const old = t;
+			t = makeTargets();
+			bind();
+			for (const x of all(old)) (x as { destroy?: () => void }).destroy?.();
+		}
 		const noHole = vgpu.target(g, { size: [1, 1], colors: [{ format: 'rgba16float' }] });
-		let hole: Awaited<ReturnType<typeof createHole>> | undefined;
+		let hole: Awaited<ReturnType<typeof wgpuHole.createHole>> | undefined;
 		let holeAsked = false;
 		let holeSeen = false;
 		async function buildHole() {
 			holeAsked = true;
 			// shortcut: its size is chosen once, rebuild it if a device slows down only later
-			const made = await createHole(vgpu, g, [1, 0.7, 0.45][quality]!);
+			const made = await backend.createHole(vgpu, g, [1, 0.7, 0.45, 0.45][quality]!);
 			if (disposed) return;
 			hole = made;
 			bind();
@@ -170,7 +227,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			{ fx: bloom(), src: () => L()[i]!.b, dst: () => L()[i]!.a }
 		]);
 		function bloom() {
-			return vgpu.effect(g, bloomWgsl, { label: 'space-bloom' });
+			return vgpu.effect(g, shaders.bloom, { label: 'space-bloom' });
 		}
 
 		let display: number[] = [0, 0, 0, 1];
@@ -197,7 +254,8 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 					source: color(s.src()),
 					linearSampler: sampler,
 					bloom: {
-						sourceSize: s.src().size,
+						// Going down, its four taps cover one pixel of the smaller picture
+						sourceSize: blur ? s.src().size : s.dst().size.map((x) => x * 2),
 						direction: blur ? (i % 3 === 1 ? [1, 0] : [0, 1]) : [0, 0],
 						params: [i === 0 ? 0.8 : -1, 0.5, radius, blur ? 1 : 0]
 					}
@@ -213,6 +271,8 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 		}
 		paint();
 		bind();
+		await backend.compiled?.();
+		if (disposed) return;
 
 		let active: { draw: Draw; count: number }[] = [];
 		function update(dt: number) {
@@ -221,7 +281,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			holeSeen = !!hole && !!s.bodies?.some((x) => x.kind === 4);
 			const v = s.view;
 			const b = basis(v);
-			const [w, h] = surface.size;
+			const [w, h] = t.stars.size;
 			const vel = prevPos && dt > 0 && !still ? scale(sub(b.pos, prevPos), 0.022 / dt) : [0, 0, 0];
 			prevPos = b.pos;
 
@@ -266,6 +326,10 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 			const wave = pulse ? [...pulse.at!, pulse.r] : [0, 0, 0, -1];
 
 			const q = QUALITY[quality]!;
+			// Finer pixels make smaller stars: they get back part of the light, and a little width
+			const pixels = q.coarse ? fine / 2 : fine;
+			const bright = Math.max(pixels, 1) ** 0.8;
+			const wide = Math.max(pixels, 1) ** 0.25;
 			active = s.layers
 				.filter((l) => l.gain > 0.003)
 				.slice(0, draws.length)
@@ -276,9 +340,9 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 						lay: {
 							off: l.at ?? [0, 0, 0],
 							kind: l.kind,
-							gain: l.gain * 0.22 * Math.pow(l.count / Math.max(count, 1), 0.6),
+							gain: l.gain * bright * 0.22 * Math.pow(l.count / Math.max(count, 1), 0.6),
 							sel: s.sel ?? -1,
-							size: l.size ?? 1,
+							size: (l.size ?? 1) * wide,
 							pulse: wave,
 							scale: [l.scale ?? 1, ...(l.axis ?? [0, 0, 1])]
 						}
@@ -344,10 +408,13 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 		function watch(gap: number) {
 			if (gap > 400) return;
 			gaps.push(gap);
-			if (gaps.length < 90) return;
-			stats.ms = gaps.sort((a, b2) => a - b2)[45]!;
+			if (gaps.length < 90 && gaps.reduce((a, b2) => a + b2) < 2500) return;
+			stats.ms = gaps.sort((a, b2) => a - b2)[gaps.length >> 1]!;
 			gaps.length = 0;
-			if (stats.ms > SLOW_MS && quality < QUALITY.length - 1) stats.quality = ++quality;
+			if (stats.ms > (quality < 2 ? SLOW_MS : LATE_MS) && quality < QUALITY.length - 1) {
+				stats.quality = ++quality;
+				if (QUALITY[quality]!.coarse) remake();
+			} else if (stats.ms > HOPELESS_MS) fail(new Error('Too slow'));
 		}
 
 		const tick = (now: number) => {
@@ -373,11 +440,7 @@ export function createSpace({ canvas, light, still, scene, onFail }: SpaceOption
 		const ro = new ResizeObserver(() => {
 			cancelAnimationFrame(resizing);
 			resizing = requestAnimationFrame(() => {
-				if (disposed) return;
-				const old = t;
-				t = makeTargets();
-				bind();
-				for (const x of all(old)) (x as { destroy?: () => void }).destroy?.();
+				if (!disposed) remake();
 			});
 		});
 		ro.observe(canvas);
