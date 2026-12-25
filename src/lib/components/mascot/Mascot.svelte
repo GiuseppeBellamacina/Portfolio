@@ -60,7 +60,7 @@
 		type SectionId
 	} from './mascotData';
 	import type { VoxelMascot } from './voxelEngine';
-	import { dockShown } from '$lib/components/terminal/dock';
+	import { besideBio, dockShown, dockSnow } from '$lib/components/terminal/dock';
 	import './mascot.css';
 
 	const CHAR_KEY = 'portfolio-mascot';
@@ -388,8 +388,11 @@
 			if (!covered) return spot;
 		}
 		// The terminal is open on his side: he stands on its top edge, clear of it and of the text
-		if (perch && (placed || anchors[section].side === 'right'))
+		if (perch && (placed || anchors[section].side === 'right')) {
+			// Next to the bio it snows there: he stands between the two
+			if ($dockSnow && $besideBio) return { x: perch.left - size * 0.42, y: NAV_H + size * 0.46 };
 			return { x: b.width - margin - 56, y: perch.top - size * 0.4 };
+		}
 		// His feet stay above the page's last line
 		const floor = lowest() - 62;
 		// Tablets leave no side margin: the bottom-right corner, the words are on the left
@@ -522,7 +525,10 @@
 		const h = bubbleEl.offsetHeight;
 		const half = size * 0.36; // half the visible model, inside the padded box
 		const sp = speaker === 'guest' ? guest : body;
-		const onLeft = sp.x > innerWidth / 2;
+		// Beside the snow his words go over it, above the terminal: the other side is the bio's
+		const perch = $dockSnow && $besideBio && !guestShown ? terminalEdge() : null;
+		const bySnow = !!perch && sp.y < perch.top && Math.abs(sp.x - perch.left) < size;
+		const onLeft = sp.x > innerWidth / 2 && !bySnow;
 		// The edge nearest the mascot is pinned, so a line growing as it types
 		// extends away from it, never over it
 		let edge = onLeft ? sp.x + half * 0.5 : sp.x - half * 0.5;

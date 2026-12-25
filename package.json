@@ -32,6 +32,7 @@
 	"dependencies": {
 		"@vercel/analytics": "^2.0.1",
 		"@vercel/speed-insights": "^2.0.0",
+		"cosmic-seasons": "github:GiuseppeBellamacina/cosmic-seasons#45f443c43c50390073db4299b997a634a6570f91",
 		"three": "^0.183.2",
 		"vgpu": "^0.6.0"
 	}
