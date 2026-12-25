@@ -608,7 +608,7 @@ main {
 .cv-btn.is-loading .fa-download {
 	animation: cvArrow 0.9s ease-in-out infinite;
 }
-/* The button fills like a progress bar (1.6s, as in Hero.svelte); the last bit waits for the file */
+/* The button fills like a progress bar (1.2s, as in Hero.svelte); the last bit waits for the file */
 .cv-btn::after {
 	content: '';
 	position: absolute;
@@ -625,7 +625,7 @@ main {
 .cv-btn.is-loading::after {
 	transform: scaleX(0.95);
 	opacity: 1;
-	transition: transform 1.6s cubic-bezier(0.35, 0.1, 0.45, 1);
+	transition: transform 1.2s cubic-bezier(0.35, 0.1, 0.45, 1);
 }
 .cv-btn.is-done::after {
 	transform: scaleX(1);

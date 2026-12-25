@@ -38,22 +38,32 @@
 		text-wrap: balance;
 	}
 	.hero-role,
-	.hero-typing {
-		font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
-		line-height: 1.45;
-	}
-	.hero-role {
-		margin-top: 1.1rem;
-		text-wrap: balance;
-	}
-	.hero-typing {
-		margin-top: 0.35rem;
-		min-height: 1.6em;
+	.accent {
 		color: color-mix(in srgb, var(--accent) 72%, white);
 	}
+	.hero-role {
+		margin-top: 1rem;
+		font:
+			600 clamp(1.4rem, 1.2rem + 0.9vw, 2rem) / 1.25 'Outfit',
+			sans-serif;
+	}
+	.hero-typing {
+		margin-top: 0.45rem;
+		font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+		line-height: 1.45;
+		/* Two lines where some phrases take two (one from 1200px): what is below never moves */
+		min-height: 2.9em;
+	}
+	.hero-typing .accent {
+		/* At night the classic theme is almost white: the weight tells them apart there */
+		font-weight: 600;
+	}
+	.rest {
+		visibility: hidden;
+	}
 	.caret {
-		/* The words' own edge, so nothing moves as they grow */
-		padding-right: 3px;
+		/* No room of its own, so nothing moves as it passes */
+		margin-right: -2px;
 		border-right: 2px solid;
 		animation: heroCaret 1.1s steps(1) infinite;
 	}
@@ -105,6 +115,11 @@
 	}
 }
 
+@media (min-width: 1200px) {
+	.hero .hero-typing {
+		min-height: 1.45em;
+	}
+}
 @media (max-width: 767px) {
 	.hero {
 		.hero-in {

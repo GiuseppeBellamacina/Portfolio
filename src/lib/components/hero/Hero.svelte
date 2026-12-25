@@ -6,10 +6,10 @@
 	import type { Season } from '$lib/stores/seasonStore';
 	import { t, lang } from '$lib/i18n';
 	import { bootTask, whenBooted } from '$lib/boot';
-	import { getBaseTexts, getSeasonalGreetings } from './heroData';
-	import { startTypingEffect } from './typingEffect';
+	import { getPhrases, getSeasonalGreetings } from './heroData';
+	import { startTypingEffect, type Run } from './typingEffect';
 	import { downloadCV, type CvDownloadState } from '$lib/cvDownload';
-	import { goTo, reducedMotion, SOCIALS } from '$lib/site';
+	import { goTo, SOCIALS } from '$lib/site';
 	import './hero.css';
 
 	type SeasonalProps = { forceShow?: boolean };
@@ -46,7 +46,9 @@
 		};
 	});
 
-	let typed = $state('');
+	let runs = $state.raw<Run[]>([]);
+	/** The caret stands where the first missing letter is, or at the end */
+	const caret = $derived(runs.findIndex((r, i) => r.rest || i === runs.length - 1));
 	let section: HTMLElement;
 
 	let cvState = $state<CvDownloadState>('idle');
@@ -55,7 +57,7 @@
 		if (cvState !== 'idle') return;
 		cvState = 'loading';
 		// The file takes an instant: the bar in app.css needs this long to be seen
-		await downloadCV(1600);
+		await downloadCV(1200);
 		cvState = 'done';
 		setTimeout(() => (cvState = 'idle'), 2200);
 	}
@@ -63,9 +65,7 @@
 	function getTexts(): string[] {
 		const currentLang = get(lang);
 		const greetings = getSeasonalGreetings(currentLang)[get(currentSeason)];
-		const texts = [...getBaseTexts(currentLang)];
-		// With reduced motion the effect prints every text at once: one is enough
-		if (reducedMotion()) return texts.slice(0, 1);
+		const texts = [...getPhrases(currentLang)];
 		if (!greetings) return texts;
 		for (let i = 0; i < greetings.length; i++) {
 			const pos = Math.floor((texts.length / (greetings.length + 1)) * (i + 1));
@@ -82,7 +82,7 @@
 		const photo = section.querySelector<HTMLImageElement>('.hero-photo');
 		if (photo) bootTask(photo.decode(), 1200);
 		void whenBooted().then(() => {
-			if (!destroyed) cancelTyping = startTypingEffect(getTexts, (text) => (typed = text));
+			if (!destroyed) cancelTyping = startTypingEffect(getTexts, (now) => (runs = now));
 		});
 		return () => {
 			destroyed = true;
@@ -110,7 +110,14 @@
 		<div class="hero-words">
 			<h1>Giuseppe Bellamacina</h1>
 			<p class="hero-role">{$t.hero_role}</p>
-			<p class="hero-typing" aria-hidden="true"><span class="caret">{typed}</span></p>
+			<p class="sr-only">{getPhrases($lang)[0].replaceAll('**', '')}</p>
+			<p class="hero-typing" aria-hidden="true">
+				{#each runs as r, i}<span class:accent={r.accent}
+						>{r.typed}{#if i === caret}<span class="caret"></span>{/if}<span class="rest"
+							>{r.rest}</span
+						></span
+					>{/each}
+			</p>
 			<div class="hero-act">
 				<a
 					href="#experience"
