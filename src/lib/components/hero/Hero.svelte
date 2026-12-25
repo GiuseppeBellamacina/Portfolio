@@ -22,29 +22,13 @@
 		newyear: () => import('$lib/components/seasonal/NewYearEffect.svelte')
 	};
 
-	/**
-	 * Season implied by the current date — mirrors the exact windows checked
-	 * inside each seasonal effect component (they stay authoritative).
-	 */
-	function dateSeason(): Season {
-		const month = new Date().getMonth(); // 0-11
-		const day = new Date().getDate();
-		if ((month === 11 && day === 31) || (month === 0 && day <= 2)) return 'newyear';
-		if ((month === 11 && day >= 1 && day <= 30) || (month === 0 && day >= 3 && day <= 6)) {
-			return 'snow';
-		}
-		if (month >= 5 && month <= 7) return 'summer';
-		return 'default';
-	}
-
 	// Only the active season's effect is mounted, via dynamic import, so
-	// off-season chunks never enter the initial bundle. The terminal
-	// `theme` command overrides the calendar via the season store.
+	// off-season chunks never enter the initial bundle. The store starts from the
+	// calendar; the terminal's themes override it, 'default' (no season) included.
 	let SeasonalEffect = $state<Component<SeasonalProps> | null>(null);
 
 	$effect(() => {
-		const storeSeason = $currentSeason;
-		const active = storeSeason !== 'default' ? storeSeason : dateSeason();
+		const active = $currentSeason;
 		if (active === 'default') {
 			SeasonalEffect = null;
 			return;

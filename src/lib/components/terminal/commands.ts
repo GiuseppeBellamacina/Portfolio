@@ -6,7 +6,7 @@
 import { get } from 'svelte/store';
 import { t as tStore } from '$lib/i18n';
 import type { Translation } from '$lib/i18n';
-import { setSeason, resetSeason } from '$lib/stores/seasonStore';
+import { setSeason, resetSeason, type Season } from '$lib/stores/seasonStore';
 import { setTimeOfDay, resetTimeOfDay } from '$lib/stores/timeOfDayStore';
 import { applyPaletteVars, clearPaletteOverrides } from '$lib/stores/defaultVariants';
 import {
@@ -406,7 +406,12 @@ const helloCommand: CommandHandler = ({ tr }) => [{ type: 'output', text: tr.ter
 
 const themesCommand: CommandHandler = ({ tr }) => [
 	{ type: 'output', text: tr.term_themesTitle },
-	row('<span class="cmd-name">default</span>', '🌌 Automatic day/night', 20),
+	row('<span class="cmd-name">default</span>', '🌌 Automatic season and day/night', 20),
+	row(
+		'<span class="cmd-name">classic</span> <span class="cmt">(classico)</span>',
+		'🔮 Classic Purple',
+		20
+	),
 	row(
 		'<span class="cmd-name">rainbow</span> <span class="cmt">(arcobaleno)</span>',
 		'🌈 Rainbow',
@@ -464,49 +469,31 @@ const rainbowCommand: CommandHandler = ({ tr }) => {
 	];
 };
 
-const christmasCommand: CommandHandler = ({ tr }) => {
-	clearPaletteOverrides();
-	setSeason('snow');
-	return [
-		{
-			type: 'html',
-			text: `🎄 ${tr.term_themeApplied} <span class="cmd-name">Christmas</span>`
-		},
-		{
-			type: 'html',
-			text: `<span class="cmt">${tr.term_themesTemp}</span>`
-		}
-	];
-};
+const seasonCommand =
+	(season: Season, icon: string, name: string): CommandHandler =>
+	({ tr }) => {
+		clearPaletteOverrides();
+		setSeason(season);
+		return [
+			{
+				type: 'html',
+				text: `${icon} ${tr.term_themeApplied} <span class="cmd-name">${name}</span>`
+			},
+			{
+				type: 'html',
+				text: `<span class="cmt">${tr.term_themesTemp}</span>`
+			}
+		];
+	};
 
-const summerCommand: CommandHandler = ({ tr }) => {
-	clearPaletteOverrides();
-	setSeason('summer');
-	return [
-		{
-			type: 'html',
-			text: `☀️ ${tr.term_themeApplied} <span class="cmd-name">Summer</span>`
-		},
-		{
-			type: 'html',
-			text: `<span class="cmt">${tr.term_themesTemp}</span>`
-		}
-	];
-};
+const christmasCommand = seasonCommand('snow', '🎄', 'Christmas');
+const summerCommand = seasonCommand('summer', '☀️', 'Summer');
+const newyearCommand = seasonCommand('newyear', '🎆', 'New Year');
 
-const newyearCommand: CommandHandler = ({ tr }) => {
-	clearPaletteOverrides();
-	setSeason('newyear');
-	return [
-		{
-			type: 'html',
-			text: `🎆 ${tr.term_themeApplied} <span class="cmd-name">New Year</span>`
-		},
-		{
-			type: 'html',
-			text: `<span class="cmt">${tr.term_themesTemp}</span>`
-		}
-	];
+const classicCommand: CommandHandler = (ctx) => {
+	// The purple is the day palette: at night the site without a season is grey
+	setTimeOfDay('day');
+	return seasonCommand('default', '🔮', 'Classic')(ctx);
 };
 
 const defaultCommand: CommandHandler = ({ tr }) => {
@@ -618,6 +605,8 @@ export const commands: Record<string, CommandHandler> = {
 	temi: themesCommand,
 	rainbow: rainbowCommand,
 	arcobaleno: rainbowCommand,
+	classic: classicCommand,
+	classico: classicCommand,
 	christmas: christmasCommand,
 	natale: christmasCommand,
 	summer: summerCommand,

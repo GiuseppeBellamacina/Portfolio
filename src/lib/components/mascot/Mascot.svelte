@@ -347,7 +347,12 @@
 		const x = a.x + Math.sin(clock * 0.7) * 5 + Math.sin(clock * 1.13 + 1.7) * 4;
 		const y = a.y + Math.sin(clock * 1.1) * 6 + Math.sin(clock * 0.47 + 0.6) * 5 + rideLag;
 		// Wherever it left from, the rocket and its flames stay on the screen
-		return { x, y: riding ? Math.min(y, innerHeight - size / 2 - launchTail) : y };
+		return { x, y: rocketOut ? Math.min(y, lowest()) : y };
+	}
+
+	/** The lowest place where all of him shows, with the rocket under him while it is out */
+	function lowest() {
+		return innerHeight - (rocketOut ? size / 2 + launchTail : size * 0.45);
 	}
 
 	/** Top and left edge of the terminal's panel while it is open beside the page */
@@ -377,7 +382,7 @@
 			// Dropped against the bottom edge, he comes up until all of him shows
 			const spot = {
 				x: placed.fx * b.width,
-				y: Math.min(placed.fy * b.height, innerHeight - size * 0.45)
+				y: Math.min(placed.fy * b.height, lowest())
 			};
 			const covered = perch && spot.x > perch.left - radius && spot.y > perch.top - radius;
 			if (!covered) return spot;
@@ -386,7 +391,7 @@
 		if (perch && (placed || anchors[section].side === 'right'))
 			return { x: b.width - margin - 56, y: perch.top - size * 0.4 };
 		// His feet stay above the page's last line
-		const floor = innerHeight - size * 0.45 - 62;
+		const floor = lowest() - 62;
 		// Tablets leave no side margin: the bottom-right corner, the words are on the left
 		if (innerWidth < 1100 && section !== 'contact') return { x: b.width - margin, y: floor };
 		const a = anchors[section];
@@ -1265,6 +1270,8 @@
 
 	// ── Back to top: a lift for a short hop, a rocket ride (and a scream) from far down ──
 	let riding = false;
+	/** The rocket is under him: from the start of a ride until a moment after its end */
+	let rocketOut = false;
 	let rideLag = 0;
 	/** Until then the section's own line stays quiet, so the quip about the trip is heard */
 	let quipUntil = 0;
@@ -1279,7 +1286,7 @@
 			sayRaw(pick(elevatorLines[l]), 'happy');
 			return;
 		}
-		riding = true;
+		riding = rocketOut = true;
 		launchTail = Math.round(size * 0.95);
 		canvas.style.height = `${size + launchTail}px`;
 		engine.setRocket(true);
@@ -1302,7 +1309,10 @@
 		engine?.setThrust(false);
 		// The rocket stays on a moment, then is gone
 		setTimeout(() => {
-			if (riding || swapping) return;
+			if (riding) return;
+			// From here he may go back down to his place
+			rocketOut = false;
+			if (swapping) return;
 			engine?.setRocket(false);
 			canvas.style.height = '';
 		}, 700);
