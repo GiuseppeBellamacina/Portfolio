@@ -82,8 +82,9 @@
 			if (document.hidden) return;
 			time += dt;
 			const turi = document.querySelector<HTMLElement>('.mascot:not(.mascot-guest)');
-			// No transform yet: he is still loading and has no place on the page
-			if (!turi || !turi.style.transform || turi.classList.contains('is-hidden')) {
+			// No transform yet: he is still loading and has no place on the page.
+			// In disguise he is one of the Daft Punk: these are Turi's things, not theirs
+			if (!turi?.style.transform || turi.matches('.is-hidden, .in-disguise')) {
 				for (const c of layers) c.style.opacity = '0';
 				sweep();
 				dots = [];
