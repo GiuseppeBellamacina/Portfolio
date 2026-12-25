@@ -69,7 +69,7 @@ One fixed canvas (WebGPU through vgpu, or WebGL2) behind the whole page. `journe
 
 - Colours come only from the theme (`--galaxy-c1..12`, `--bg-dark`), re-read when `<body>`'s class or style changes. A new place must use them too.
 - The black hole is an object of the scene, seen from afar at the end of Skills. Its light paths are traced once into textures (`hole/`), then shaded each frame; it is built when the Projects section begins.
-- `engine.ts` lowers the quality by itself when frames take more than 26 ms, stops with the tab hidden and stands still with `prefers-reduced-motion`.
+- `engine.ts` lowers the quality by itself when frames take more than 26 ms (the resolution only past 40 ms: below a phone's real density the stars blur), stops with the tab hidden and stands still with `prefers-reduced-motion`.
 - Many phones have no WebGPU: there `engine.ts` draws the same sky with WebGL2. `gl/gl.ts` answers the few vgpu calls it makes and `gl/shaders.ts` holds the shaders in GLSL: **a change in a `.wgsl` file goes there too**. The black hole is a picture (`static/assets/black-hole.webp`, light above and opacity below, one frame of `hole/`). If WebGPU fails later, `Sky.svelte` starts again with WebGL2, and only then leaves a still CSS sky.
 - No other section draws its own background effect: the sky reacts instead (`sky-pulse` and `skills-category` window events).
 

@@ -82,9 +82,13 @@ const FOCAL = 2.414;
 const QUALITY = [
 	{ stars: 1, steps: 22 },
 	{ stars: 0.5, steps: 14 },
-	{ stars: 0.25, steps: 9 }
+	{ stars: 0.25, steps: 9 },
+	// Half the pixels each way: the stars blur, so only when the frames are really late
+	{ stars: 0.25, steps: 9, coarse: true }
 ];
 const SLOW_MS = 26;
+/** Above the 33 ms of a phone that holds the page at 30 frames to save its battery */
+const LATE_MS = 40;
 /** At the lowest quality: no graphics card behind it, a still sky is better */
 const HOPELESS_MS = 90;
 const CLEAR: readonly [number, number, number, number] = [0, 0, 0, 1];
@@ -157,7 +161,9 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 		const { vgpu, gpu: g, shaders } = backend;
 		if (disposed) return g.dispose();
 		gpu = g;
-		const surface: Surface = vgpu.surface(g, canvas, { dpr: light ? 1 : [1, 1.5] });
+		// Stars are a pixel or two wide: on a phone they need its real pixels, the soft gas and bloom don't
+		const fine = light ? Math.min(Math.max(devicePixelRatio, 1), 2) : 1;
+		const surface: Surface = vgpu.surface(g, canvas, { dpr: light ? fine : [1, 1.5] });
 		const sampler = vgpu.sampler(g, { minFilter: 'linear', magFilter: 'linear' });
 		const draws: Draw[] = Array.from({ length: 6 }, (_, i) =>
 			vgpu.draw(g, {
@@ -185,14 +191,21 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 					size: [Math.max(1, Math.floor(w / div)), Math.max(1, Math.floor(h / div))],
 					colors: [{ format: 'rgba16float' }]
 				});
+			const full = QUALITY[quality]!.coarse ? 2 : 1;
 			return {
-				stars: make(1),
-				gas: make(2),
-				scene: make(1),
-				levels: [2, 4, 8].map((d) => ({ a: make(d), b: make(d) }))
+				stars: make(full),
+				gas: make(2 * fine),
+				scene: make(full),
+				levels: [2, 4, 8].map((d) => ({ a: make(d * fine), b: make(d * fine) }))
 			};
 		};
 		let t = makeTargets();
+		function remake() {
+			const old = t;
+			t = makeTargets();
+			bind();
+			for (const x of all(old)) (x as { destroy?: () => void }).destroy?.();
+		}
 		const noHole = vgpu.target(g, { size: [1, 1], colors: [{ format: 'rgba16float' }] });
 		let hole: Awaited<ReturnType<typeof wgpuHole.createHole>> | undefined;
 		let holeAsked = false;
@@ -200,7 +213,7 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 		async function buildHole() {
 			holeAsked = true;
 			// shortcut: its size is chosen once, rebuild it if a device slows down only later
-			const made = await backend.createHole(vgpu, g, [1, 0.7, 0.45][quality]!);
+			const made = await backend.createHole(vgpu, g, [1, 0.7, 0.45, 0.45][quality]!);
 			if (disposed) return;
 			hole = made;
 			bind();
@@ -241,7 +254,8 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 					source: color(s.src()),
 					linearSampler: sampler,
 					bloom: {
-						sourceSize: s.src().size,
+						// Going down, its four taps cover one pixel of the smaller picture
+						sourceSize: blur ? s.src().size : s.dst().size.map((x) => x * 2),
 						direction: blur ? (i % 3 === 1 ? [1, 0] : [0, 1]) : [0, 0],
 						params: [i === 0 ? 0.8 : -1, 0.5, radius, blur ? 1 : 0]
 					}
@@ -267,7 +281,7 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 			holeSeen = !!hole && !!s.bodies?.some((x) => x.kind === 4);
 			const v = s.view;
 			const b = basis(v);
-			const [w, h] = surface.size;
+			const [w, h] = t.stars.size;
 			const vel = prevPos && dt > 0 && !still ? scale(sub(b.pos, prevPos), 0.022 / dt) : [0, 0, 0];
 			prevPos = b.pos;
 
@@ -312,6 +326,10 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 			const wave = pulse ? [...pulse.at!, pulse.r] : [0, 0, 0, -1];
 
 			const q = QUALITY[quality]!;
+			// Finer pixels make smaller stars: they get back part of the light, and a little width
+			const pixels = q.coarse ? fine / 2 : fine;
+			const bright = Math.max(pixels, 1) ** 0.8;
+			const wide = Math.max(pixels, 1) ** 0.25;
 			active = s.layers
 				.filter((l) => l.gain > 0.003)
 				.slice(0, draws.length)
@@ -322,9 +340,9 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 						lay: {
 							off: l.at ?? [0, 0, 0],
 							kind: l.kind,
-							gain: l.gain * 0.22 * Math.pow(l.count / Math.max(count, 1), 0.6),
+							gain: l.gain * bright * 0.22 * Math.pow(l.count / Math.max(count, 1), 0.6),
 							sel: s.sel ?? -1,
-							size: l.size ?? 1,
+							size: (l.size ?? 1) * wide,
 							pulse: wave,
 							scale: [l.scale ?? 1, ...(l.axis ?? [0, 0, 1])]
 						}
@@ -393,8 +411,10 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 			if (gaps.length < 90 && gaps.reduce((a, b2) => a + b2) < 2500) return;
 			stats.ms = gaps.sort((a, b2) => a - b2)[gaps.length >> 1]!;
 			gaps.length = 0;
-			if (stats.ms > SLOW_MS && quality < QUALITY.length - 1) stats.quality = ++quality;
-			else if (stats.ms > HOPELESS_MS) fail(new Error('Too slow'));
+			if (stats.ms > (quality < 2 ? SLOW_MS : LATE_MS) && quality < QUALITY.length - 1) {
+				stats.quality = ++quality;
+				if (QUALITY[quality]!.coarse) remake();
+			} else if (stats.ms > HOPELESS_MS) fail(new Error('Too slow'));
 		}
 
 		const tick = (now: number) => {
@@ -420,11 +440,7 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 		const ro = new ResizeObserver(() => {
 			cancelAnimationFrame(resizing);
 			resizing = requestAnimationFrame(() => {
-				if (disposed) return;
-				const old = t;
-				t = makeTargets();
-				bind();
-				for (const x of all(old)) (x as { destroy?: () => void }).destroy?.();
+				if (!disposed) remake();
 			});
 		});
 		ro.observe(canvas);
