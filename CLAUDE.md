@@ -21,7 +21,7 @@ bun run format          # prettier --write .
 bun run format:check
 ```
 
-There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts` and `bun scripts/check-flight.ts` after touching `mascot/physics.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
+There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts`, `bun scripts/check-flight.ts` after touching `mascot/physics.ts` and `bun scripts/check-words.ts` after touching `mascot/words.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
 
 ### Asset scripts
 
@@ -63,7 +63,9 @@ Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`,
 
 The panel is `TerminalDock.svelte`; `dock.ts` holds whether it is on screen. By itself it opens beside the bio on windows ≥1100px; opening or closing it by hand (`askTerminal`/`closeDock`) wins until the next choice. Below 1100px it is full screen and only opens on request. `Mascot.svelte` reads the panel's box and glides Turi onto its top edge: never move the mascot with CSS, only through `baseAnchor()`; when that place changes he flies there (`planFlight` in `physics.ts`).
 
-In the `snow` season, snow piles on the panel (`dockSnow`): the owner's `cosmic-seasons` library, pinned to a commit and loaded only when it falls. Never on phones (it needs ≥1100px) nor with reduced motion. Turi and his words then keep off the panel and all that is above it (`baseAnchor`): next to the bio he stands between the text and the panel, in the room `about.css` leaves.
+In the `snow` season, snow piles on the panel (`dockSnow`): the owner's `cosmic-seasons` library, pinned to a commit and loaded only when it falls. Never on phones (it needs ≥1100px) nor with reduced motion. Turi and his words then keep off the panel and all that is above it (`baseAnchor`): in About he stands between the bio and the panel, at the title's height, in the room `about.css` leaves.
+
+The place of his bubble is chosen by `findSpot` (`mascot/words.ts`, pure): the nearest one that covers neither the bots, nor the terminal, nor the texts listed in `TEXTS` (`Mascot.svelte`). **A new text he may stand next to goes in that list**; no per-section exceptions.
 
 ### The sky (`src/lib/components/space/`)
 

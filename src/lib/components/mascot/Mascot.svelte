@@ -60,6 +60,7 @@
 		type SectionId
 	} from './mascotData';
 	import type { VoxelMascot } from './voxelEngine';
+	import { covered, findSpot, spotBox, type Box, type Spot } from './words';
 	import { dockShown, dockSnow } from '$lib/components/terminal/dock';
 	import './mascot.css';
 
@@ -212,6 +213,7 @@
 			.split('**')
 			.map((text, i) => ({ text, bold: i % 2 === 1 }))
 			.filter((r) => r.text);
+		spot = sizes = null;
 		const total = runs.reduce((n, r) => n + r.text.length, 0);
 		if (reducedMotion) {
 			shown = total;
@@ -363,9 +365,6 @@
 		return panel && { left: panel.offsetLeft, top: panel.offsetTop };
 	}
 
-	/** Room about.css leaves between the words and the terminal when it snows on it */
-	const snowGap = () => (compact ? 170 : 210);
-
 	function baseAnchor() {
 		// A scene is directing it (leaving the stage, taking its place)
 		if (sceneGoal) return sceneGoal;
@@ -394,11 +393,17 @@
 		}
 		// The terminal is open on his side: he stands on its top edge, clear of it and of the text
 		if (perch && (placed || anchors[section].side === 'right')) {
-			const y = NAV_H + size * 0.5;
 			if (!$dockSnow) return { x: b.width - margin - 56, y: perch.top - size * 0.4 };
-			// It snows up there. He stands beside it; the projects' title is there, so across from it
+			// It snows up there. The projects' title is beside it, so he goes across from that
+			const y = NAV_H + size * 0.5;
 			if (section === 'projects') return { x: margin, y };
-			if (section === 'home' || section === 'about') return { x: perch.left - snowGap() / 2, y };
+			// Above the photo
+			if (section === 'home') return { x: perch.left - margin, y };
+			// Halfway between the bio and the terminal (about.css leaves the room), next to the title
+			if (section === 'about') {
+				const bio = document.querySelector('.about-rest')!.getBoundingClientRect().right;
+				return { x: (bio + perch.left) / 2, y: Math.max(y, innerHeight * 0.38) };
+			}
 		}
 		// His feet stay above the page's last line
 		const floor = lowest() - 62;
@@ -474,21 +479,108 @@
 	let shoutY = 0;
 	let shoutPhase = 0;
 
-	/** Room on the left of the timeline; none to speak of on narrow windows, where he floats over it */
-	function experienceMargin() {
-		const left = document.querySelector('.tl')?.getBoundingClientRect().left ?? 0;
-		return left > 160 ? left : Infinity;
+	// ── Where the bubble goes (words.ts): clear of him, of the texts and of the terminal ──
+	const TEXTS = [
+		'.hero :is(h1, .hero-role, .hero-typing, .btn, .hero-social, .hero-photo)',
+		'.about :is(.about-lead, .about-rest, .about-terminal)',
+		'.experience :is(header > *, .tl-card)',
+		'.section-title, .skills-cats, .carousel-card.is-active, .carousel-nav',
+		'.contact :is(h2, p, ul, footer > *)'
+	].join();
+	/** The line's size at each width the bubble may have; measured once per line */
+	let sizes: { w: number; h: number }[] | null = null;
+	let spot: Spot | null = null;
+	let spotAt = 0;
+
+	function lineSizes() {
+		const probe = document.createElement('div');
+		probe.className = 'mascot-bubble';
+		probe.style.cssText = 'visibility: hidden; width: max-content';
+		const p = document.createElement('p');
+		p.textContent = runs.map((r) => r.text).join('');
+		probe.append(p);
+		document.body.append(probe);
+		const found = [290, 250, 210, 180, 150].map((max) => {
+			probe.style.maxWidth = `${max}px`;
+			return { w: Math.ceil(probe.getBoundingClientRect().width), h: probe.offsetHeight };
+		});
+		probe.remove();
+		return found;
 	}
 
-	/** Room between him and the title, which the open mosaic brings to his height */
-	function projectsMargin() {
-		const title = document.querySelector('.projects .section-title')?.getBoundingClientRect();
+	/** The window changed, or the bubble's font arrived after its first line */
+	const forgetSpot = () => (spot = sizes = null);
+
+	/** What the bubble must not cover */
+	function taken(): Box[] {
+		const boxes: Box[] = [];
 		const half = size * 0.36;
-		const room =
-			body.x > innerWidth / 2
-				? body.x - half - (title?.right ?? 0)
-				: (title?.left ?? innerWidth) - body.x - half;
-		return room > 150 ? room : Infinity;
+		if (guestShown) {
+			const other = speaker === 'guest' ? body : guest;
+			boxes.push({
+				left: other.x - half,
+				top: other.y - half,
+				right: other.x + half,
+				bottom: other.y + half
+			});
+		}
+		// An open project covers the page: only its panel counts
+		const panel = document.querySelector('.exp-panel');
+		if (panel) return [...boxes, panel.getBoundingClientRect()];
+		const perch = terminalEdge();
+		if (perch)
+			boxes.push({
+				left: perch.left,
+				top: $dockSnow ? 0 : perch.top,
+				right: innerWidth,
+				bottom: innerHeight
+			});
+		const range = document.createRange();
+		for (const e of document.querySelectorAll(TEXTS)) {
+			// A title's box is as wide as the page: its words are not
+			range.selectNodeContents(e);
+			const r = (e.matches('h1, h2, p') ? range : e).getBoundingClientRect();
+			if (r.bottom > 0 && r.top < innerHeight) boxes.push(r);
+		}
+		return boxes;
+	}
+
+	function placeWords() {
+		if (!bubbleEl || !speaking) return;
+		if (traveling) {
+			spot = null;
+			return;
+		}
+		// At rest he hovers around his place: the words stay still
+		const at = speaker === 'guest' ? guest : mode === 'docked' ? baseAnchor() : body;
+		const now = performance.now();
+		if (!spot || now - spotAt > 150) {
+			spotAt = now;
+			const avoid = taken();
+			const around = {
+				x: at.x,
+				y: at.y,
+				half: size * 0.36 + 4, // he hovers a little
+				view: {
+					left: 8,
+					// The navbar floats a little lower at the top of the page; the × sticks out
+					top: NAV_H + (section === 'home' ? 32 : 16),
+					right: document.documentElement.clientWidth - 20,
+					bottom: innerHeight - 8
+				},
+				avoid
+			};
+			const hidden = spot ? covered(spotBox(at, spot), avoid) : Infinity;
+			// The page scrolls under it: it moves only for a place that is clearly better
+			if (hidden > 0) {
+				const next = findSpot(around, (sizes ??= lineSizes()));
+				if (!spot || covered(spotBox(at, next), avoid) < hidden * 0.6) spot = next;
+			}
+		}
+		const b = spotBox(at, spot!);
+		bubbleEl.style.width = `${spot!.w}px`;
+		bubbleEl.style.minHeight = `${spot!.h}px`;
+		bubbleEl.style.transform = `translate3d(${b.left}px, ${b.top}px, 0)`;
 	}
 
 	function place(dt = 0) {
@@ -522,53 +614,7 @@
 			shoutPhase += dt * (3 + 22 * share);
 			shoutEl.style.rotate = `${Math.sin(shoutPhase) * 6 * (0.3 + 0.7 * share)}deg`;
 		} else shoutX = null;
-		if (!bubbleEl || !speaking || traveling) return;
-		// Beside the timeline and the projects' title the words keep to the room he stands in
-		let margin = Infinity;
-		// An open project fills the middle: the words go under him, in the strip that is left
-		const panel = guestShown ? null : document.querySelector('.exp-panel');
-		const strip = panel ? innerWidth - panel.getBoundingClientRect().right : 0;
-		if (strip > 200) margin = strip;
-		else if (section === 'experience' && !guestShown) margin = experienceMargin();
-		else if (section === 'projects') margin = projectsMargin();
-		// Beside the snowy terminal the bio leaves them the room under him, the hero the one above it
-		const perch = $dockSnow && !guestShown ? terminalEdge() : null;
-		const gapLeft = perch ? perch.left - snowGap() : 0;
-		const inGap = section === 'about' && !!perch && body.x > gapLeft && body.x < perch.left;
-		if (inGap) margin = snowGap();
-		bubbleEl.style.setProperty('--turi-words', `${Math.min(290, margin - 24)}px`);
-		const w = bubbleEl.offsetWidth;
-		const h = bubbleEl.offsetHeight;
-		const half = size * 0.36; // half the visible model, inside the padded box
-		const sp = speaker === 'guest' ? guest : body;
-		const onLeft = sp.x > innerWidth / 2;
-		// The edge nearest the mascot is pinned, so a line growing as it types
-		// extends away from it, never over it
-		let edge = onLeft ? sp.x + half * 0.5 : sp.x - half * 0.5;
-		let y = sp.y - half - h - 4;
-		if (guestShown) {
-			// Two bots side by side: above them if there is room for a long line, else below.
-			// Decided once, so the bubble doesn't flip sides as a line grows or the bots bob
-			duoBelow ??= sp.y - half - 150 < NAV_H + 8;
-			if (duoBelow) y = sp.y + half + 4;
-		} else if (y < NAV_H + 8 || (section === 'home' && onLeft)) {
-			// No room above, or the profile photo is there: beside it, on the side facing the page
-			edge = onLeft ? sp.x - half - 4 : sp.x + half + 4;
-			y = sp.y - h / 2;
-		}
-		if (strip > 200 && onLeft) {
-			edge = innerWidth - 32; // the X sticks out of its corner
-			y = sp.y + half + 4;
-		}
-		if (inGap) y = sp.y + half + 14;
-		else if (perch && section === 'home') y = Math.min(y, NAV_H + 24);
-		y = Math.max(NAV_H + 8, Math.min(innerHeight - h - 8, y));
-		const x = inGap
-			? `${gapLeft + 10}px`
-			: onLeft
-				? `max(8px, calc(${Math.min(innerWidth - 8, edge)}px - 100%))`
-				: `${margin < 330 && section !== 'projects' ? 8 : Math.max(8, Math.min(innerWidth - w - 8, edge))}px`;
-		bubbleEl.style.transform = `translate3d(${x}, ${y}px, 0)`;
+		placeWords();
 	}
 
 	function updateQuiet(dtMs: number) {
@@ -1435,8 +1481,6 @@
 	let synthCanvas: HTMLCanvasElement | undefined = $state();
 	let synthEngine: VoxelMascot | null = null;
 	const synthAt = { x: 0, y: 0 };
-	/** With two bots on stage the bubble's side (above or below them) is chosen once */
-	let duoBelow: boolean | null = null;
 	let synthShown = $state(false);
 
 	function sceneKit() {
@@ -1590,7 +1634,6 @@
 		synthShown = false;
 		synthEngine?.dispose();
 		synthEngine = null;
-		duoBelow = null;
 		clearInterval(beatTimer);
 		guestEngine?.dispose();
 		guestEngine = null;
@@ -1837,6 +1880,8 @@
 		});
 
 		window.addEventListener('resize', onResize);
+		window.addEventListener('resize', forgetSpot);
+		document.fonts.addEventListener('loadingdone', forgetSpot);
 		window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
 		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('project-open', onProjectOpen);
@@ -1857,6 +1902,8 @@
 			cancelled = true;
 			clearTimeout(resizeTimer);
 			window.removeEventListener('resize', onResize);
+			window.removeEventListener('resize', forgetSpot);
+			document.fonts.removeEventListener('loadingdone', forgetSpot);
 			document.documentElement.style.removeProperty('--turi-strip');
 			swapToken = null;
 			guestEngine?.dispose();
