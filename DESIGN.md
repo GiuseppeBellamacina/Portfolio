@@ -51,6 +51,7 @@ Radius 10px for controls (`--r-s`) and 16px for panels and tiles (`--r`). Side g
 - Long movement belongs to the scroll and can always be reversed.
 - Turi moves only with his own physics: he glides, he never jumps.
 - What circles Turi passes both behind and in front of him.
+- The bots' bodies are chunky voxels, their faces a fine LED matrix: solid eyes without pupils, thick strokes, so a mood still reads on a phone.
 - With reduced motion there are no flights: each place is a still picture.
 
 ## Do not add

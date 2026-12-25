@@ -177,7 +177,8 @@ A panel on the right that opens by itself beside the bio and from the `>_` key a
 
 ### Mascot (Turi and Arancino)
 
-- **Engine** (`mascot/voxelEngine.ts`, `characters.ts`): instanced voxel meshes with 7×5 LED face expressions, a seasonal hat (propeller, santa, nightcap, party, straw; hats keep their colour when the bot is angry), sparks, a rocket and a few extra models (the two helmets and the synth of the DJ scene).
+- **Faces** (`mascot/faces.ts`): 18 moods, each a handful of numbers (lids, brows, mouth, blush, tears...) blended into the next and drawn on a 36×28 LED matrix wrapped around the screen; the eyes follow the pointer, blink and glance around, the mouth moves with the words.
+- **Engine** (`mascot/voxelEngine.ts`, `characters.ts`): instanced voxel meshes, a seasonal hat (propeller, santa, nightcap, party, straw; hats keep their colour when the bot is angry), sparks, a rocket and a few extra models (the two helmets and the synth of the DJ scene).
 - **Behaviour** (`Mascot.svelte`): docks next to each section and comments on it, on the project you open, on the experience cards and on the skills; can be carried and thrown (it screams, complains on impact, gets angry if you tap or shake it too much, and on desktop dodges the cursor (or runs from it for a few seconds) when tapped too often in a row); falls asleep when idle; moves aside when the terminal opens; rocket ride (or lift) when you go back to the top; swaps with the other bot with a little show.
 - **Muting**: the × mutes it with a random gag (tape over the mouth, a crossed-out speaker, or powered off: it falls on its side, the propeller stops and it ignores the cursor).
 - **Konami code** (↑↑↓↓←→←→BA): a jump, or a DJ scene with two helmeted bots and a voxel synth.

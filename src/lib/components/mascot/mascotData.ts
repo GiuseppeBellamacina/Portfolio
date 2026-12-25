@@ -1,5 +1,6 @@
 import type { Lang } from '$lib/i18n';
-import { EXPRESSIONS, type CharacterId, type Expression } from './characters';
+import type { CharacterId } from './characters';
+import { EXPRESSIONS, type Expression } from './faces';
 
 export type SectionId = 'home' | 'about' | 'experience' | 'projects' | 'skills' | 'contact';
 export type Season = 'christmas' | 'newyear' | 'summer' | 'night';

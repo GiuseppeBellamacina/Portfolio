@@ -7,7 +7,8 @@
 	import { skillCategories } from '$lib/components/skills/skillsData';
 	import { projects } from '$lib/components/projects/projectsData';
 	import { createChooser, type Source } from './chatter';
-	import { CHARACTER_IDS, type CharacterId, type Expression, type ModelId } from './characters';
+	import { CHARACTER_IDS, type CharacterId, type ModelId } from './characters';
+	import type { Expression } from './faces';
 	import {
 		flightAt,
 		planFlight,

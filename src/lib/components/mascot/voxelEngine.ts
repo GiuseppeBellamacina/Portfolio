@@ -7,15 +7,19 @@
  */
 import {
 	AmbientLight,
+	CanvasTexture,
 	Color,
 	DirectionalLight,
 	DynamicDrawUsage,
 	Group,
 	InstancedMesh,
+	Mesh,
 	MeshBasicMaterial,
 	MeshPhysicalMaterial,
 	Object3D,
 	OrthographicCamera,
+	PlaneGeometry,
+	SRGBColorSpace,
 	Scene,
 	Matrix4,
 	Vector3,
@@ -26,19 +30,15 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import {
 	CHARACTERS,
 	MODELS,
-	BLINKS,
-	EXPRESSIONS,
-	TEAR_DROP,
-	faceCells,
 	hash3,
 	hatFor,
 	type Hat,
 	type Character,
 	type CharacterId,
 	type ModelId,
-	type Expression,
 	type Role
 } from './characters';
+import { SCREEN, createFace, type Expression, type Gag } from './faces';
 
 export interface Motion {
 	/** Screen velocity of the mascot (px/s) */
@@ -68,15 +68,6 @@ export interface VoxelMascot {
 	tick(dtMs: number, motion: Motion): void;
 	dispose(): void;
 }
-
-export type Gag = 'none' | 'tape' | 'speaker' | 'off';
-
-// Faces for the gags (the lit cells replace the whole face)
-const GAG_FACES: Record<Exclude<Gag, 'none'>, string[]> = {
-	tape: ['..#.#..', '.#...#.', '.#...#.', '.......', '.......'],
-	speaker: ['.......', '.##.#.#', '###..#.', '.##.#.#', '.......'],
-	off: ['.......', '.......', '.......', '.......', '.......']
-};
 
 // Shimmer by mood: pulses per second, lightness shift, hue shift, share of the cap of voxels
 // shimmering at once (swing: the hue goes either way)
@@ -164,26 +155,25 @@ export function createVoxelMascot(
 	}));
 	let nextSpark = 0;
 
+	// The face: a picture wrapped around the front of the screen
+	const face = createFace(reducedMotion);
+	const faceMap = new CanvasTexture(face.canvas);
+	faceMap.colorSpace = SRGBColorSpace;
+	faceMap.anisotropy = 4;
+	const faceMat = new MeshBasicMaterial({ map: faceMap, transparent: true });
+	let faceMesh: Mesh | null = null;
+
 	const dummy = new Object3D();
 	const color = new Color();
 
 	let model: Character;
 	let mesh: InstancedMesh | null = null;
-	let cells: number[] = [];
 	let center = new Vector3();
 	let radius = 8;
 	let palette: Record<Role, string>;
 	let surface: Vector3[] = [];
 
 	let expression: Expression = 'normal';
-	let talking = false;
-	let mouthOpen = false;
-	let mouthMs = 0;
-	let blinkMs = 2500;
-	let tearMs = 0;
-	let tearDrop = false;
-	let blinking = false;
-
 	// Shimmer: now and then a few voxels (never many at once) drift a little in shade and come
 	// back; how often, which way and how much depends on the mood
 	const baseColor: Color[] = [];
@@ -269,8 +259,7 @@ export function createVoxelMascot(
 		body.add(mesh);
 		buildRocket(min.y);
 		spinning = vs.flatMap((v, i) => (v.spin ? [i] : []));
-		cells = faceCells(model);
-		buildTape();
+		buildFace();
 		// Voxels with an open neighbour emit the sparkles
 		const taken = new Set(vs.map((v) => `${v.x},${v.y},${v.z}`));
 		surface = vs
@@ -315,26 +304,69 @@ export function createVoxelMascot(
 		nozzle.set(0, bottomY - 8 - center.y, 0);
 	}
 
+	function buildFace() {
+		if (faceMesh) {
+			body.remove(faceMesh);
+			faceMesh.geometry.dispose();
+			faceMesh = null;
+		}
+		if (!model.face) return;
+		const { x0, y0, z: flat } = model.face;
+		const front = new Map<string, number>();
+		for (const v of model.voxels) {
+			// Accessories are not part of the screen
+			if (v.color) continue;
+			const k = `${v.x},${v.y}`;
+			front.set(k, Math.max(front.get(k) ?? -Infinity, v.z));
+		}
+		// Each corner of the sheet lies on the highest of the voxels it touches, so the sheet
+		// follows a round body and no voxel pokes through it
+		const geo = new PlaneGeometry(SCREEN.w, SCREEN.h, SCREEN.w, SCREEN.h);
+		geo.translate(x0 + 4 - center.x, y0 - 3 - center.y, 0);
+		const at = geo.attributes.position;
+		let top = -Infinity;
+		for (let i = 0; i < at.count; i++) {
+			const cx = i % (SCREEN.w + 1);
+			const cy = Math.floor(i / (SCREEN.w + 1));
+			let z = flat ?? -Infinity;
+			for (const dx of [-1, 0])
+				for (const dy of [-1, 0]) {
+					if (
+						flat !== undefined ||
+						cx + dx < 0 ||
+						cx + dx >= SCREEN.w ||
+						cy + dy < 0 ||
+						cy + dy >= SCREEN.h
+					)
+						continue;
+					z = Math.max(z, front.get(`${x0 + cx + dx},${y0 - cy - dy}`) ?? -Infinity);
+				}
+			at.setZ(i, z + 0.6 - center.z);
+			top = Math.max(top, z);
+		}
+		faceMesh = new Mesh(geo, faceMat);
+		body.add(faceMesh);
+		buildTape(x0, y0, top + 1);
+	}
+
 	// A strip of grey duct tape across the mouth, a hair crooked, floating just off the face
-	function buildTape() {
-		const onFace = cells.filter((i) => i >= 0);
-		if (!onFace.length) return;
-		const z = Math.max(...onFace.map((i) => model.voxels[i].z)) + 1;
+	function buildTape(x0: number, y0: number, z: number) {
 		const cs: { x: number; y: number }[] = [];
-		for (let fx = 0; fx < 7; fx++)
-			for (const fy of [3, 4]) cs.push({ x: model.face.x0 + fx, y: model.face.y0 - fy });
+		for (let x = x0 + 1; x <= x0 + 7; x++) for (const y of [y0 - 4, y0 - 5]) cs.push({ x, y });
+		// Tilt the whole strip a little around the mouth
+		const px = x0 + 4 - center.x;
+		const py = y0 - 4.5 - center.y;
+		const tilt = new Matrix4()
+			.makeTranslation(px, py, 0)
+			.multiply(new Matrix4().makeRotationZ(-0.1))
+			.multiply(new Matrix4().makeTranslation(-px, -py, 0));
 		tape = new InstancedMesh(voxelGeo, voxelMat, cs.length);
 		cs.forEach((v, i) => {
 			dummy.position.set(v.x - center.x, v.y - center.y, z - center.z);
 			dummy.rotation.set(0, 0, 0);
 			dummy.scale.set(1, 1, 0.5);
 			dummy.updateMatrix();
-			// Tilt the whole strip a little around the mouth
-			const tilt = new Matrix4().makeRotationZ(-0.1);
-			const pivot = new Vector3(model.face.x0 + 3 - center.x, model.face.y0 - 3.5 - center.y, 0);
-			const t1 = new Matrix4().makeTranslation(pivot.x, pivot.y, 0);
-			const t2 = new Matrix4().makeTranslation(-pivot.x, -pivot.y, 0);
-			tape!.setMatrixAt(i, t1.multiply(tilt).multiply(t2).multiply(dummy.matrix));
+			tape!.setMatrixAt(i, dummy.matrix.premultiply(tilt));
 			tape!.setColorAt(i, color.set('#9ca3af').offsetHSL(0, 0, (hash3(v.x, v.y, 7) - 0.5) * 0.06));
 		});
 		tape.visible = gag === 'tape';
@@ -350,6 +382,7 @@ export function createVoxelMascot(
 		if (hatFor(document.body.classList) !== currentHat) return build(currentId);
 		palette = model.palette(css, document.body.classList.contains('tod-night'));
 		paint();
+		face.setColor(palette.glow);
 		sparkCalm.set(palette.glow);
 		tintSparks();
 	}
@@ -362,52 +395,23 @@ export function createVoxelMascot(
 
 	function paint() {
 		if (!mesh) return;
-		// Still fuming: the face stays angry until the red has mostly faded
-		const base =
-			gag !== 'none'
-				? GAG_FACES[gag]
-				: anger > 0.35 && expression !== 'dizzy'
-					? EXPRESSIONS.angry
-					: expression === 'tear' && tearDrop
-						? TEAR_DROP
-						: EXPRESSIONS[expression];
-		// Eyes and brows keep the mood while talking (only the mouth moves) and while blinking
-		// (only the eyes close), so a sad bot talks sad
-		const rows =
-			gag !== 'none'
-				? base
-				: talking && mouthOpen && expression !== 'talk'
-					? [...base.slice(0, 3), ...EXPRESSIONS.talk.slice(3)]
-					: blinking
-						? [...EXPRESSIONS.blink.slice(0, 3), ...base.slice(3)]
-						: talking && mouthOpen
-							? EXPRESSIONS.talk
-							: base;
-		const lit = new Set<number>();
-		rows.forEach((row, fy) =>
-			[...row].forEach((ch, fx) => {
-				const i = cells[fy * 7 + fx];
-				if (ch === '#' && i >= 0) lit.add(i);
-			})
-		);
 		model.voxels.forEach((v, i) => {
-			color.set(lit.has(i) ? palette[model.faceOn] : (v.color ?? palette[v.role]));
-			// Anger floods the body (not the face or the screen) with a hot red-orange
+			color.set(v.color ?? palette[v.role]);
+			// Anger floods the body (not the screen) with a hot red-orange
 			// Hats and other accessories (fixed colour) don't get angry, only the body
-			if (anger > 0 && !lit.has(i) && v.role !== 'dark' && !v.color) color.lerp(rage, anger * 0.75);
+			if (anger > 0 && v.role !== 'dark' && !v.color) color.lerp(rage, anger * 0.75);
 			// Powered off: the whole body goes dull
-			if (gag === 'off' && !lit.has(i)) color.multiplyScalar(0.55);
+			if (gag === 'off') color.multiplyScalar(0.55);
 			// ±7% lightness jitter so flat areas read as individual cubes
-			if (!lit.has(i))
-				color.offsetHSL(
-					0,
-					0,
-					(hash3(v.x, v.y, v.z) - 0.5) * (v.role === 'dark' ? 0.04 : v.color ? 0.06 : 0.14)
-				);
+			color.offsetHSL(
+				0,
+				0,
+				(hash3(v.x, v.y, v.z) - 0.5) * (v.role === 'dark' ? 0.04 : v.color ? 0.06 : 0.14)
+			);
 			mesh!.setColorAt(i, color);
 			baseColor[i] = (baseColor[i] ?? new Color()).copy(color);
 			// Hats and accessories (fixed colour) keep theirs
-			shimmerable[i] = !lit.has(i) && v.role !== 'dark' && !v.color;
+			shimmerable[i] = v.role !== 'dark' && !v.color;
 		});
 		if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 	}
@@ -586,26 +590,18 @@ export function createVoxelMascot(
 	return {
 		setCharacter: build,
 		setExpression(e) {
-			if (e === expression) return;
 			expression = e;
-			tearDrop = false;
-			tearMs = 0;
-			paint();
 		},
 		setAngry(on) {
 			angryTarget = on ? 1 : 0;
 		},
-		setTalking(on) {
-			talking = on;
-			mouthOpen = on;
-			mouthMs = 0;
-			paint();
-		},
+		setTalking: face.setTalking,
 		lookAt(dx, dy) {
 			const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 			const turn = clamp(dx / 500);
 			targetYaw = turn * (turn < 0 ? 0.6 - camYaw : 0.6 + camYaw);
 			targetPitch = clamp(dy / 500) * 0.35;
+			face.look(turn, clamp(dy / 500));
 		},
 		bump(strength) {
 			squash = Math.min(1, Math.max(squash, strength));
@@ -613,6 +609,7 @@ export function createVoxelMascot(
 		setGag(g) {
 			if (g === gag) return;
 			gag = g;
+			face.setGag(g);
 			if (tape) tape.visible = g === 'tape';
 			if (g === 'off') {
 				fallDir = Math.random() < 0.5 ? 1 : -1;
@@ -632,30 +629,9 @@ export function createVoxelMascot(
 		tick(dtMs, motion) {
 			const dt = Math.min(dtMs, 50) / 1000;
 			time += dt;
-			if (talking) {
-				mouthMs += dtMs;
-				if (mouthMs >= 150) {
-					mouthMs = 0;
-					mouthOpen = !mouthOpen;
-					paint();
-				}
-			} else if (!reducedMotion) {
-				if (expression === 'tear') {
-					tearMs += dtMs;
-					if (tearMs >= 650) {
-						tearMs = 0;
-						tearDrop = !tearDrop;
-						paint();
-					}
-				}
-				blinkMs -= dtMs;
-				const blinkNow = BLINKS.includes(expression) && blinkMs < 0;
-				if (blinkNow !== blinking) {
-					blinking = blinkNow;
-					paint();
-				}
-				if (blinkMs < -130) blinkMs = 2500 + Math.random() * 3000;
-			}
+			// Still fuming: the face stays angry until the red has mostly faded
+			face.setMood(anger > 0.35 && expression !== 'dizzy' ? 'angry' : expression);
+			if (faceMesh && face.tick(dt)) faceMap.needsUpdate = true;
 			const ease = 1 - Math.exp(-dt * 8);
 			yaw += (targetYaw - yaw) * ease;
 			pitch += (targetPitch - pitch) * ease;
@@ -709,6 +685,9 @@ export function createVoxelMascot(
 			mesh?.dispose();
 			rocket?.dispose();
 			tape?.dispose();
+			faceMesh?.geometry.dispose();
+			faceMat.dispose();
+			faceMap.dispose();
 			voxelGeo.dispose();
 			voxelMat.dispose();
 			sparkGeo.dispose();
