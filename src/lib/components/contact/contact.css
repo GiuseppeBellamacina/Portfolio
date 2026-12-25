@@ -3,7 +3,8 @@
 .contact {
 	margin-top: 15svh;
 	min-height: 100svh;
-	padding: 130px var(--gutter) 24px;
+	/* Turi floats above the words, in the corner */
+	padding: 190px var(--gutter) 24px;
 	display: flex;
 	flex-direction: column;
 

@@ -21,7 +21,7 @@ bun run format          # prettier --write .
 bun run format:check
 ```
 
-There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
+There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts` and `bun scripts/check-flight.ts` after touching `mascot/physics.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
 
 ### Asset scripts
 
@@ -61,7 +61,7 @@ Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`,
 
 `src/lib/components/terminal/commands.ts` is a command registry: each command is a pure `CommandHandler` over a `CommandContext` (history/input operations are injected, not owned by the handler). A handler returns `HistoryEntry[]` for a synchronous result, or `'async'` when it drives output itself over time via `ctx.pushLine(s)`/`ctx.lockInput` (see `playRandomSong` for the pattern: lock input, push lines with delays, unlock, refocus). Command data (projects, songs, bio) lives in `terminalData.ts`.
 
-The panel is `TerminalDock.svelte`; `dock.ts` holds whether it is on screen. By itself it opens beside the bio on windows ≥1100px; opening or closing it by hand (`askTerminal`/`closeDock`) wins until the next choice. Below 1100px it is full screen and only opens on request. `Mascot.svelte` reads the panel's box and glides Turi onto its top edge: never move the mascot with CSS, only through `baseAnchor()`.
+The panel is `TerminalDock.svelte`; `dock.ts` holds whether it is on screen. By itself it opens beside the bio on windows ≥1100px; opening or closing it by hand (`askTerminal`/`closeDock`) wins until the next choice. Below 1100px it is full screen and only opens on request. `Mascot.svelte` reads the panel's box and glides Turi onto its top edge: never move the mascot with CSS, only through `baseAnchor()`; when that place changes he flies there (`planFlight` in `physics.ts`).
 
 ### The sky (`src/lib/components/space/`)
 

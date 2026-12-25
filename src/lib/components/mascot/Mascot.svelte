@@ -8,7 +8,16 @@
 	import { projects } from '$lib/components/projects/projectsData';
 	import { createChooser, type Source } from './chatter';
 	import { CHARACTER_IDS, type CharacterId, type Expression, type ModelId } from './characters';
-	import { step, isResting, type Body, type Bounds } from './physics';
+	import {
+		flightAt,
+		planFlight,
+		type Flight,
+		type Point,
+		step,
+		isResting,
+		type Body,
+		type Bounds
+	} from './physics';
 	import {
 		anchors,
 		sectionLines,
@@ -334,7 +343,10 @@
 		if (reducedMotion || powerOff) return a;
 		// Never perfectly still: a slow hover around the resting point (and, on a rocket ride,
 		// dragged behind the page that rushes up)
-		return { x: a.x + Math.sin(clock * 0.7) * 7, y: a.y + Math.sin(clock * 1.1) * 9 + rideLag };
+		const x = a.x + Math.sin(clock * 0.7) * 5 + Math.sin(clock * 1.13 + 1.7) * 4;
+		const y = a.y + Math.sin(clock * 1.1) * 6 + Math.sin(clock * 0.47 + 0.6) * 5 + rideLag;
+		// Wherever it left from, the rocket and its flames stay on the screen
+		return { x, y: riding ? Math.min(y, innerHeight - size / 2 - launchTail) : y };
 	}
 
 	/** Top and left edge of the terminal's panel while it is open beside the page */
@@ -361,7 +373,11 @@
 		const margin = size / 2 + 12;
 		const perch = terminalEdge();
 		if (placed) {
-			const spot = { x: placed.fx * b.width, y: placed.fy * b.height };
+			// Dropped against the bottom edge, he comes up until all of him shows
+			const spot = {
+				x: placed.fx * b.width,
+				y: Math.min(placed.fy * b.height, innerHeight - size * 0.45)
+			};
 			const covered = perch && spot.x > perch.left - radius && spot.y > perch.top - radius;
 			if (!covered) return spot;
 		}
@@ -371,17 +387,43 @@
 		// His feet stay above the page's last line
 		const floor = innerHeight - size * 0.45 - 62;
 		// Tablets leave no side margin: the bottom-right corner, the words are on the left
-		if (innerWidth < 1100) return { x: b.width - margin, y: floor };
+		if (innerWidth < 1100 && section !== 'contact') return { x: b.width - margin, y: floor };
 		const a = anchors[section];
+		const ceiling = section === 'contact' ? size * 0.43 : radius + 90;
 		return {
 			// On the right with room for what circles him
 			x: a.side === 'right' ? document.documentElement.clientWidth - margin - 24 : margin,
-			y: Math.min(floor, Math.max(NAV_H + radius + 90, innerHeight * a.y))
+			y: Math.min(floor, Math.max(NAV_H + ceiling, innerHeight * a.y))
 		};
 	}
 
-	// Docked moves glide: a soft spring with a speed cap, so a far section never turns
-	// into a dash across the screen
+	// Going to another place is a flight (see physics.ts). A soft spring with a speed cap holds it
+	// there, and makes the short, sudden moves: dodging, taking its place in a scene
+	let flight: Flight | null = null;
+	/** The place it last set off for; null when something else has been moving it */
+	let goal: Point | null = null;
+
+	function setOff(to: Point) {
+		if (goal && Math.hypot(to.x - goal.x, to.y - goal.y) < ARRIVED) return;
+		goal = to;
+		if (Math.hypot(to.x - body.x, to.y - body.y) < ARRIVED) return;
+		flight = planFlight(body, to, bounds());
+		if (powerOff) return;
+		// It looks where it is going, and crouches before the leap
+		engine?.lookAt(flight.dir.x * 500, flight.dir.y * 500);
+		if (flight.wait > 0) engine?.bump(0.22);
+	}
+
+	/** Eyes back on the cursor, or on the visitor */
+	function lookBack() {
+		if (powerOff) return;
+		const p = pointerAt ?? body;
+		engine?.lookAt(
+			lookReach(p.x - body.x, body.x, innerWidth),
+			lookReach(p.y - body.y, body.y, innerHeight)
+		);
+	}
+
 	const GLIDE_K = 30;
 	const GLIDE_MAX = 2600; // px/s: about 1.1 s across the screen
 	const ARRIVED = 40; // px
@@ -697,10 +739,29 @@
 			}
 		} else if (mode === 'docked' || mode === 'returning') {
 			const a = anchor();
+			let tilt = 0;
+			if (sceneGoal || dodgeGoal) flight = goal = null;
+			else if (!reducedMotion) setOff(baseAnchor());
 			if (reducedMotion) {
 				body.x = a.x;
 				body.y = a.y;
 				body.vx = body.vy = 0;
+			} else if (flight) {
+				if (dt > 0) {
+					flight.t += dt;
+					const p = flightAt(flight, a);
+					const vx = (p.x - body.x) / dt;
+					// Leans into the start and back against the braking
+					tilt = Math.max(-0.2, Math.min(0.2, (vx - body.vx) / dt / 14000));
+					body.vx = vx;
+					body.vy = (p.y - body.y) / dt;
+					body.x = p.x;
+					body.y = p.y;
+					if (flight.t >= flight.duration) {
+						flight = null;
+						lookBack();
+					}
+				}
 			} else {
 				const k = mode === 'returning' ? 20 : GLIDE_K;
 				const c = 2 * Math.sqrt(k);
@@ -715,8 +776,8 @@
 				body.y += body.vy * dt;
 			}
 			// (a powered-off bot stays at the angle it fell at)
-			if (!powerOff) body.angle *= Math.exp(-6 * dt);
-			if (mode === 'returning' && Math.hypot(a.x - body.x, a.y - body.y) < ARRIVED) {
+			if (!powerOff) body.angle += (tilt - body.angle) * (1 - Math.exp(-6 * dt));
+			if (mode === 'returning' && !flight && Math.hypot(a.x - body.x, a.y - body.y) < ARRIVED) {
 				mode = 'docked';
 				hits = 0;
 			}
@@ -737,6 +798,7 @@
 			// Held still: no pointer moves, so it is not moving either
 			body.vx = body.vy = 0;
 		}
+		if (mode !== 'docked' && mode !== 'returning') flight = goal = null;
 		// On a rocket ride it lags behind the page: the faster the page, the further back
 		const lagTarget = riding ? Math.min(innerHeight * 0.28, scrollSpeed * 0.09) : 0;
 		rideLag += (lagTarget - rideLag) * (1 - Math.exp(-dt * 3));
@@ -1117,7 +1179,7 @@
 	function onWindowPointerMove(e: PointerEvent) {
 		touch();
 		if (e.pointerType === 'mouse') pointerAt = { x: e.clientX, y: e.clientY };
-		if (!powerOff) {
+		if (!powerOff && !flight) {
 			engine?.lookAt(
 				lookReach(e.clientX - body.x, body.x, innerWidth),
 				lookReach(e.clientY - body.y, body.y, innerHeight)

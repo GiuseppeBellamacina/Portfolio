@@ -10,14 +10,14 @@ export interface Anchor {
 	y: number;
 }
 
-// Kept above the BackToTop button (bottom-right) and below the navbar
+// Kept below the navbar and above the page's last line
 export const anchors: Record<SectionId, Anchor> = {
 	home: { side: 'right', y: 0.84 },
 	about: { side: 'right', y: 0.3 },
 	experience: { side: 'left', y: 0.55 },
 	projects: { side: 'right', y: 0.22 },
 	skills: { side: 'left', y: 0.68 },
-	contact: { side: 'right', y: 0.8 }
+	contact: { side: 'left', y: 0 } // as high as the navbar allows
 };
 
 export type Line = { text: string; face: Expression };
