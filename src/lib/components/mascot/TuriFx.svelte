@@ -1,6 +1,7 @@
 <script lang="ts">
 	// What happens around Turi: two small canvases that follow him, one behind his body and one in
-	// front, so what circles him passes on both sides. Each section has its own thing; clicks, throws
+	// front, so what circles him passes on both sides, and one as big as the window for the dust he
+	// leaves on his way. Each section has its own thing; clicks, throws
 	// and terminal commands add theirs.
 	import { onMount } from 'svelte';
 	import { reducedMotion } from '$lib/site';
@@ -8,6 +9,8 @@
 
 	let back: HTMLCanvasElement;
 	let front: HTMLCanvasElement;
+	let trail: HTMLCanvasElement;
+	/** A grain of dust, in window coordinates: it stays where he left it */
 	interface Dot {
 		x: number;
 		y: number;
@@ -23,6 +26,19 @@
 		const layers = [back, front];
 		const pens = layers.map((c) => c.getContext('2d')!);
 		const ctx = pens[0];
+		const wake = trail.getContext('2d')!;
+		/** The part of the window that has dust on it: left, top, right, bottom */
+		let dusty: [number, number, number, number] | null = null;
+		const sweep = () => {
+			if (dusty) wake.clearRect(dusty[0], dusty[1], dusty[2] - dusty[0], dusty[3] - dusty[1]);
+			dusty = null;
+		};
+		const fit = () => {
+			trail.width = innerWidth;
+			trail.height = innerHeight;
+		};
+		fit();
+		addEventListener('resize', fit);
 		/** Lower on a tilted orbit is nearer to us than he is */
 		const near = (angle: number) => pens[Math.sin(angle) > 0 ? 1 : 0];
 		const mix = PLACES.map(() => 0);
@@ -69,6 +85,8 @@
 			// No transform yet: he is still loading and has no place on the page
 			if (!turi || !turi.style.transform || turi.classList.contains('is-hidden')) {
 				for (const c of layers) c.style.opacity = '0';
+				sweep();
+				dots = [];
 				seen = false;
 				return;
 			}
@@ -105,11 +123,6 @@
 			}
 			const vx = dt ? (cx - px) / dt : 0;
 			const vy = dt ? (cy - py) / dt : 0;
-			// What was left behind stays where it was while he moves on
-			for (const d of dots) {
-				d.x -= cx - px;
-				d.y -= cy - py;
-			}
 			px = cx;
 			py = cy;
 			for (const c of layers) {
@@ -122,7 +135,11 @@
 				p.setTransform(dpr, 0, 0, dpr, (box * dpr) / 2, (box * dpr) / 2);
 				p.clearRect(-box / 2, -box / 2, box, box);
 			}
-			if (muted) return;
+			sweep();
+			if (muted) {
+				dots = [];
+				return;
+			}
 			// Everything below is in shares of his box; on phones the strip leaves less room
 			const u = phone ? size * 0.85 : size;
 			const ink = (a: number) => `rgba(${color}, ${a})`;
@@ -152,8 +169,13 @@
 					p.ellipse(0, 0, rx, ry, 0, k ? 0 : Math.PI, k ? Math.PI : 2 * Math.PI);
 					p.stroke();
 				});
+			/** `make` gives the place around him */
 			const spawn = (n: number, make: () => Omit<Dot, 'age'>) => {
-				if (dots.length < 90 && Math.random() < n * dt) dots.push({ age: 0, ...make() });
+				if (dots.length >= 120 || Math.random() >= n * dt) return;
+				const d = make();
+				// Somewhere along the way he made since the last frame, or fast flights leave clumps
+				const ago = Math.random() * dt;
+				dots.push({ ...d, age: 0, x: d.x + cx - vx * ago, y: d.y + cy - vy * ago });
 			};
 			const speed = Math.hypot(vx, vy);
 			const [home, about, exp, proj, skills, contact] = mix as [
@@ -269,10 +291,11 @@
 						}
 					}
 				});
-			// Thrown: a tail of light, whatever the section
-			if (speed > 700)
+			// Flying or thrown: a tail of light, whatever the section, thinner as he slows down
+			const rush = Math.min(1, (speed - 150) / 700);
+			if (rush > 0)
 				for (let k = 0; k < 3; k++)
-					spawn(60, () => ({
+					spawn(60 * rush, () => ({
 						x: (Math.random() - 0.5) * u * 0.3,
 						y: (Math.random() - 0.5) * u * 0.3,
 						vx: vx * 0.05,
@@ -286,16 +309,28 @@
 				d.x += d.vx * dt;
 				d.y += d.vy * dt;
 				const f = d.age / d.life;
-				dot(d.x, d.y, d.r * (1 - f * 0.5), Math.sin(Math.min(1, f * 1.15 + 0.1) * 3.14) * 0.8);
+				const rad = d.r * (1 - f * 0.5);
+				dot(d.x, d.y, rad, Math.sin(Math.min(1, f * 1.15 + 0.1) * 3.14) * 0.8, wake);
+				dusty = dusty
+					? [
+							Math.min(dusty[0], d.x - 5),
+							Math.min(dusty[1], d.y - 5),
+							Math.max(dusty[2], d.x + 5),
+							Math.max(dusty[3], d.y + 5)
+						]
+					: [d.x - 5, d.y - 5, d.x + 5, d.y + 5];
 			}
+			// The canvas is tighter on phones: the rings end before its edge
+			const spread = phone ? 0.42 : 0.7;
 			rings = rings.filter((s) => (s.age += dt) < 0.9);
 			for (const s of rings) {
 				const f = 1 - Math.pow(1 - s.age / 0.9, 3);
 				ctx.strokeStyle = ink((1 - f) * 0.9);
 				ctx.lineWidth = 1 + 3 * (1 - f);
 				ctx.beginPath();
-				if (s.big) ctx.arc(0, 0, u * (0.3 + 0.7 * f), 0, 7);
-				else ctx.ellipse(0, u * 0.36, u * (0.15 + 0.8 * f), u * (0.04 + 0.2 * f), 0, 0, 7);
+				if (s.big) ctx.arc(0, 0, u * (0.3 + spread * f), 0, 7);
+				else
+					ctx.ellipse(0, u * 0.36, u * (0.15 + (spread + 0.1) * f), u * (0.04 + 0.2 * f), 0, 0, 7);
 				ctx.stroke();
 			}
 		};
@@ -303,6 +338,7 @@
 		raf = requestAnimationFrame(tick);
 		return () => {
 			cancelAnimationFrame(raf);
+			removeEventListener('resize', fit);
 			removeEventListener('sky-pulse', small);
 			removeEventListener('project-open', big);
 			removeEventListener('pointerdown', onTap);
@@ -311,6 +347,7 @@
 	});
 </script>
 
+<canvas bind:this={trail} aria-hidden="true"></canvas>
 <canvas bind:this={back} aria-hidden="true"></canvas>
 <canvas class="front" bind:this={front} aria-hidden="true"></canvas>
 

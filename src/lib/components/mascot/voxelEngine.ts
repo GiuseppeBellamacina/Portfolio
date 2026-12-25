@@ -512,6 +512,7 @@ export function createVoxelMascot(
 		mesh.instanceMatrix.needsUpdate = true;
 	}
 
+	const seenAt = new Vector3();
 	function tickSparks(dt: number, motion: Motion) {
 		if (!reducedMotion) {
 			const speed = Math.hypot(motion.vx, motion.vy);
@@ -560,7 +561,14 @@ export function createVoxelMascot(
 				s.life -= dt * s.decay;
 				s.p.addScaledVector(s.v, dt);
 			}
-			const k = Math.max(0, s.life);
+			// They shrink away before the canvas ends, or its square edge would show
+			seenAt.copy(s.p).applyMatrix4(camera.matrixWorldInverse);
+			const edge = Math.min(
+				camera.right - Math.abs(seenAt.x),
+				camera.top - seenAt.y,
+				seenAt.y - camera.bottom
+			);
+			const k = Math.max(0, s.life) * Math.max(0, Math.min(1, edge / (radius * 0.3)));
 			dummy.position.copy(s.p);
 			dummy.rotation.set(0, 0, 0);
 			// Angry sparks are bigger, so the burst reads at a glance
