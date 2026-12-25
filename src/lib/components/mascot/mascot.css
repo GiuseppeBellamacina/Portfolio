@@ -165,6 +165,10 @@
 	background: color-mix(in srgb, var(--bg-dark) 92%, white);
 	transition: height 0.25s ease;
 }
+/* As dark as the navbar above it (navbar.css) */
+body.tod-night .mascot-strip {
+	background: var(--bg-dark);
+}
 /* Turi's seat: the 3D body is drawn over this, from the fixed layer above */
 .mascot-dock {
 	flex: none;

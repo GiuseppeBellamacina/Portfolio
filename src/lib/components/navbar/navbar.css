@@ -23,6 +23,9 @@
 	&.docked .nav-ground {
 		clip-path: inset(0 0 round 0);
 	}
+	body.tod-night & .nav-ground {
+		background: rgba(var(--bg-dark-rgb), 0.88);
+	}
 	nav {
 		position: relative;
 		height: 100%;
