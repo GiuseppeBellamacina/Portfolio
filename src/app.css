@@ -581,8 +581,24 @@ main {
 
 /* ── CV download button states ── */
 .cv-btn {
+	display: inline-grid;
 	min-width: 11.5rem;
+}
+.cv-btn > span {
+	grid-area: 1 / 1;
+	display: flex;
 	justify-content: center;
+	gap: 0.6rem;
+	white-space: nowrap;
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		opacity 0.2s,
+		visibility 0.2s;
+}
+.cv-btn > .shown {
+	visibility: visible;
+	opacity: 1;
 }
 .cv-btn.is-loading,
 .cv-btn.is-done {
