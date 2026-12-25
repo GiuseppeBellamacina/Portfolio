@@ -53,12 +53,14 @@
 			);
 			const line = innerHeight * 0.45;
 			here = tops.reduce((best, top, i) => (top <= line ? i : best), 0);
-			let i = tops.reduce((best, top, k) => (top <= 1 ? k : best), 0);
-			const next = tops[i + 1];
-			trip = next === undefined ? i : i + Math.max(0, -tops[i] / (next - tops[i]));
-			// The last section can end before its top reaches the screen's
-			if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2)
-				trip = PLACES.length - 1;
+			// Where a click on each link stops: under the bar, and never past the end of the page
+			const root = document.documentElement;
+			const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+			const end = root.scrollHeight - innerHeight;
+			const at = tops.map((top) => Math.min(end, Math.max(0, top + scrollY - pad)));
+			const i = at.reduce((best, y, k) => (y <= scrollY + 1 ? k : best), 0);
+			const next = at[i + 1];
+			trip = next === undefined ? i : i + Math.max(0, (scrollY - at[i]) / (next - at[i]));
 		};
 		onScroll();
 		const ro = new ResizeObserver(() => {

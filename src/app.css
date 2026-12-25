@@ -219,6 +219,7 @@ body.season-summer {
    (not hand-picked) from each season's existing primary color as the seed
    hue, so the accent stays recognizably "that season" even in duotone. */
 body.tod-night {
+	--bar: var(--bg-dark);
 	--bg-dark: #000000;
 	--bg-card: #0a0a0b;
 	--bg-main: #000000;
@@ -425,6 +426,8 @@ body {
 	--surface-hover: rgba(255, 255, 255, 0.14);
 	--line: rgba(255, 255, 255, 0.12);
 	--panel: color-mix(in srgb, var(--bg-dark) 88%, white);
+	/* Phones: the navbar and Turi's strip under it are one surface */
+	--bar: color-mix(in srgb, var(--bg-dark) 92%, white);
 	--r-s: 10px;
 	--r: 16px;
 	--ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -608,7 +611,7 @@ main {
 .cv-btn.is-loading .fa-download {
 	animation: cvArrow 0.9s ease-in-out infinite;
 }
-/* The button fills like a progress bar (1.6s, as in Hero.svelte); the last bit waits for the file */
+/* The button fills like a progress bar (1.2s, as in Hero.svelte); the last bit waits for the file */
 .cv-btn::after {
 	content: '';
 	position: absolute;
@@ -625,7 +628,7 @@ main {
 .cv-btn.is-loading::after {
 	transform: scaleX(0.95);
 	opacity: 1;
-	transition: transform 1.6s cubic-bezier(0.35, 0.1, 0.45, 1);
+	transition: transform 1.2s cubic-bezier(0.35, 0.1, 0.45, 1);
 }
 .cv-btn.is-done::after {
 	transform: scaleX(1);

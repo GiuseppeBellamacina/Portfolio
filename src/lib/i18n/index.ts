@@ -54,7 +54,7 @@ const translations = {
 
 		// Hero
 		hero_viewExperience: 'View Experience',
-		hero_role: 'AI Engineer. I design LLM systems and multi-agent architectures.',
+		hero_role: 'AI/ML Engineer',
 		hero_downloadCV: 'Download CV',
 		cv_downloading: 'Downloading…',
 		cv_downloaded: 'Downloaded!',
@@ -215,7 +215,7 @@ const translations = {
 
 		// Hero
 		hero_viewExperience: 'Vedi Esperienze',
-		hero_role: 'AI Engineer. Progetto sistemi LLM e architetture multi-agente.',
+		hero_role: 'AI/ML Engineer',
 		hero_downloadCV: 'Scarica CV',
 		cv_downloading: 'Download…',
 		cv_downloaded: 'Scaricato!',

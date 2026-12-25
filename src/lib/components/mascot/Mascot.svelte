@@ -1475,7 +1475,7 @@
 	// ── Konami scene: the DJ duo (the swap's guest bot and flags are reused) ──
 	let sceneGoal: { x: number; y: number } | null = null;
 	let guestGoal: { x: number; y: number } | null = null;
-	let sceneSwapped = false;
+	let sceneSwapped = $state(false);
 	let beatTimer: ReturnType<typeof setInterval> | undefined;
 	let synthEl: HTMLDivElement | undefined = $state();
 	let synthCanvas: HTMLCanvasElement | undefined = $state();
@@ -1936,7 +1936,13 @@
 	});
 </script>
 
-<div class="mascot" class:is-hidden={!visible} class:is-busy={swapping} bind:this={el}>
+<div
+	class="mascot"
+	class:is-hidden={!visible}
+	class:is-busy={swapping}
+	class:in-disguise={sceneSwapped}
+	bind:this={el}
+>
 	<canvas bind:this={canvas} aria-hidden="true"></canvas>
 	<button
 		class="mascot-hit"
