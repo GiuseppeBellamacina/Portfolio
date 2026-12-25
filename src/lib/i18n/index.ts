@@ -217,7 +217,7 @@ const translations = {
 		hero_viewExperience: 'Vedi Esperienze',
 		hero_role: 'AI Engineer. Progetto sistemi LLM e architetture multi-agente.',
 		hero_downloadCV: 'Scarica CV',
-		cv_downloading: 'Download in corso…',
+		cv_downloading: 'Download…',
 		cv_downloaded: 'Scaricato!',
 
 		// About

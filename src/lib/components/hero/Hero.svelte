@@ -52,9 +52,10 @@
 	let cvState = $state<CvDownloadState>('idle');
 	async function handleCvDownload(e: MouseEvent) {
 		e.preventDefault();
-		if (cvState === 'loading') return;
+		if (cvState !== 'idle') return;
 		cvState = 'loading';
-		await downloadCV();
+		// The file takes an instant: the bar in app.css needs this long to be seen
+		await downloadCV(1600);
 		cvState = 'done';
 		setTimeout(() => (cvState = 'idle'), 2200);
 	}

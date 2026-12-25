@@ -18,7 +18,7 @@
 				</li>
 			{/each}
 			<li>
-				<button class="plain" onclick={downloadCV}
+				<button class="plain" onclick={() => downloadCV()}
 					><i class="fas fa-download" aria-hidden="true"></i>{$t.hero_downloadCV}</button
 				>
 			</li>
