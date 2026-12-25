@@ -1,43 +1,32 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
+	import { downloadCV } from '$lib/cvDownload';
+	import { goHome, SOCIALS } from '$lib/site';
 	import './contact.css';
-
-	interface ContactLink {
-		href: string;
-		icon: string;
-		label: string;
-	}
-
-	const contactLinks: ContactLink[] = [
-		{
-			href: 'https://github.com/GiuseppeBellamacina',
-			icon: 'fab fa-github',
-			label: 'GitHub'
-		},
-		{
-			href: 'https://www.linkedin.com/in/giuseppe-bellamacina-739b03204/',
-			icon: 'fab fa-linkedin',
-			label: 'LinkedIn'
-		},
-		{
-			href: 'https://www.instagram.com/giuseppe_bellamacina/',
-			icon: 'fab fa-instagram',
-			label: 'Instagram'
-		}
-	];
 </script>
 
 <section id="contact" class="contact">
-	<div class="container">
-		<h2 class="section-title">{$t.contact_title}</h2>
-		<p class="contact-text">{$t.contact_subtitle}</p>
-		<div class="contact-links">
-			{#each contactLinks as link}
-				<a href={link.href} target="_blank" class="contact-btn">
-					<i class={link.icon}></i>
-					{link.label}
-				</a>
+	<div class="contact-words">
+		<h2>{$t.contact_title}</h2>
+		<p>{$t.contact_subtitle}</p>
+		<ul>
+			{#each SOCIALS as s}
+				<li>
+					<a href={s.url} target="_blank" rel="noopener noreferrer"
+						><i class={s.icon} aria-hidden="true"></i>{s.name}</a
+					>
+				</li>
 			{/each}
-		</div>
+			<li>
+				<button class="plain" onclick={downloadCV}
+					><i class="fas fa-download" aria-hidden="true"></i>{$t.hero_downloadCV}</button
+				>
+			</li>
+		</ul>
 	</div>
+	<footer>
+		<span>© {new Date().getFullYear()} Giuseppe Bellamacina</span>
+		<span>{$t.contact_built} <b>Sbaddu Supecchiu</b></span>
+		<button class="plain" onclick={goHome}>{$t.contact_top}</button>
+	</footer>
 </section>

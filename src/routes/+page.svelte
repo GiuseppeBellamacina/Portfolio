@@ -1,64 +1,31 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Navbar from '$lib/components/navbar/Navbar.svelte';
+	import Sky from '$lib/components/space/Sky.svelte';
 	import Hero from '$lib/components/hero/Hero.svelte';
 	import About from '$lib/components/about/About.svelte';
 	import Experience from '$lib/components/experience/Experience.svelte';
 	import Projects from '$lib/components/projects/Projects.svelte';
 	import Skills from '$lib/components/skills/Skills.svelte';
 	import Contact from '$lib/components/contact/Contact.svelte';
-	import Footer from '$lib/components/footer/Footer.svelte';
-	import ScrollProgress from '$lib/components/ScrollProgress.svelte';
-	import BackToTop from '$lib/components/BackToTop.svelte';
+	import TerminalDock from '$lib/components/terminal/TerminalDock.svelte';
+	import { besideBio } from '$lib/components/terminal/dock';
+	import TuriFx from '$lib/components/mascot/TuriFx.svelte';
 	import Mascot from '$lib/components/mascot/Mascot.svelte';
 	import { initSectionSnap } from '$lib/components/sectionSnap';
 
-	onMount(() => {
-		const cleanup = initSectionSnap();
-
-		// Parallax is a decorative motion effect: skip entirely for reduced motion
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			return () => cleanup();
-		}
-
-		// Parallax on section titles
-		const titles = document.querySelectorAll<HTMLElement>('.section-title');
-		let raf: number;
-
-		function updateParallax() {
-			const vh = window.innerHeight;
-			// Pass 1: read ALL rects first (no interleaved reads/writes → no forced reflow)
-			const titleData: { el: HTMLElement; offset: number }[] = [];
-			for (const el of titles) {
-				const rect = el.getBoundingClientRect();
-				const center = rect.top + rect.height / 2;
-				titleData.push({ el, offset: ((center - vh / 2) / vh) * -8 });
-			}
-			// Pass 2: write all transforms
-			for (const { el, offset } of titleData) {
-				el.style.transform = `translateY(${offset}px) translateZ(0)`;
-			}
-		}
-
-		function onScroll() {
-			cancelAnimationFrame(raf);
-			raf = requestAnimationFrame(updateParallax);
-		}
-		window.addEventListener('scroll', onScroll, { passive: true });
-		updateParallax();
-
-		return () => {
-			cleanup();
-			window.removeEventListener('scroll', onScroll);
-			cancelAnimationFrame(raf);
-		};
-	});
+	onMount(initSectionSnap);
 </script>
 
-<ScrollProgress />
+<!-- First in the page: the skip link must be the first stop of the keyboard -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<Sky
+	onleg={({ from, travel }) =>
+		($besideBio =
+			innerWidth >= 1100 && ((from === 0 && travel > 0.72) || (from === 1 && travel < 0.35)))}
+/>
 <Navbar />
 <main>
-	<a href="#main-content" class="skip-link">Skip to main content</a>
 	<div id="main-content" tabindex="-1">
 		<Hero />
 		<About />
@@ -68,6 +35,6 @@
 		<Contact />
 	</div>
 </main>
-<Footer />
-<BackToTop />
+<TerminalDock />
+<TuriFx />
 <Mascot />

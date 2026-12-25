@@ -1,127 +1,90 @@
-/* Contact Section */
+/* The end of the trip: words on the left, the black hole on the right. The stretch above gives the
+   flight to it some room, but short: the wall of skills or these words are always on screen */
 .contact {
-	padding: var(--section-padding) 0;
-	background: transparent;
-	text-align: center;
-	position: relative;
-	overflow-x: clip;
-}
-
-/* Animated mesh gradient background */
-.contact::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background:
-		radial-gradient(ellipse 60% 50% at 20% 60%, rgba(var(--primary-rgb), 0.03) 0%, transparent 70%),
-		radial-gradient(
-			ellipse 50% 40% at 80% 40%,
-			rgba(var(--secondary-rgb), 0.025) 0%,
-			transparent 60%
-		),
-		radial-gradient(
-			ellipse 40% 50% at 50% 80%,
-			rgba(var(--neon-pink-rgb), 0.02) 0%,
-			transparent 60%
-		);
-	animation: contactGlow 12s ease-in-out infinite;
-	pointer-events: none;
-	z-index: 0;
-}
-
-@keyframes contactGlow {
-	0%,
-	100% {
-		opacity: 1;
-		transform: scale(1);
-	}
-	50% {
-		opacity: 0.6;
-		transform: scale(1.05);
-	}
-}
-
-.contact .container {
-	position: relative;
-	z-index: 1;
-}
-
-.contact-text {
-	font-size: var(--fs-4);
-	color: var(--text-muted);
-	margin-bottom: 2rem;
-}
-
-.contact-links {
+	margin-top: 15svh;
+	min-height: 100svh;
+	/* Turi floats above the words, in the corner */
+	padding: 190px var(--gutter) 24px;
 	display: flex;
-	gap: 1rem;
-	justify-content: center;
-	flex-wrap: wrap;
-}
+	flex-direction: column;
 
-.contact-btn {
-	padding: clamp(12px, 0.7rem + 0.2vw, 15px) clamp(25px, 1.5rem + 0.5vw, 35px);
-	background: rgba(var(--bg-card-rgb), 0.6);
-	color: var(--text-light);
-	text-decoration: none;
-	border-radius: 50px;
-	border: 1.5px solid rgba(var(--primary-rgb), 0.2);
-	transition: all 0.3s ease;
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	font-size: clamp(0.95rem, 0.8rem + 0.2vw, 1.1rem);
-	backdrop-filter: blur(8px);
-	position: relative;
-	overflow: hidden;
+	.contact-words {
+		flex: 1;
+		width: 100%;
+		max-width: 1160px;
+		margin: 0 auto;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+	h2 {
+		font-size: clamp(2.8rem, 1.6rem + 5vw, 5.8rem);
+	}
+	p {
+		margin-top: 1.1rem;
+		max-width: 32ch;
+		font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+		line-height: 1.45;
+		color: var(--soft);
+	}
+	ul {
+		list-style: none;
+		margin-top: 2.2rem;
+		display: grid;
+		justify-items: start;
+	}
+	li > * {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.9rem;
+		min-height: 52px;
+		font:
+			500 1.4rem/1 'Outfit',
+			sans-serif;
+		color: var(--ink);
+		text-decoration: none;
+		transition: transform 0.35s var(--ease);
+	}
+	li > *:hover {
+		transform: translateX(8px);
+		color: color-mix(in srgb, var(--accent) 70%, white);
+	}
+	li i {
+		width: 1.4rem;
+		text-align: center;
+		color: var(--mute);
+	}
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0 1.5rem;
+		max-width: 1160px;
+		width: 100%;
+		margin: 0 auto;
+		font-size: 0.92rem;
+		color: var(--mute);
+	}
+	footer b {
+		font-weight: 600;
+		color: var(--soft);
+	}
+	footer button {
+		min-height: 44px;
+		color: var(--soft);
+	}
+	footer button:hover {
+		color: var(--ink);
+	}
 }
+@media (max-width: 767px) {
+	.contact {
+		padding: calc(100px + var(--turi-strip, 84px)) 20px 24px;
 
-/* Shimmer sweep on contact buttons */
-.contact-btn::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 60%;
-	height: 100%;
-	background: linear-gradient(
-		90deg,
-		transparent 0%,
-		rgba(var(--primary-rgb), 0.08) 40%,
-		rgba(var(--primary-rgb), 0.15) 50%,
-		rgba(var(--primary-rgb), 0.08) 60%,
-		transparent 100%
-	);
-	transform: translateX(-170%);
-	transition: transform 0.6s ease;
-	pointer-events: none;
-	will-change: transform;
-}
-
-.contact-btn:hover::before {
-	transform: translateX(330%);
-}
-
-.contact-btn i {
-	transition:
-		transform 0.3s ease,
-		text-shadow 0.3s ease;
-}
-
-.contact-btn:hover {
-	background: rgba(var(--indigo-rgb), 0.12);
-	color: var(--primary-color);
-	border-color: rgba(var(--primary-rgb), 0.5);
-	transform: translateY(var(--lift-md-y));
-	box-shadow:
-		0 8px 24px rgba(var(--indigo-rgb), 0.15),
-		0 0 20px rgba(var(--primary-rgb), 0.1);
-}
-
-.contact-btn:hover i {
-	transform: scale(1.2);
-	text-shadow: 0 0 12px rgba(var(--primary-rgb), 0.6);
+		.contact-words {
+			justify-content: flex-end;
+			padding-bottom: 2rem;
+		}
+	}
 }

@@ -7,7 +7,6 @@
 
 	let isVisible = false;
 	let projects = $state<Project[]>([...getProjects('en')]);
-	let starsLoading = $state(false);
 
 	// Keep projects in sync with language
 	$effect(() => {
@@ -24,77 +23,39 @@
 	// ─── View mode ──────────────────────────────────────────────────────────────
 	let viewMode = $state<'carousel' | 'grid'>('carousel');
 
-	// ─── GitHub stars fetch ─────────────────────────────────────────────────────
-	function fetchWithTimeout(url: string, timeout = 5000) {
-		return Promise.race([
-			fetch(url),
-			new Promise<Response>((_, reject) => setTimeout(() => reject(new Error('Timeout')), timeout))
-		]);
-	}
+	// ─── GitHub stars ───────────────────────────────────────────────────────────
+	// One call lists every repository: GitHub allows 60 an hour per visitor. Kept for an hour.
+	// shortcut: reads the first 100 repos, follow the pages when there are more
+	const STARS_URL = 'https://api.github.com/users/GiuseppeBellamacina/repos?per_page=100';
+	const STARS_KEY = 'github_stars';
+	const repoOf = (url: string) => url.split('/').pop()!.toLowerCase();
 
-	async function fetchWithRetry(url: string, retries = 2, backoff = 1000) {
-		for (let i = 0; i <= retries; i++) {
-			try {
-				const response = await fetchWithTimeout(url, 5000);
-				if (response.ok) return response;
-				if (response.status === 403 || response.status === 404) {
-					throw new Error(`HTTP ${response.status}`);
-				}
-			} catch (error) {
-				if (i === retries) throw error;
-				await new Promise((resolve) => setTimeout(resolve, backoff * Math.pow(2, i)));
-			}
+	async function readStars(): Promise<Record<string, number>> {
+		try {
+			const cached = JSON.parse(localStorage.getItem(STARS_KEY) ?? 'null');
+			if (cached && Date.now() - cached.at < 3600000) return cached.stars;
+		} catch {
+			/* storage blocked or an old format: ask again */
 		}
-		throw new Error('Max retries reached');
+		const res = await fetch(STARS_URL, { signal: AbortSignal.timeout(5000) });
+		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		const repos: { name: string; stargazers_count: number }[] = await res.json();
+		const stars = Object.fromEntries(repos.map((r) => [r.name.toLowerCase(), r.stargazers_count]));
+		try {
+			localStorage.setItem(STARS_KEY, JSON.stringify({ stars, at: Date.now() }));
+		} catch {
+			/* storage blocked: nothing to keep */
+		}
+		return stars;
 	}
-
-	async function fetchGitHubStars() {
-		if (starsLoading) return;
-		starsLoading = true;
-		const fetchPromises = projects.map(async (project) => {
-			if (project.skipStars) {
-				project.starsLoaded = true;
-				project.stars = undefined;
-				projects = [...projects];
-				return;
-			}
-			try {
-				const cacheKey = `github_stars_${project.githubUrl}`;
-				const cached = localStorage.getItem(cacheKey);
-				if (cached) {
-					try {
-						const { stars, timestamp } = JSON.parse(cached);
-						if (Date.now() - timestamp < 3600000) {
-							project.stars = stars;
-							project.starsLoaded = true;
-							projects = [...projects];
-							return;
-						}
-					} catch {
-						localStorage.removeItem(cacheKey);
-					}
-				}
-				const match = project.githubUrl.match(/github\.com\/([^/]+)\/([^/]+)/);
-				if (match) {
-					const [, owner, repo] = match;
-					const response = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}`);
-					const data = await response.json();
-					project.stars = data.stargazers_count;
-					project.starsLoaded = true;
-					localStorage.setItem(
-						cacheKey,
-						JSON.stringify({ stars: data.stargazers_count, timestamp: Date.now() })
-					);
-					projects = [...projects];
-				}
-			} catch {
-				project.starsLoaded = true;
-				project.stars = undefined;
-				projects = [...projects];
-			}
-		});
-		await Promise.all(fetchPromises);
-		starsLoading = false;
+	async function loadStars() {
+		// Without an answer the cards just have no stars
+		const stars = await readStars().catch(() => ({}) as Record<string, number>);
+		projects = projects.map((p) => ({
+			...p,
+			stars: p.skipStars ? undefined : stars[repoOf(p.githubUrl)],
+			starsLoaded: true
+		}));
 	}
 
 	// ─── Carousel (highlights only) ────────────────────────────────────────────
@@ -269,12 +230,13 @@
 	let progress = $state(0);
 	// Only keyboard focus pauses it: the mouse never does, and a click focuses the viewport
 	let focused = false;
-	let reducedMotion = false;
+	let reducedMotion = $state(false);
+	let paused = $state(false);
 	let autoPlayRaf: number | null = null;
 	let autoLastTime = 0;
 
 	function autoPlayLoop(time: number) {
-		if (autoLastTime > 0 && !focused && !isDragging && expandedProjectIndex === null) {
+		if (autoLastTime > 0 && !paused && !focused && !isDragging && expandedProjectIndex === null) {
 			progress += (time - autoLastTime) / AUTO_MS;
 			if (progress >= 1) {
 				progress = 0;
@@ -402,14 +364,21 @@
 		return { destroy: () => node.remove() };
 	}
 
-	// Lock page scroll while a project panel is open
+	// While a project panel is open the page behind it stands still and out of reach;
+	// the keyboard goes to its close button, then back to where it was
 	$effect(() => {
 		if (!expandedProject) return;
 		const root = document.documentElement;
 		const prev = root.style.overflow;
+		const opener = document.activeElement as HTMLElement | null;
+		const page = document.querySelectorAll<HTMLElement>('nav, #main-content');
 		root.style.overflow = 'hidden';
+		page.forEach((e) => (e.inert = true));
+		document.querySelector<HTMLElement>('.exp-close')?.focus({ preventScroll: true });
 		return () => {
 			root.style.overflow = prev;
+			page.forEach((e) => (e.inert = false));
+			opener?.focus({ preventScroll: true });
 		};
 	});
 
@@ -477,7 +446,7 @@
 				entries.forEach((e) => {
 					if (e.isIntersecting && !isVisible) {
 						isVisible = true;
-						fetchGitHubStars();
+						if (!projects[0].starsLoaded) void loadStars();
 						if (viewMode === 'carousel') startAutoPlay();
 					} else if (!e.isIntersecting && isVisible) {
 						isVisible = false;
@@ -548,16 +517,16 @@
 					</div>
 					<div class="carousel-card-overlay"></div>
 					{#if project.isWip}
-						<span class="wip-tape"><span>🚧 {$t.proj_wip}</span></span>
+						<span class="wip-tape"><span>{$t.proj_wip}</span></span>
 					{/if}
 					{#if project.isHackathonWinner}
-						<span class="carousel-badge">🏆 {$t.proj_winner}</span>
+						<span class="carousel-badge">{$t.proj_winner.replace('🏆 ', '')}</span>
 					{/if}
 					{#if project.aiCover}
 						<span
 							class="ai-chip ai-chip-carousel"
 							title={$t.proj_aiCover}
-							aria-label={$t.proj_aiCover}>✨ AI</span
+							aria-label={$t.proj_aiCover}>AI</span
 						>
 					{/if}
 					{#if project.starsLoaded && project.stars !== undefined && project.stars > 0}
@@ -598,7 +567,7 @@
 		<div class="carousel-nav">
 			<button
 				class="carousel-arrow"
-				aria-label="Previous project"
+				aria-label={$t.proj_prev}
 				onclick={() => goTo(activeIndex - 1)}
 			>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -619,13 +588,27 @@
 			</div>
 			<button
 				class="carousel-arrow"
-				aria-label="Next project"
+				aria-label={$t.proj_next}
 				onclick={() => goTo(activeIndex + 1)}
 			>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 					><path d="M9 6l6 6-6 6" /></svg
 				>
 			</button>
+			{#if !reducedMotion}
+				<button
+					class="carousel-arrow"
+					aria-label={paused ? $t.proj_play : $t.proj_pause}
+					title={paused ? $t.proj_play : $t.proj_pause}
+					onclick={() => (paused = !paused)}
+				>
+					<svg viewBox="0 0 24 24" fill="currentColor"
+						>{#if paused}<path d="M8 5.5v13l11-6.5z" />{:else}<path
+								d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"
+							/>{/if}</svg
+					>
+				</button>
+			{/if}
 		</div>
 	{:else}
 		<!-- All projects: an irregular mosaic, the highlights are the biggest tiles -->
@@ -652,7 +635,7 @@
 					{/if}
 					{#if project.aiCover}
 						<span class="ai-chip ai-chip-tile" title={$t.proj_aiCover} aria-label={$t.proj_aiCover}
-							>✨ AI</span
+							>AI</span
 						>
 					{/if}
 					<span class="pcard-body">
@@ -672,7 +655,13 @@
 			<div class="exp-backdrop" class:is-visible={panelExpanded} onclick={closePanel}></div>
 
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-			<aside class="exp-panel" class:is-open={panelExpanded}>
+			<div
+				class="exp-panel"
+				class:is-open={panelExpanded}
+				role="dialog"
+				aria-modal="true"
+				aria-label={expandedProject.title}
+			>
 				<div
 					class="exp-visual"
 					style={expandedProject.image
@@ -681,15 +670,15 @@
 				>
 					<div class="exp-voverlay"></div>
 					{#if expandedProject.isWip}
-						<span class="wip-tape"><span>🚧 {$t.proj_wip}</span></span>
+						<span class="wip-tape"><span>{$t.proj_wip}</span></span>
 					{/if}
 					<button class="exp-close" onclick={closePanel} aria-label="Close">✕</button>
 					{#if expandedProject.isHackathonWinner}
-						<span class="exp-trophy">{$t.proj_hackathonWinner}</span>
+						<span class="exp-trophy">{$t.proj_hackathonWinner.replace('🏆 ', '')}</span>
 					{/if}
 					{#if expandedProject.aiCover}
 						<span class="ai-chip ai-chip-panel" title={$t.proj_aiCover} aria-label={$t.proj_aiCover}
-							>✨ {$t.proj_aiCover}</span
+							>{$t.proj_aiCover}</span
 						>
 					{/if}
 					<div class="exp-title-area">
@@ -706,7 +695,7 @@
 					</div>
 					<div class="exp-footer">
 						{#if expandedProject.starsLoaded && expandedProject.stars !== undefined}
-							<span class="exp-stars">⭐ {expandedProject.stars} {$t.proj_stars}</span>
+							<span class="exp-stars">★ {expandedProject.stars} {$t.proj_stars}</span>
 						{:else}
 							<span></span>
 						{/if}
@@ -735,7 +724,7 @@
 						</div>
 					</div>
 				</div>
-			</aside>
+			</div>
 		</div>
 	{/if}
 

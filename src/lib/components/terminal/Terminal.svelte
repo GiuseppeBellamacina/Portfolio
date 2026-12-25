@@ -11,7 +11,7 @@
 	const completableCommands = Object.keys(commands).sort();
 
 	interface Props {
-		/** Fired after a valid, non-empty command is dispatched (About wires this to the neural net) */
+		/** Fired after a valid, non-empty command is dispatched (the dock makes the sky pulse with it) */
 		onCommandExecuted?: () => void;
 	}
 	let { onCommandExecuted }: Props = $props();
@@ -22,7 +22,6 @@
 	// first value already equals the correction effect's target, so nothing
 	// visibly changes and the English markup adopted at hydration never repaints.
 	let history = $state<HistoryEntry[]>(buildInitialHistory(baseTranslation));
-	let terminalEl: HTMLElement;
 	let terminalBody: HTMLElement;
 	let inputEl: HTMLInputElement;
 	let commandHistory: string[] = [];
@@ -77,12 +76,6 @@
 
 	function focusInput() {
 		inputEl?.focus();
-	}
-
-	// Phones: once the keyboard is up, bring the whole terminal into the visible area
-	function onInputFocus() {
-		if (!matchMedia('(max-width: 767px)').matches) return;
-		setTimeout(() => terminalEl?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350);
 	}
 
 	function makeContext(args: string[], tr: Translation): CommandContext {
@@ -142,7 +135,7 @@
 
 		const result = executeCommand(raw);
 
-		// Notify the host (About) only for valid, non-empty commands
+		// Notify the host only for valid, non-empty commands
 		const trimmed = raw.trim();
 		if (trimmed) {
 			const cmdName = trimmed.split(/\s+/)[0].toLowerCase();
@@ -218,13 +211,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="terminal" onclick={focusInput} bind:this={terminalEl}>
-	<div class="terminal-bar">
-		<span class="dot red"></span>
-		<span class="dot yellow"></span>
-		<span class="dot green"></span>
-		<span class="bar-title">giuseppe@portfolio:~</span>
-	</div>
+<div class="terminal" onclick={focusInput}>
 	<div
 		class="terminal-body"
 		role="log"
@@ -248,7 +235,7 @@
 			{:else if entry.type === 'error'}
 				<div class="line err">{entry.text}</div>
 			{:else if entry.type === 'html' || entry.type === 'ascii'}
-				<div class="line rich">{@html entry.text}</div>
+				<div class="line rich" class:ascii={entry.type === 'ascii'}>{@html entry.text}</div>
 			{/if}
 		{/each}
 
@@ -274,7 +261,6 @@
 					bind:this={inputEl}
 					bind:value={inputValue}
 					onkeydown={handleKeydown}
-					onfocus={onInputFocus}
 					type="text"
 					class="term-input"
 					spellcheck="false"

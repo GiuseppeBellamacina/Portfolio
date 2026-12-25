@@ -1,32 +1,12 @@
 /**
  * Voxel characters for the mascot. Each one is generated procedurally (no model files):
  * a shape function fills an integer grid, then roles drive the colours.
- * Both wear a dark screen with a shared 7×5 LED face, so they share expressions.
+ * Both wear a dark screen of the same size, so they share their faces (see faces.ts).
  */
 
 export type Role = 'base' | 'shade' | 'accent' | 'dark' | 'glow';
 export type CharacterId = 'turi' | 'arancino';
 export type Hat = 'propeller' | 'santa' | 'nightcap' | 'party' | 'straw';
-export type Expression =
-	| 'normal'
-	| 'happy'
-	| 'wink'
-	| 'wow'
-	| 'talk'
-	| 'dizzy'
-	| 'angry'
-	| 'blink'
-	| 'sad'
-	| 'tear'
-	| 'smug'
-	| 'love'
-	| 'sleepy'
-	| 'think'
-	| 'shy'
-	| 'worried'
-	| 'star'
-	| 'tired';
-
 export interface Voxel {
 	x: number;
 	y: number;
@@ -40,10 +20,9 @@ export interface Voxel {
 
 export interface Character {
 	voxels: Voxel[];
-	/** World position of the face grid's top-left cell (y grows upward) */
-	face: { x0: number; y0: number };
-	/** Role painted on the lit face cells */
-	faceOn: Role;
+	/** Top-left voxel of the screen (y grows upward), for the models that have one; it follows
+	 *  the front of the body, or stays flat on the voxels at `z` */
+	face?: { x0: number; y0: number; z?: number };
 	/** Highest y the framing reserves (room for the tallest hat), so size never jumps */
 	frameTop?: number;
 	palette: (
@@ -53,44 +32,6 @@ export interface Character {
 }
 
 export const CHARACTER_IDS: CharacterId[] = ['turi', 'arancino'];
-
-// 7×5 face cells, top row first ('#' = lit)
-export const EXPRESSIONS: Record<Expression, string[]> = {
-	normal: ['.......', '.#...#.', '.#...#.', '.......', '..###..'],
-	happy: ['.......', '.#...#.', '#.#.#.#', '.#...#.', '..###..'],
-	wink: ['.......', '.#.....', '.#..###', '.......', '..###..'],
-	wow: ['.#...#.', '.#...#.', '...#...', '..#.#..', '...#...'],
-	talk: ['.......', '.#...#.', '.#...#.', '..###..', '..###..'],
-	dizzy: ['#.#.#.#', '.#...#.', '#.#.#.#', '.......', '.#.#.#.'],
-	angry: ['#.....#', '.#...#.', '.#...#.', '..###..', '.#...#.'],
-	blink: ['.......', '.......', '##...##', '.......', '..###..'],
-	// Brows slanting up towards the middle, a frown
-	sad: ['..#.#..', '.#...#.', '.#...#.', '..###..', '.#...#.'],
-	// Sad, with one tear on the left cheek (it rolls down: see TEAR_DROP)
-	tear: ['..#.#..', '.#...#.', '.#...#.', '#......', '..###..'],
-	// Half-lidded eyes and a smirk: "we both know"
-	smug: ['.......', '##...##', '.#...#.', '.....#.', '..###..'],
-	// Heart eyes
-	love: ['#.#.#.#', '###.###', '.#...#.', '.#...#.', '..###..'],
-	// Eyes shut, a small snore
-	sleepy: ['.....##', '.......', '##...##', '.......', '...#...'],
-	// Eyes up and to the side, mouth off to one corner: hmm
-	think: ['.#...#.', '.#...#.', '.......', '....##.', '.......'],
-	// Small eyes, blushing cheeks, a tiny smile
-	shy: ['.......', '.......', '.#...#.', '#.....#', '..###..'],
-	// Brows up, a wobbly mouth
-	worried: ['..#.#..', '.#...#.', '.#...#.', '.......', '.#.#.#.'],
-	// Sparkling eyes, a wide smile
-	star: ['.#...#.', '###.###', '.#...#.', '.#...#.', '..###..'],
-	// Heavy lids, a drop of sweat, a flat wobble
-	tired: ['.....#.', '##...##', '.......', '.......', '.#.#.#.']
-};
-
-// The tear's second frame: it has rolled down next to the mouth
-export const TEAR_DROP = ['..#.#..', '.#...#.', '.#...#.', '.......', '#.###..'];
-
-// Expressions whose eyes can blink (the others have their eyes shut, or are drawn on purpose)
-export const BLINKS: Expression[] = ['normal', 'think', 'smug', 'shy', 'worried', 'star', 'love'];
 
 // Deterministic per-voxel noise, so shading is stable across reloads
 export function hash3(x: number, y: number, z: number): number {
@@ -265,7 +206,10 @@ function turi(hat: Hat): Character {
 		(x, y, z) => (x / 5.6) ** 4 + (y / 4.6) ** 4 + (z / 4.6) ** 4 <= 1,
 		(x, y, z) => ((y < -1 && hash3(x, y, z) > 0.35) || hash3(x, y, z) > 0.8 ? 'shade' : 'base')
 	);
-	addScreen(head, (x, y) => Math.abs(x) <= 4 && y >= -3 && y <= 2);
+	addScreen(
+		head,
+		(x, y) => Math.abs(x) <= 4 && Math.abs(y) <= 3 && !(Math.abs(x) === 4 && Math.abs(y) === 3)
+	);
 	const ears: Voxel[] = [];
 	for (const side of [-6, 6])
 		for (let y = -1; y <= 1; y++)
@@ -273,8 +217,7 @@ function turi(hat: Hat): Character {
 				ears.push({ x: side, y, z, role: y === 0 && z === 0 ? 'accent' : 'shade' });
 	return {
 		voxels: [...head, ...ears, ...addHat(head, hat)],
-		face: { x0: -3, y0: 1 },
-		faceOn: 'glow',
+		face: { x0: -4, y0: 3 },
 		// Room for the tallest hat (the pompoms of the santa hat and the nightcap reach y 13)
 		frameTop: 13,
 		palette: (css, night) => ({
@@ -300,15 +243,14 @@ function arancino(): Character {
 			return n > 0.86 ? 'accent' : n > 0.55 ? 'shade' : 'base';
 		}
 	);
-	// Rounded-corner screen around the 7×5 face (x -3..3, y 0..-4)
+	// Rounded-corner screen
 	addScreen(
 		voxels,
 		(x, y) => Math.abs(x) <= 4 && y <= 1 && y >= -5 && !(Math.abs(x) === 4 && (y === 1 || y === -5))
 	);
 	return {
 		voxels,
-		face: { x0: -3, y0: 0 },
-		faceOn: 'glow',
+		face: { x0: -4, y0: 1 },
 		palette: () => ({
 			base: '#e9a23b',
 			shade: '#c97b22',
@@ -420,8 +362,6 @@ export function thomas(): Character {
 			}
 	return {
 		voxels: [...cells.values()],
-		face: { x0: 200, y0: 200 },
-		faceOn: 'glow',
 		palette: () => ({
 			base: '#b9bec7',
 			shade: '#858c98',
@@ -484,8 +424,6 @@ export function guyman(): Character {
 			}
 	return {
 		voxels: [...cells.values()],
-		face: { x0: 200, y0: 200 },
-		faceOn: 'glow',
 		palette: () => ({
 			base: '#d9a417',
 			shade: '#9c6f0b',
@@ -499,7 +437,7 @@ export function guyman(): Character {
 /**
  * The duo's DJ synth: a deck with a keyboard (white keys with grooves, black keys raised in
  * groups of two and three), a back panel with coloured pads, faders, knobs on top, and a
- * 7×5 LED matrix in the middle, which is its "face": the scene lights it on the beat
+ * LED matrix in the middle, which is its "face": the scene lights it on the beat
  */
 export function synth(): Character {
 	const { cells, put } = grid();
@@ -523,7 +461,7 @@ export function synth(): Character {
 	for (let x = -14; x <= 14; x++)
 		for (let y = 2; y <= 9; y++)
 			for (let z = -6; z <= -2; z++) put(x, y, z, y === 9 ? 'shade' : 'base');
-	// LED matrix with its dark bezel (the face grid: x -3..3, y 8..4)
+	// LED matrix with its dark bezel (its face)
 	for (let x = -4; x <= 4; x++) for (let y = 3; y <= 9; y++) put(x, y, -1, 'dark');
 	// Pads, left: two rows of coloured squares
 	const pads = ['#f472b6', '#60a5fa', '#a78bfa', '#34d399'];
@@ -552,8 +490,7 @@ export function synth(): Character {
 		}
 	return {
 		voxels: [...cells.values()],
-		face: { x0: -3, y0: 8 },
-		faceOn: 'glow',
+		face: { x0: -4, y0: 9, z: -1 }, // the keys stand in front of it
 		palette: () => ({
 			base: '#2b2f42',
 			shade: '#1a1d2b',
@@ -569,24 +506,3 @@ export const MODELS = { thomas, guyman, synth };
 export type ModelId = CharacterId | keyof typeof MODELS;
 
 export const CHARACTERS: Record<CharacterId, (hat: Hat) => Character> = { turi, arancino };
-
-/**
- * Index of the voxel under each face cell (row-major 7×5), or -1 when the
- * shape has no voxel there.
- */
-export function faceCells(c: Character): number[] {
-	const cells: number[] = [];
-	for (let fy = 0; fy < 5; fy++)
-		for (let fx = 0; fx < 7; fx++) {
-			const x = c.face.x0 + fx;
-			const y = c.face.y0 - fy;
-			let best = -1;
-			c.voxels.forEach((v, i) => {
-				// Accessories are not part of the screen
-				if (v.color || v.x !== x || v.y !== y) return;
-				if (best < 0 || v.z > c.voxels[best].z) best = i;
-			});
-			cells.push(best);
-		}
-	return cells;
-}

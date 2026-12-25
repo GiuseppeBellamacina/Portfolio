@@ -47,9 +47,10 @@ src/
   lib/
     components/
       hero/        # Hero, typingEffect, gpgpuParticles
-      about/       # About, neuralNetwork
-      experience/  # Experience, experienceData, binaryRain
-      skills/      # Skills, skillsData, skillsConstellation
+      about/       # About
+      experience/  # Experience, experienceData, timeline
+      skills/      # Skills, skillsData
+      space/       # Sky: WebGPU scene, scroll journey, black hole
       projects/    # Projects, projectsData
       navbar/      # Navbar
       terminal/    # Terminal, terminalData, command registry
@@ -57,7 +58,6 @@ src/
       footer/      # Footer
       seasonal/    # SnowEffect, SummerEffect, NewYearEffect
       sectionSnap.ts
-      LazySection.svelte, ScrollProgress.svelte, BackToTop.svelte
     stores/seasonStore.ts
     performance.css, index.ts, cvDownload.ts
   routes/

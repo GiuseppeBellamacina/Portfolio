@@ -1,617 +1,201 @@
-/* Experience Section */
 .experience {
-	padding: var(--section-padding) 0;
-	background: transparent;
-	position: relative;
-	overflow-x: clip;
-}
+	padding: 130px var(--gutter) 160px;
 
-/* Circuit Board Pattern */
-.experience::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background-image:
-		linear-gradient(90deg, rgba(var(--indigo-rgb), 0.02) 1px, transparent 1px),
-		linear-gradient(0deg, rgba(var(--indigo-rgb), 0.02) 1px, transparent 1px),
-		radial-gradient(circle at 20% 30%, rgba(var(--neon-green-rgb), 0.03) 2px, transparent 2px),
-		radial-gradient(circle at 80% 70%, rgba(var(--secondary-rgb), 0.03) 2px, transparent 2px),
-		radial-gradient(circle at 40% 60%, rgba(var(--indigo-rgb), 0.03) 2px, transparent 2px),
-		radial-gradient(circle at 70% 20%, rgba(var(--neon-green-rgb), 0.03) 2px, transparent 2px),
-		radial-gradient(circle at 30% 80%, rgba(var(--secondary-rgb), 0.03) 2px, transparent 2px);
-	background-size:
-		50px 50px,
-		50px 50px,
-		100% 100%,
-		100% 100%,
-		100% 100%,
-		100% 100%,
-		100% 100%;
-	z-index: 0;
-	pointer-events: none;
-	opacity: 0.5;
-}
-
-/* Data Stream Effect */
-.experience::after {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: linear-gradient(
-		90deg,
-		transparent 0%,
-		rgba(var(--indigo-rgb), 0.015) 45%,
-		rgba(var(--primary-rgb), 0.03) 50%,
-		rgba(var(--indigo-rgb), 0.015) 55%,
-		transparent 100%
-	);
-	/* Scrolls the gradient, not the element: a promoted 300%-wide layer under the
-	   seam mask got rasterised in visible square tiles */
-	background-size: 300% 100%;
-	animation: dataStream 10s linear infinite;
-	z-index: 0;
-	pointer-events: none;
-}
-
-@keyframes dataStream {
-	0% {
-		background-position: 100% 0;
-	}
-	100% {
-		background-position: 0% 0;
-	}
-}
-
-.experience .container {
-	position: relative;
-	z-index: 1;
-}
-
-.cv-download {
-	text-align: center;
-	margin-bottom: 1.5rem;
-}
-
-.cv-download .btn {
-	padding: clamp(0.75rem, 0.5rem + 0.3vw, 1rem) clamp(1.8rem, 1.2rem + 0.8vw, 2.5rem);
-	font-size: clamp(0.95rem, 0.8rem + 0.2vw, 1.1rem);
-	gap: 0.5rem;
-	display: inline-flex;
-	align-items: center;
-}
-
-/* ── Total work experience badge ── */
-@media (max-width: 768px) {
-	/* Label on its own line, the duration under it: never "3 anni e 5 / mesi" */
-	.exp-total-badge {
+	> header {
+		max-width: 1160px;
+		margin: 0 auto 5rem;
 		text-align: center;
 	}
-	.exp-total-badge .exp-label {
+	> header p {
+		margin-top: 1rem;
+		font-size: 1.1rem;
+		color: var(--soft);
+	}
+	> header strong {
 		display: block;
+		font:
+			600 clamp(1.3rem, 2.4vw, 1.7rem)/1.1 'Outfit',
+			sans-serif;
+		color: var(--ink);
 	}
-	.exp-total-badge .exp-value {
-		white-space: nowrap;
+	> header b {
+		font-size: 3em;
+		font-weight: 600;
+		letter-spacing: -0.03em;
+		color: color-mix(in srgb, var(--accent) 70%, white);
 	}
 }
-
-.exp-total {
-	text-align: center;
-	margin-bottom: 3rem;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.6rem;
-}
-
-.exp-total-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.6rem;
-	padding: 0.5rem 1.4rem;
-	border-radius: var(--radius-pill);
-	background: rgba(var(--bg-card-rgb), 0.7);
-	backdrop-filter: blur(14px);
-	border: 1px solid rgba(var(--indigo-rgb), 0.2);
-	box-shadow:
-		0 2px 20px rgba(var(--indigo-rgb), 0.06),
-		0 0 15px rgba(var(--primary-rgb), 0.04);
-	font-size: clamp(0.85rem, 0.75rem + 0.15vw, 0.95rem);
-	font-weight: 600;
-	letter-spacing: 0.5px;
-	color: var(--text-muted);
-	transition:
-		border-color 0.35s ease,
-		box-shadow 0.35s ease;
-}
-
-.exp-total-badge:hover {
-	border-color: rgba(var(--indigo-rgb), 0.4);
-	box-shadow:
-		0 4px 25px rgba(var(--indigo-rgb), 0.12),
-		0 0 30px rgba(var(--primary-rgb), 0.06);
-}
-
-.exp-total-badge i {
-	background: var(--gradient-1);
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-	background-clip: text;
-	font-size: 1em;
-}
-
-/* Night mode: gradient-1 is a dark button-background gradient there, unusable
-   as gradient-clip text — a solid bright accent reads correctly instead. */
-body.tod-night .exp-total-badge i {
-	background: none;
-	-webkit-text-fill-color: var(--primary-color);
-	color: var(--primary-color);
-}
-
-.exp-total-badge .exp-value {
-	color: var(--text-light);
-	font-weight: 700;
-}
-
-/* ── Binary rain canvas ── */
-.binary-canvas {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	pointer-events: none;
-	z-index: 0;
-	opacity: 0.6;
-}
-
-/* ── Timeline container ── */
 .tl {
-	max-width: 950px;
+	position: relative;
+	max-width: 1160px;
 	margin: 0 auto;
-	position: relative;
-	padding: 2rem 0 1rem;
-}
 
-.tl-line {
-	position: absolute;
-	left: 50%;
-	top: 0;
-	bottom: 0;
-	width: 2px;
-	translate: -50% 0;
-	background: linear-gradient(
-		180deg,
-		transparent 0%,
-		rgba(var(--primary-rgb), 0.4) 10%,
-		rgba(var(--secondary-rgb), 0.4) 50%,
-		rgba(var(--neon-green-rgb), 0.4) 90%,
-		transparent 100%
-	);
-	border-radius: 2px;
-}
-
-/* ── Timeline item ── */
-.tl-item {
-	display: grid;
-	grid-template-columns: 1fr 72px 1fr;
-	gap: 1.5rem;
-	margin-bottom: 3rem;
-	position: relative;
-	opacity: 0;
-	transition:
-		opacity 0.6s ease,
-		translate 0.6s ease;
-}
-.tl-item.tl-visible {
-	opacity: 1;
-	translate: 0 0 !important;
-}
-.tl-item.work {
-	translate: -50px 40px;
-}
-.tl-item.education {
-	translate: 50px 40px;
-}
-.tl-item.work.tl-from-up {
-	translate: -50px -40px;
-}
-.tl-item.education.tl-from-up {
-	translate: 50px -40px;
-}
-
-.tl-item.work .tl-card {
-	grid-column: 1 / 2;
-	grid-row: 1;
-	text-align: right;
-}
-.tl-item.work .tl-node {
-	grid-column: 2 / 3;
-	grid-row: 1;
-}
-.tl-item.education .tl-card {
-	grid-column: 3 / 4;
-	grid-row: 1;
-	text-align: left;
-}
-.tl-item.education .tl-node {
-	grid-column: 2 / 3;
-	grid-row: 1;
-}
-
-/* ── Central node ── */
-.tl-node {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	align-self: center;
-	position: relative;
-	z-index: 3;
-}
-.tl-icon {
-	width: clamp(44px, 2.5rem + 0.5vw, 52px);
-	height: clamp(44px, 2.5rem + 0.5vw, 52px);
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 1.25rem;
-	color: #fff;
-	position: relative;
-	z-index: 2;
-}
-.tl-item.work .tl-icon {
-	background: var(--gradient-1);
-	box-shadow: 0 0 16px rgba(var(--indigo-rgb), 0.3);
-}
-.tl-item.education .tl-icon {
-	background: var(--gradient-2);
-	box-shadow: 0 0 16px rgba(var(--secondary-rgb), 0.3);
-}
-
-.tl-ring {
-	position: absolute;
-	width: clamp(58px, 3.5rem + 0.5vw, 68px);
-	height: clamp(58px, 3.5rem + 0.5vw, 68px);
-	border-radius: 50%;
-	border: 2px dashed transparent;
-	animation: ringRotate 12s linear infinite;
-}
-.tl-item.work .tl-ring {
-	border-color: rgba(var(--indigo-rgb), 0.2);
-}
-.tl-item.education .tl-ring {
-	border-color: rgba(var(--secondary-rgb), 0.2);
-}
-@keyframes ringRotate {
-	to {
-		rotate: 360deg;
+	svg {
+		position: absolute;
+		left: 0;
+		top: 0;
+		overflow: visible;
+		pointer-events: none;
 	}
-}
-
-/* ── Card ── */
-.tl-card {
-	position: relative;
-	padding: clamp(1.2rem, 0.8rem + 0.5vw, 1.6rem) clamp(1.3rem, 0.9rem + 0.5vw, 1.8rem);
-	border-radius: var(--radius-card);
-	background: rgba(var(--bg-card-rgb), 0.55);
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
-	border: 1px solid rgba(var(--primary-rgb), 0.08);
-	transition:
-		transform 0.35s ease,
-		border-color 0.35s ease,
-		box-shadow 0.35s ease;
-	overflow: hidden;
-	box-shadow: var(--shadow-card-resting);
-}
-.tl-card::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	border-radius: var(--radius-card);
-	padding: 1px;
-	background: linear-gradient(
-		135deg,
-		rgba(var(--indigo-rgb), 0.2),
-		transparent 30%,
-		transparent 70%,
-		rgba(var(--secondary-rgb), 0.2)
-	);
-	background-size: 300% 300%;
-	-webkit-mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	-webkit-mask-composite: xor;
-	mask-composite: exclude;
-	pointer-events: none;
-	opacity: 0;
-	transition: opacity 0.4s ease;
-	animation: borderGlowExp 5s ease-in-out infinite;
-	animation-play-state: paused;
-}
-.tl-item.visible .tl-card::after {
-	animation-play-state: running;
-}
-.tl-card:hover::after {
-	opacity: 1;
-}
-@keyframes borderGlowExp {
-	0%,
-	100% {
+	path {
+		fill: none;
+		stroke-width: 1.3;
+	}
+	.ghost {
+		stroke: #fff;
+		opacity: 0.07;
+	}
+	path.education {
+		stroke: color-mix(in srgb, var(--accent) 35%, white);
+	}
+	path.work {
+		stroke: var(--accent);
+	}
+	.halo {
+		fill: var(--accent);
+		opacity: 0.28;
+		filter: blur(5px);
+	}
+	.head {
+		fill: #fff;
+	}
+	line {
+		stroke: var(--ink);
 		opacity: 0;
+		transition: opacity 0.6s;
 	}
-	50% {
+	line.lit {
+		opacity: 0.4;
+	}
+	text {
+		fill: var(--ink);
+		font:
+			500 0.95rem 'Sora',
+			sans-serif;
+		text-anchor: middle;
+		dominant-baseline: middle;
+		/* Clears the trail when the year sits on it */
+		paint-order: stroke;
+		stroke: rgb(var(--bg-dark-rgb));
+		stroke-width: 9px;
+		stroke-linejoin: round;
+		opacity: 0.35;
+		transition: opacity 0.6s;
+	}
+	text.lit {
 		opacity: 1;
 	}
-}
-.tl-item.work .tl-card {
-	border-color: rgba(var(--indigo-rgb), 0.1);
-	box-shadow: 0 2px 20px rgba(var(--indigo-rgb), 0.04);
-}
-.tl-item.education .tl-card {
-	border-color: rgba(var(--secondary-rgb), 0.1);
-	box-shadow: 0 2px 20px rgba(var(--secondary-rgb), 0.04);
-}
-.tl-card:hover {
-	transform: translateY(var(--lift-sm-y));
-}
-.tl-item.work .tl-card:hover {
-	border-color: rgba(var(--indigo-rgb), 0.35);
-	box-shadow:
-		0 8px 30px rgba(var(--indigo-rgb), 0.1),
-		0 0 40px rgba(var(--indigo-rgb), 0.05);
-}
-.tl-item.education .tl-card:hover {
-	border-color: rgba(var(--secondary-rgb), 0.35);
-	box-shadow:
-		0 8px 30px rgba(var(--secondary-rgb), 0.1),
-		0 0 40px rgba(var(--secondary-rgb), 0.05);
-}
 
-.tl-card-glow {
-	position: absolute;
-	top: -50%;
-	right: -50%;
-	width: 120%;
-	height: 120%;
-	border-radius: 50%;
-	pointer-events: none;
-	opacity: 0;
-	transition: opacity 0.4s ease;
-}
-.tl-item.work .tl-card-glow {
-	background: radial-gradient(circle, rgba(var(--indigo-rgb), 0.05) 0%, transparent 70%);
-}
-.tl-item.education .tl-card-glow {
-	background: radial-gradient(circle, rgba(var(--secondary-rgb), 0.05) 0%, transparent 70%);
-}
-.tl-card:hover .tl-card-glow {
-	opacity: 1;
-}
+	ol {
+		list-style: none;
+	}
+	ol > li {
+		opacity: 0;
+		transform: translateY(26px);
+		transition:
+			opacity 0.8s,
+			transform 1s var(--ease);
+	}
+	ol > li.seen {
+		opacity: 1;
+		transform: none;
+	}
+	/* Smaller than the gap between cards, so it never darkens the next one */
+	.tl-card::before {
+		inset: -1.2rem -1.4rem;
+		filter: blur(20px);
+		border-radius: 40px;
+	}
+	.tl-kind {
+		font-weight: 600;
+		color: var(--mute);
+	}
+	.tl-when {
+		color: color-mix(in srgb, var(--accent) 72%, white);
+		font-weight: 500;
+	}
+	h3 {
+		margin: 0.3rem 0 0.5rem;
+		font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.95rem);
+		font-weight: 600;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	.tl-where {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-weight: 600;
+	}
+	.tl-where img {
+		border-radius: 7px;
+	}
+	.tl-where a {
+		color: inherit;
+		text-underline-offset: 4px;
+		text-decoration-color: var(--mute);
+	}
+	.tl-what {
+		margin-top: 0.8rem;
+	}
+	ul {
+		margin-top: 0.7rem;
+		padding-left: 1.1rem;
+		display: grid;
+		gap: 0.45rem;
+		color: var(--soft);
+		font-size: 0.95rem;
+		line-height: 1.5;
+	}
+	ul li::marker {
+		color: var(--mute);
+	}
 
-/* ── Card inner elements ── */
-.tl-date-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.4rem;
-	margin-bottom: 0.75rem;
+	&.wide {
+		ol > li {
+			position: absolute;
+			width: calc(50% - 140px);
+			left: calc(50% + 140px);
+		}
+		ol > li.education {
+			left: 0;
+		}
+		.tl-card {
+			position: sticky;
+		}
+		/* The side says it; still there for screen readers */
+		.tl-kind {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
+	&:not(.wide) ol {
+		padding-left: 56px;
+		display: grid;
+		gap: 4.5rem;
+	}
 }
-.tl-date {
-	display: inline-block;
-	padding: 0.25rem 0.75rem;
-	font-size: var(--fs-0);
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 1.2px;
-	border-radius: var(--radius-tag);
+/* Turi keeps the left edge in this section */
+@media (min-width: 1100px) {
+	.experience {
+		padding-left: 190px;
+		padding-right: 40px;
+	}
 }
-.tl-item.work .tl-date {
-	background: rgba(var(--indigo-rgb), 0.08);
-	color: var(--primary-color);
-	border: 1px solid rgba(var(--indigo-rgb), 0.2);
+@media (min-width: 1360px) {
+	.experience {
+		padding-left: 225px;
+		padding-right: 50px;
+	}
 }
-.tl-item.education .tl-date {
-	background: rgba(var(--secondary-rgb), 0.08);
-	color: var(--secondary-color);
-	border: 1px solid rgba(var(--secondary-rgb), 0.2);
-}
+@media (max-width: 767px) {
+	.experience {
+		padding: calc(100px + var(--turi-strip, 84px)) 20px 110px;
 
-.tl-duration {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	padding: 0.15rem 0.6rem;
-	font-size: 0.72rem;
-	font-weight: 600;
-	letter-spacing: 0.5px;
-	border-radius: 20px;
-	background: rgba(var(--indigo-rgb), 0.1);
-	color: var(--primary-color);
-	border: 1px solid rgba(var(--indigo-rgb), 0.25);
-}
-.tl-duration--live {
-	background: rgba(var(--indigo-rgb), 0.15);
-	border-color: rgba(var(--indigo-rgb), 0.4);
-}
-.tl-duration i {
-	font-size: 0.65rem;
-	opacity: 0.8;
-}
-
-.tl-title {
-	font-size: var(--fs-3);
-	font-weight: 700;
-	margin: 0 0 0.4rem;
-	color: var(--text-light);
-	line-height: 1.3;
-}
-.tl-subtitle {
-	font-size: 1rem;
-	font-weight: 500;
-	margin: 0;
-}
-.tl-header-row {
-	display: flex;
-	align-items: center;
-	gap: 1rem;
-	margin-bottom: 0.75rem;
-}
-.tl-header-text {
-	display: flex;
-	flex-direction: column;
-	gap: 0.3rem;
-	flex: 1;
-}
-.tl-header-text .tl-title {
-	margin: 0;
-}
-.tl-company-link {
-	display: flex;
-	flex-shrink: 0;
-}
-.tl-company-link:hover .tl-company-logo {
-	opacity: 1;
-	filter: brightness(1.15) saturate(1.1);
-	transform: scale(1.04);
-}
-.tl-company-logo {
-	width: 72px;
-	height: 72px;
-	object-fit: contain;
-	border-radius: 10px;
-	opacity: 0.75;
-	filter: brightness(1.05) saturate(0.9);
-	transition:
-		opacity 0.3s ease,
-		filter 0.3s ease,
-		transform 0.3s ease;
-	flex-shrink: 0;
-}
-.tl-card:hover .tl-company-logo {
-	opacity: 1;
-	filter: brightness(1.1) saturate(1);
-}
-.tl-company-name-link {
-	color: inherit;
-	text-decoration: none;
-	border-bottom: 1px solid transparent;
-	transition: border-color 0.2s ease;
-}
-.tl-item.work .tl-company-name-link:hover {
-	border-color: var(--primary-color);
-}
-.tl-item.education .tl-company-name-link:hover {
-	border-color: var(--secondary-color);
-}
-.tl-item.work .tl-subtitle {
-	color: var(--primary-color);
-}
-.tl-item.education .tl-subtitle {
-	color: var(--secondary-color);
-}
-.tl-desc {
-	color: var(--text-muted);
-	line-height: 1.6;
-	font-size: var(--fs-1);
-	margin: 0 0 0.75rem;
-}
-
-.tl-highlights {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
-.tl-highlights li {
-	padding-left: 1.4rem;
-	position: relative;
-	margin-bottom: 0.4rem;
-	color: var(--text-light);
-	font-size: 0.9rem;
-	line-height: 1.5;
-}
-.tl-item.work .tl-highlights li::before {
-	content: '▸';
-	position: absolute;
-	left: 0;
-	color: var(--primary-color);
-	font-size: 1rem;
-}
-.tl-item.education .tl-highlights li::before {
-	content: '▸';
-	position: absolute;
-	left: 0;
-	color: var(--secondary-color);
-	font-size: 1rem;
-}
-
-.tl-type-badge {
-	display: inline-block;
-	margin-top: 1rem;
-	padding: 0.2rem 0.65rem;
-	font-size: var(--fs-0);
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.8px;
-	border-radius: var(--radius-tag);
-	opacity: 0.7;
-}
-.tl-item.work .tl-type-badge {
-	background: rgba(var(--indigo-rgb), 0.06);
-	color: var(--primary-color);
-}
-.tl-item.education .tl-type-badge {
-	background: rgba(var(--secondary-rgb), 0.06);
-	color: var(--secondary-color);
-}
-
-/* ── Experience responsive ── */
-@media (max-width: 768px) {
-	.tl-line {
-		left: 28px;
-	}
-	.tl-item {
-		grid-template-columns: 56px 1fr;
-		gap: 1rem;
-	}
-	.tl-item.work .tl-card,
-	.tl-item.education .tl-card {
-		grid-column: 2 / 3;
-		text-align: left;
-	}
-	.tl-item.work .tl-node,
-	.tl-item.education .tl-node {
-		grid-column: 1 / 2;
-	}
-	.tl-item.work,
-	.tl-item.education {
-		translate: 30px 40px;
-	}
-	.tl-item.work.tl-visible,
-	.tl-item.education.tl-visible {
-		translate: 0 0;
-	}
-	.tl-icon {
-		width: 44px;
-		height: 44px;
-		font-size: 1rem;
-	}
-	.tl-ring {
-		width: 58px;
-		height: 58px;
-	}
-	.tl-card {
-		padding: 1.2rem 1.4rem;
-	}
-	.tl-title {
-		font-size: 1.15rem;
+		> header {
+			text-align: left;
+			margin-bottom: 3rem;
+		}
 	}
 }

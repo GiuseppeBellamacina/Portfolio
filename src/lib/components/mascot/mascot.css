@@ -48,14 +48,12 @@
 	left: 0;
 	top: 0;
 	z-index: 10001;
-	max-width: min(290px, calc(100vw - 16px));
-	padding: 0.75rem 2.4rem 0.8rem 1rem;
-	border-radius: 18px;
-	background: #fff;
-	color: #12142a;
-	box-shadow: 5px 6px 0 rgba(var(--primary-rgb), 0.55);
-	font-size: 0.9rem;
-	line-height: 1.45;
+	max-width: min(var(--turi-words, 290px), calc(100vw - 16px));
+	padding: 0.6rem 0.9rem 0.65rem;
+	color: #14151c;
+	font-family: 'VT323', monospace;
+	font-size: 1.36rem;
+	line-height: 1.12;
 	animation: mascotBubbleIn 0.25s ease both;
 }
 /* Hidden while the mascot glides to a new spot; it reappears once it arrives */
@@ -75,38 +73,64 @@
 	visibility: hidden;
 	z-index: 10001;
 	pointer-events: none;
-	font-family: 'Sora', sans-serif;
-	font-size: 1.35rem;
-	font-weight: 800;
+	font-family: 'VT323', monospace;
+	font-size: 2.2rem;
+	line-height: 1.1;
 	color: #fff;
-	text-shadow:
-		0 2px 0 #f2552c,
-		0 4px 14px rgba(0, 0, 0, 0.7);
+	text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
 	white-space: nowrap;
 	/* The wobble (rotate) is driven from Mascot.svelte, in step with the mascot's speed */
 }
+/* The card itself, apart from the bubble: its corners are cut one pixel-art step at a time, and
+   the button that sits on one of them must stay whole */
+.mascot-bubble::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: #f4f5f8;
+	clip-path: polygon(
+		4px 0,
+		calc(100% - 4px) 0,
+		calc(100% - 4px) 4px,
+		100% 4px,
+		100% calc(100% - 4px),
+		calc(100% - 4px) calc(100% - 4px),
+		calc(100% - 4px) 100%,
+		4px 100%,
+		4px calc(100% - 4px),
+		0 calc(100% - 4px),
+		0 4px,
+		4px 4px
+	);
+}
 .mascot-bubble p {
 	margin: 0;
-	min-height: 1.3em;
+	min-height: 1.12em;
 }
-/* Key words in the lines: bold, in a deep indigo that reads on the white bubble */
-.mascot-bubble strong {
-	font-weight: 700;
-	color: #3730a3;
+/* Key words in the lines, in the theme's colour darkened until it reads on the light card */
+.mascot-bubble strong,
+.mascot-say strong {
+	font-weight: 400;
+	color: color-mix(in srgb, var(--primary-color) 45%, #14151c);
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 2px;
 }
 .mascot-mute {
 	position: absolute;
-	top: 6px;
-	right: 6px;
+	/* Outside, on the corner: the words keep the whole card */
+	top: -13px;
+	right: -11px;
 	width: 24px;
 	height: 24px;
 	display: grid;
 	place-items: center;
 	border: 0;
 	border-radius: 50%;
-	background: #12142a;
+	background: #14151c;
 	color: #fff;
-	font-size: 0.9rem;
+	font-size: 1.2rem;
 	line-height: 1;
 	cursor: pointer;
 }
@@ -137,9 +161,7 @@
 	gap: 0.4rem;
 	padding: 0 0.75rem 0 0.4rem;
 	/* Opaque: a blur over the galaxy canvas would be repainted every frame */
-	background: rgb(var(--bg-dark-rgb));
-	border-bottom: 1px solid rgba(var(--primary-rgb), 0.2);
-	box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.7);
+	background: color-mix(in srgb, var(--bg-dark) 92%, white);
 	transition: height 0.25s ease;
 }
 /* Turi's seat: the 3D body is drawn over this, from the fixed layer above */
@@ -154,14 +176,15 @@
 	min-width: 0;
 	height: calc(100% - 16px);
 	display: flex;
-	align-items: center;
-	overflow: hidden;
-	padding: 0.3rem 1.9rem 0.3rem 0.7rem;
-	border-radius: 14px;
-	background: #fff;
-	color: #12142a;
-	box-shadow: 3px 3px 0 rgba(var(--primary-rgb), 0.5);
-	line-height: 1.28;
+	/* The few very long lines scroll, from their first word */
+	align-items: safe center;
+	overflow: hidden auto;
+	scrollbar-width: none;
+	padding: 0 1.9rem 0 0.7rem;
+	border-radius: 4px;
+	background: #f4f5f8;
+	color: #14151c;
+	font-family: 'VT323', monospace;
 	transition: opacity 0.4s ease;
 }
 /* A tail towards Turi */
@@ -173,34 +196,36 @@
 	width: 11px;
 	height: 11px;
 	margin-top: -5px;
-	background: #fff;
+	background: #f4f5f8;
 	transform: rotate(45deg);
 }
 .mascot-say p {
 	position: relative;
 	margin: 0;
 }
-.mascot-say strong {
-	font-weight: 700;
-	color: #3730a3;
+.mascot-say .mascot-mute {
+	top: 4px;
+	right: 4px;
 }
 .mascot-say.fit-l {
-	font-size: 0.9rem;
+	font-size: 1.3rem;
+	line-height: 1.05;
 }
 .mascot-say.fit-m {
-	font-size: 0.82rem;
+	font-size: 1.16rem;
+	line-height: 1.02;
 }
 .mascot-say.fit-s {
-	font-size: 0.74rem;
-	line-height: 1.22;
+	font-size: 1rem;
+	line-height: 1;
 }
 /* Once it has finished, the last line stays, quieter */
 .mascot-say.is-dim {
 	opacity: 0.78;
 }
 .mascot-say .mascot-hint {
-	font-size: 0.78rem;
-	color: #4b5072;
+	font-size: 1rem;
+	color: #14151c;
 }
 .mascot-strip.is-muted .mascot-say {
 	background: transparent;

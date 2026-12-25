@@ -1,268 +1,132 @@
-/* Terminal component styles */
+/* The terminal without a window of its own: dock.css gives it a place and a title */
 .terminal {
-	/* Extra-transparent glass: the neural network impulses stay readable behind it */
-	background: rgba(var(--bg-dark-rgb), 0.32);
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
-	border: 1px solid rgba(var(--primary-rgb), 0.18);
-	border-radius: 12px;
-	overflow: hidden;
-	box-shadow:
-		0 8px 32px rgba(0, 0, 0, 0.35),
-		0 0 24px rgba(var(--indigo-rgb), 0.08);
-	font-family: var(--font-mono);
-	cursor: text;
-	/* Focusing the input scrolls the terminal to just under Turi's strip */
-	scroll-margin-top: calc(var(--turi-strip, 0px) + 8px);
-}
-
-/* ── Title bar ── */
-.terminal-bar {
 	display: flex;
-	align-items: center;
-	gap: 7px;
-	padding: 10px 14px;
-	background: rgba(var(--bg-card-rgb), 0.4);
-	border-bottom: 1px solid rgba(var(--primary-rgb), 0.1);
-	cursor: default;
-}
-.dot {
-	width: 12px;
-	height: 12px;
-	border-radius: 50%;
-}
-.dot.red {
-	background: #ff5f57;
-}
-.dot.yellow {
-	background: #febc2e;
-}
-.dot.green {
-	background: #28c840;
-}
-.bar-title {
-	margin-left: 8px;
-	font-size: 0.75rem;
-	color: var(--text-muted);
-	letter-spacing: 0.5px;
-}
-
-/* ── Body ── */
-.terminal-body {
-	padding: 1rem 1.2rem;
-	/* Taller than the old embedded widget: bio + shell share this space */
-	height: clamp(340px, 24rem + 4vw, 460px);
-	overflow-y: auto;
-	scrollbar-width: thin;
-	scrollbar-color: rgba(var(--primary-rgb), 0.15) transparent;
-}
-.terminal-body::-webkit-scrollbar {
-	width: 5px;
-}
-.terminal-body::-webkit-scrollbar-track {
-	background: transparent;
-}
-.terminal-body::-webkit-scrollbar-thumb {
-	background: rgba(var(--primary-rgb), 0.15);
-	border-radius: 3px;
-}
-
-/* ── Lines ── */
-.line {
-	font-size: clamp(0.78rem, 0.65rem + 0.15vw, 0.85rem);
+	flex-direction: column;
+	min-height: 0;
+	font-family: var(--font-mono);
+	font-size: 0.92rem;
 	line-height: 1.6;
+	cursor: text;
+}
+.terminal-body {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 1.1rem 1.3rem;
+	container-type: inline-size;
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+}
+.line {
+	color: var(--soft);
 	white-space: pre-wrap;
-	word-break: break-word;
-	min-height: 1.2em;
+	overflow-wrap: anywhere;
+	min-height: 1.4em;
 }
-.line .prompt {
-	color: var(--neon-green);
-	font-weight: bold;
-	margin-right: 8px;
+.prompt {
+	color: var(--mute);
+	margin-right: 0.7ch;
 }
-.line .cmd {
-	color: var(--primary-color);
+.cmd,
+.cmd-word {
+	color: var(--ink);
 }
-.output {
-	color: var(--text-light);
+.cmd-word {
+	font-weight: 600;
+	/* Fixed, not the theme's: a real command is green and a wrong one red, whatever the season */
+	color: #4ade80;
 }
+.cmd-word.bad,
 .err {
 	color: #ff5f57;
 }
-.rich {
-	color: var(--text-light);
-}
-
-/* Rich HTML styles */
-.rich .file {
-	color: #66d9ef;
-}
-.rich .cmt {
-	color: var(--text-muted);
-	opacity: 0.7;
-}
-.rich .cmt a,
-.rich a {
-	color: var(--primary-color);
-	text-decoration: none;
-	border-bottom: 1px dashed rgba(var(--primary-rgb), 0.2);
-	transition: border-color 0.2s;
-}
-.rich a:hover {
-	border-bottom-color: var(--primary-color);
-}
-.rich .cmd-name {
-	color: var(--primary-color);
-	font-weight: bold;
-}
+.rich a,
+.rich .song-title,
+.rich .cmd-name,
+.rich .nf-label,
 .rich .sk-cat {
-	color: var(--neon-green);
-	font-weight: bold;
+	color: color-mix(in srgb, var(--accent) 70%, white);
+	text-underline-offset: 3px;
 }
-.rich .nf-label {
-	color: var(--primary-color);
-	font-weight: bold;
-}
-.rich .nf-value {
-	color: var(--neon-green);
-}
-.rich .song-title {
-	color: var(--primary-color);
-	font-weight: bold;
-	text-decoration: none;
-	border-bottom: 1px dashed rgba(var(--primary-rgb), 0.2);
-	transition: border-color 0.2s;
-}
-.rich a.song-title:hover {
-	border-bottom-color: var(--primary-color);
-}
-.rich .song-artist {
-	color: var(--neon-green);
-	font-style: italic;
-}
+.rich .cmt,
+.rich .song-artist,
 .rich .wip-tag {
-	color: #febc2e;
-	font-size: 0.75em;
-	font-style: italic;
-	animation: wipPulse 2s ease-in-out infinite;
+	color: var(--mute);
 }
-@keyframes wipPulse {
-	0%,
-	100% {
-		opacity: 0.5;
-	}
-	50% {
-		opacity: 1;
-	}
+.rich strong,
+.rich .file,
+.rich .nf-value {
+	color: var(--ink);
+	font-weight: 600;
 }
-
-/* ── Bio (output of the `about` command) ── */
 .rich .bio-name {
-	color: var(--primary-color);
-	font-weight: bold;
-	font-size: 1.1em;
-	text-shadow: 0 0 12px rgba(var(--primary-rgb), 0.45);
+	font:
+		600 1.5em/1.3 'Outfit',
+		sans-serif;
+	color: var(--ink);
 }
-/* Tab-like alignment: fixed label column + content column (monospace → exact ch) */
+.rich .row {
+	display: grid;
+	grid-template-columns: var(--c) 1fr;
+	gap: 2ch;
+}
+.rich .under {
+	display: block;
+	padding-left: 2ch;
+	margin-bottom: 0.4em;
+}
+/* Drawings never wrap: they shrink with the panel */
+.ascii {
+	white-space: pre;
+	overflow-wrap: normal;
+	font-size: min(1em, 3.4cqi);
+}
 .rich .bio-row {
 	display: grid;
-	grid-template-columns: 7ch 1fr;
-	column-gap: 1.5ch;
-	align-items: baseline;
+	grid-template-columns: 8ch 1fr;
+	gap: 1.5ch;
+	margin-top: 0.5em;
 }
 .rich .bio-label {
-	color: var(--neon-green);
-	font-weight: bold;
+	color: var(--mute);
 }
-.rich .bio-content {
-	min-width: 0;
-}
-/* <strong> highlights inside bio paragraphs get the neon accent */
-.rich strong {
-	color: var(--primary-color);
-}
-
-/* ── Input line ── */
 .input-line {
 	display: flex;
-	align-items: center;
-	gap: 0;
+	margin-top: 0.3em;
 }
-.input-line .prompt {
-	color: var(--neon-green);
-	font-weight: bold;
-	margin-right: 8px;
-	font-size: clamp(0.78rem, 0.65rem + 0.15vw, 0.85rem);
-}
-/* flex, so the box is exactly the input's height (a block would add the line strut and put the mirror's text above the caret) */
 .input-wrap {
 	position: relative;
 	flex: 1;
 	display: flex;
 	min-width: 0;
 }
-/* Same box and font as the input, drawn under it: the input's text is transparent, only the caret shows */
 .input-mirror {
 	position: absolute;
 	inset: 0;
-	pointer-events: none;
 	white-space: pre;
 	overflow: hidden;
-	font-size: clamp(0.78rem, 0.65rem + 0.15vw, 0.85rem);
-	line-height: 1.6;
-	color: var(--primary-color);
-}
-.cmd-word {
-	/* Fixed, not the theme's neon green: in the black-and-white night theme that is grey */
-	color: #4ade80;
-	font-weight: bold;
-}
-.cmd-word.bad {
-	color: #ff5f57;
+	color: var(--ink);
+	pointer-events: none;
 }
 .term-input {
-	width: 100%;
 	flex: 1;
-	background: none;
-	border: none;
-	outline: none;
-	color: transparent;
-	font-family: inherit;
-	font-size: clamp(0.78rem, 0.65rem + 0.15vw, 0.85rem);
-	caret-color: var(--neon-green);
+	min-width: 0;
 	padding: 0;
-	line-height: 1.6;
+	border: 0;
+	outline: none !important;
+	background: none;
+	color: transparent;
+	caret-color: var(--accent);
+	font: inherit;
 }
-.term-input:focus,
-.term-input:focus-visible {
-	outline: none;
-	box-shadow: none;
-}
-
-/* ── Responsive ── */
-@media (max-width: 768px) {
-	.line {
-		font-size: 0.78rem;
+@media (max-width: 767px) {
+	/* 16px: iOS zooms the page into smaller inputs */
+	.terminal {
+		font-size: 1rem;
 	}
-	.term-input,
-	.input-mirror {
-		font-size: 0.78rem;
-	}
-	.terminal-body {
-		/* With the keyboard up the visible height shrinks (resizes-content), and the body shrinks with it */
-		height: clamp(160px, calc(100dvh - var(--turi-strip, 84px) - 110px), 400px);
-	}
-}
-@media (max-width: 480px) {
-	.line {
-		font-size: 0.72rem;
-	}
-	.term-input,
-	.input-mirror {
-		font-size: 0.72rem;
-	}
-	.terminal-body {
-		padding: 0.8rem 0.9rem;
-		height: clamp(160px, calc(100dvh - var(--turi-strip, 84px) - 110px), 340px);
+	.rich .bio-row {
+		grid-template-columns: 1fr;
+		gap: 0;
 	}
 }

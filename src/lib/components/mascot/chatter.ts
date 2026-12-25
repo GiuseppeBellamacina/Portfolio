@@ -1,4 +1,4 @@
-import type { Expression } from './characters';
+import type { Expression } from './faces';
 import type { Line } from './mascotData';
 
 /**

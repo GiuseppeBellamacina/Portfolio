@@ -1,175 +1,99 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { t, lang, toggleLang } from '$lib/i18n';
+	import { onMount, tick } from 'svelte';
+	import { lang, t, toggleLang } from '$lib/i18n';
+	import { goHome, goTo } from '$lib/site';
+	import { PLACES } from '../space/journey';
+	import { askTerminal, closeDock, dockShown } from '../terminal/dock';
 	import './navbar.css';
 
-	const navLinks = [
-		{ href: '#home', key: 'nav_home' },
-		{ href: '#about', key: 'nav_about' },
-		{ href: '#experience', key: 'nav_experience' },
-		{ href: '#projects', key: 'nav_projects' },
-		{ href: '#skills', key: 'nav_skills' },
-		{ href: '#contact', key: 'nav_contact' }
-	] as const;
+	const key = {
+		home: 'nav_home',
+		about: 'nav_about',
+		experience: 'nav_experience',
+		projects: 'nav_projects',
+		skills: 'nav_skills',
+		contact: 'nav_contact'
+	} as const;
 
-	let isMenuActive = $state(false);
+	let docked = $state(false);
+	/** Where we are on the route: 1.5 is halfway between the second and the third section */
+	let trip = $state(0);
+	let here = $state(0);
+	let menu: HTMLElement;
+	let links: HTMLElement;
+	/** Centre of each link, in px: the route's stops */
+	let stops = $state(PLACES.map((_, i) => i * 100));
 
-	// The mascot hides while the menu is over it
-	$effect(() => {
-		document.body.classList.toggle('nav-menu-open', isMenuActive);
+	const first = $derived(stops[0]);
+	const travelled = $derived.by(() => {
+		const i = Math.min(Math.floor(trip), stops.length - 1);
+		const next = stops[i + 1] ?? stops[i];
+		return stops[i] + (next - stops[i]) * (trip - i) - first;
 	});
-	let navbarElement: HTMLElement;
-	let hamburgerEl: HTMLButtonElement;
-	let scrollY = $state(0);
 
-	function toggleMenu() {
-		isMenuActive = !isMenuActive;
-	}
-
-	function closeMenu() {
-		isMenuActive = false;
-	}
-
-	function handleScroll(e: MouseEvent) {
+	function go(e: MouseEvent, id: (typeof PLACES)[number]) {
 		e.preventDefault();
-		const target = e.currentTarget as HTMLAnchorElement;
-		const href = target.getAttribute('href');
-		if (href && href.startsWith('#')) {
-			const element = document.querySelector(href);
-			if (element) {
-				element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-			}
-		}
-		closeMenu();
+		menu.hidePopover();
+		if (id === 'home') goHome();
+		else goTo(id);
 	}
 
-	// Matrix rain behind the navbar: sparse columns, each a bright head trailed by
-	// fading glyphs, crisp on high-DPI screens and tinted with the theme colour
-	let rainCanvas: HTMLCanvasElement;
-
-	function initMatrixRain() {
-		if (!rainCanvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const ctx = rainCanvas.getContext('2d');
-		if (!ctx) return;
-
-		const GLYPHS =
-			'01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
-		const CELL = 14; // px per glyph, both directions
-		const TRAIL = 7;
-		const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-
-		interface Column {
-			/** Head position in cells; negative while waiting to fall */
-			head: number;
-			speed: number; // cells per second
-			glyphs: string[];
-		}
-		let columns: Column[] = [];
-		let w = 0;
-		let h = 0;
-		let color = '#818cf8';
-
-		const newColumn = (): Column => ({
-			head: -Math.random() * 90, // long, random gaps keep the rain sparse
-			speed: 5 + Math.random() * 7,
-			glyphs: Array.from({ length: TRAIL }, randomGlyph)
-		});
-
-		function resize() {
-			const dpr = Math.min(window.devicePixelRatio || 1, 2);
-			w = navbarElement.offsetWidth;
-			h = navbarElement.offsetHeight;
-			rainCanvas.width = Math.round(w * dpr);
-			rainCanvas.height = Math.round(h * dpr);
-			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-			ctx!.font = `500 ${CELL - 2}px ui-monospace, 'Cascadia Code', Consolas, monospace`;
-			ctx!.textAlign = 'center';
-			ctx!.textBaseline = 'top';
-			const count = Math.ceil(w / CELL);
-			columns = Array.from({ length: count }, (_, i) => columns[i] ?? newColumn());
-		}
-		function readColor() {
-			color = getComputedStyle(document.body).getPropertyValue('--primary-color').trim() || color;
-		}
-
-		const resizeObs = new ResizeObserver(resize);
-		resizeObs.observe(navbarElement);
-		// Seasons, night and terminal palettes all land on <body> class/style
-		const themeObs = new MutationObserver(readColor);
-		themeObs.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
-		resize();
-		readColor();
-
-		let raf = 0;
-		let last = 0;
-		function tick(time: number) {
-			raf = requestAnimationFrame(tick);
-			if (document.hidden) return;
-			const dt = last ? Math.min(time - last, 100) / 1000 : 0;
-			last = time;
-			ctx!.clearRect(0, 0, w, h);
-			const rows = Math.ceil(h / CELL);
-			ctx!.fillStyle = color;
-			columns.forEach((c, i) => {
-				c.head += c.speed * dt;
-				if (c.head - TRAIL > rows) Object.assign(c, newColumn());
-				// Glyphs flicker now and then, like the film
-				if (Math.random() < dt * 3) c.glyphs[Math.floor(Math.random() * TRAIL)] = randomGlyph();
-				const x = i * CELL + CELL / 2;
-				for (let k = 0; k < TRAIL; k++) {
-					const row = Math.floor(c.head) - k;
-					if (row < 0 || row >= rows) continue;
-					// Bright head, then a fading tail
-					ctx!.globalAlpha = k === 0 ? 0.5 : 0.26 * (1 - k / TRAIL);
-					ctx!.fillText(c.glyphs[(row + TRAIL * 99) % TRAIL], x, row * CELL);
-				}
-			});
-			ctx!.globalAlpha = 1;
-		}
-		raf = requestAnimationFrame(tick);
-
-		return () => {
-			cancelAnimationFrame(raf);
-			resizeObs.disconnect();
-			themeObs.disconnect();
-		};
-	}
+	const measure = () =>
+		(stops = [...links.querySelectorAll('a')].map((a) => a.offsetLeft + a.offsetWidth / 2));
+	$effect(() => {
+		void $t;
+		void tick().then(measure);
+	});
 
 	onMount(() => {
-		// Update navbar background on scroll
-		const handleScrollEffect = () => {
-			scrollY = window.scrollY;
+		const onScroll = () => {
+			docked = scrollY > 60;
+			const tops = PLACES.map(
+				(id) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity
+			);
+			const line = innerHeight * 0.45;
+			here = tops.reduce((best, top, i) => (top <= line ? i : best), 0);
+			let i = tops.reduce((best, top, k) => (top <= 1 ? k : best), 0);
+			const next = tops[i + 1];
+			trip = next === undefined ? i : i + Math.max(0, -tops[i] / (next - tops[i]));
+			// The last section can end before its top reaches the screen's
+			if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2)
+				trip = PLACES.length - 1;
 		};
-
-		window.addEventListener('scroll', handleScrollEffect);
-		const rainCleanup = initMatrixRain();
-
+		onScroll();
+		const ro = new ResizeObserver(() => {
+			measure();
+			onScroll();
+		});
+		ro.observe(document.body);
+		addEventListener('scroll', onScroll, { passive: true });
 		return () => {
-			window.removeEventListener('scroll', handleScrollEffect);
-			rainCleanup?.();
+			ro.disconnect();
+			removeEventListener('scroll', onScroll);
+			document.body.classList.remove('nav-menu-open');
 		};
 	});
 </script>
 
-<svelte:window
-	onkeydown={(e) => {
-		if (e.key === 'Escape' && isMenuActive) {
-			closeMenu();
-			hamburgerEl?.focus();
-		}
-	}}
-/>
+{#snippet list()}
+	{#each PLACES as id, i}
+		<a href="#{id}" aria-current={here === i ? 'location' : undefined} onclick={(e) => go(e, id)}
+			>{$t[key[id]]}</a
+		>
+	{/each}
+{/snippet}
 
+<!-- The flag of the language you would switch to -->
 {#snippet flag()}
 	{#if $lang === 'en'}
-		<svg class="flag-icon" viewBox="0 0 640 480"
+		<svg class="flag-icon" viewBox="0 0 640 480" aria-hidden="true"
 			><path fill="#fff" d="M0 0h640v480H0z" /><path fill="#009246" d="M0 0h213.3v480H0z" /><path
 				fill="#ce2b37"
 				d="M426.7 0H640v480H426.7z"
 			/></svg
 		>
 	{:else}
-		<svg class="flag-icon" viewBox="0 0 640 480"
+		<svg class="flag-icon" viewBox="0 0 640 480" aria-hidden="true"
 			><path fill="#012169" d="M0 0h640v480H0z" /><path
 				fill="#FFF"
 				d="m75 0 244 181L562 0h78v62L400 241l240 178v61h-80L320 301 81 480H0v-60l239-178L0 64V0z"
@@ -184,56 +108,66 @@
 	{/if}
 {/snippet}
 
-<nav class="navbar" class:navbar-solid={scrollY > 100} bind:this={navbarElement}>
-	<canvas class="rain-canvas" bind:this={rainCanvas}></canvas>
-	<div class="container" style="position: relative;">
-		<div class="nav-brand">Giuseppe Bellamacina</div>
-		<ul class="nav-menu desktop-menu">
-			{#each navLinks as link}
-				<li><a href={link.href} onclick={handleScroll}>{$t[link.key]}</a></li>
-			{/each}
-		</ul>
-		<button
-			class="hamburger"
-			class:active={isMenuActive}
-			onclick={toggleMenu}
-			aria-label={isMenuActive ? $t.nav_close : $t.nav_open}
-			aria-expanded={isMenuActive}
-			aria-controls="mobile-menu"
-			bind:this={hamburgerEl}
-		>
-			<span></span>
-			<span></span>
-			<span></span>
-		</button>
-	</div>
-	<button class="lang-toggle desktop-lang" onclick={toggleLang} aria-label="Switch language">
-		{@render flag()}
-	</button>
-</nav>
-
-<!-- Menu mobile separato -->
-<div class="mobile-menu-wrapper" class:active={isMenuActive} id="mobile-menu">
-	<ul class="nav-menu mobile-menu">
-		{#each navLinks as link}
-			<li><a href={link.href} onclick={handleScroll}>{$t[link.key]}</a></li>
-		{/each}
-		<li>
-			<button
-				class="lang-toggle mobile-lang"
-				onclick={() => {
-					toggleLang();
-					closeMenu();
-				}}
-				aria-label="Switch language"
+<header class="navbar" class:docked>
+	<div class="nav-ground"></div>
+	<nav aria-label="Menu">
+		<a class="nav-name" href="#home" onclick={(e) => go(e, 'home')}>
+			<img src="/assets/profile.webp" alt="" width="32" height="32" />
+			<span>Giuseppe Bellamacina</span>
+		</a>
+		<div class="nav-links" bind:this={links}>
+			{@render list()}
+			<span
+				class="nav-route"
+				style:left="{first}px"
+				style:width="{stops[stops.length - 1] - first}px"
+				aria-hidden="true"
 			>
-				{@render flag()}
-				{#if $lang === 'en'}
-					Italiano
-				{:else}
-					English
-				{/if}
+				<span
+					class="nav-done"
+					style:transform="scaleX({travelled / (stops[stops.length - 1] - first || 1)})"
+				></span>
+				{#each stops as x, i}
+					<span
+						class="nav-stop"
+						class:past={trip >= i - 0.02}
+						class:here={here === i}
+						style:left="{x - first}px"
+					></span>
+				{/each}
+			</span>
+		</div>
+		<div class="nav-tools">
+			<button
+				class="plain terminal-key"
+				aria-label={$dockShown ? $t.term_close : $t.term_open}
+				aria-expanded={$dockShown}
+				onclick={() => ($dockShown ? closeDock() : askTerminal())}
+			>
+				<i class="fas fa-terminal" aria-hidden="true"></i>
 			</button>
-		</li>
-	</ul>
+			<button class="plain nav-lang" onclick={toggleLang} aria-label={$t.nav_switchLang}
+				>{@render flag()}</button
+			>
+			<button class="plain nav-burger" popovertarget="menu" aria-label={$t.nav_open}>Menu</button>
+		</div>
+	</nav>
+	<span class="nav-line" style:transform="scaleX({trip / (PLACES.length - 1)})" aria-hidden="true"
+	></span>
+</header>
+<div
+	id="menu"
+	class="nav-sheet"
+	popover
+	bind:this={menu}
+	ontoggle={(e) => document.body.classList.toggle('nav-menu-open', e.newState === 'open')}
+>
+	{@render list()}
+	<button
+		class="plain"
+		onclick={() => {
+			menu.hidePopover();
+			askTerminal();
+		}}>{$t.term_title}</button
+	>
 </div>

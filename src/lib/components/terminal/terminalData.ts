@@ -12,19 +12,28 @@ export interface Song {
 	url?: string;
 }
 
+/** Two columns: the second wraps under itself, not under the first. `ch` is the first one's width */
+export function row(label: string, content: string, ch: number): HistoryEntry {
+	return {
+		type: 'html',
+		text: `<span class="row" style="--c:${ch}ch"><span>${label}</span><span>${content}</span></span>`
+	};
+}
+
+/** A name with its comment on the line below: side by side they don't fit the panel */
+const file = (name: string, comment: string, tag = ''): HistoryEntry => ({
+	type: 'html',
+	text: `<span class="file">${name}</span>  <span class="wip-tag">${tag}</span><span class="cmt under">${comment}</span>`
+});
+
 export const projectEntries: HistoryEntry[] = [
-	{
-		type: 'html',
-		text: '<span class="file">constrained-decoding-vlm/</span>     <span class="cmt"># <a href="https://github.com/GiuseppeBellamacina/neuro_symbolic_t2g" target="_blank" rel="noopener noreferrer">Constrained decoding with grammars &amp; VLMs (research)</a></span>  <span class="wip-tag">[working]</span>'
-	},
-	{
-		type: 'html',
-		text: '<span class="file">world-domination-ai/</span>          <span class="cmt"># I\'m joking... maybe</span>'
-	},
-	{
-		type: 'html',
-		text: '<span class="file">survive.sh</span>                    <span class="cmt"># chmod +x survive.sh && ./survive.sh</span>'
-	}
+	file(
+		'constrained-decoding-vlm/',
+		'<a href="https://github.com/GiuseppeBellamacina/neuro_symbolic_t2g" target="_blank" rel="noopener noreferrer">Constrained decoding with grammars &amp; VLMs (research)</a>',
+		'[working]'
+	),
+	file('world-domination-ai/', "I'm joking... maybe"),
+	file('survive.sh', 'chmod +x survive.sh && ./survive.sh')
 ];
 
 /** One bio line: label column + content column (tab-like alignment, see .bio-row styles) */
@@ -57,9 +66,7 @@ export function buildBioEntries(tr: Translation): HistoryEntry[] {
  */
 export function buildInitialHistory(tr: Translation): HistoryEntry[] {
 	return [
-		{ type: 'input', text: 'about' },
-		...buildBioEntries(tr),
-		{ type: 'output', text: '' },
+		{ type: 'output', text: tr.term_hello },
 		{ type: 'output', text: tr.term_bootHelp }
 	];
 }
