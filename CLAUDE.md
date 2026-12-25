@@ -63,7 +63,7 @@ Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`,
 
 The panel is `TerminalDock.svelte`; `dock.ts` holds whether it is on screen. By itself it opens beside the bio on windows ≥1100px; opening or closing it by hand (`askTerminal`/`closeDock`) wins until the next choice. Below 1100px it is full screen and only opens on request. `Mascot.svelte` reads the panel's box and glides Turi onto its top edge: never move the mascot with CSS, only through `baseAnchor()`; when that place changes he flies there (`planFlight` in `physics.ts`).
 
-In the `snow` season, snow piles on the panel (`dockSnow`): the owner's `cosmic-seasons` library, pinned to a commit and loaded only when it falls. Never on phones (it needs ≥1100px) nor with reduced motion. Turi and his words then keep off the panel and all that is above it (`baseAnchor`): in About he stands between the bio and the panel, at the title's height, in the room `about.css` leaves.
+In the `snow` season, snow piles on the panel (`dockSnow`): the owner's `seasonal-decor` library, pinned to a commit and loaded only when it falls. Never on phones (it needs ≥1100px) nor with reduced motion. Turi and his words then keep off the panel and all that is above it (`baseAnchor`): in About he stands between the bio and the panel, at the title's height, in the room `about.css` leaves.
 
 The place of his bubble is chosen by `findSpot` (`mascot/words.ts`, pure): the nearest one that covers neither the bots, nor the terminal, nor the texts listed in `TEXTS` (`Mascot.svelte`). **A new text he may stand next to goes in that list**; no per-section exceptions.
 

@@ -33,7 +33,7 @@
 			clearTimeout(timer);
 			// It fades with the panel, then it is gone
 			if (!on) return void (timer = setTimeout(stop, 400));
-			const { snow } = await import('cosmic-seasons/svelte');
+			const { snow } = await import('seasonal-decor/svelte');
 			if ($dockSnow) snowing ??= snow(sky, { box: '.terminal-dock', theme: 'dark' });
 		});
 		return () => {

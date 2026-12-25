@@ -1,5 +1,5 @@
 // The library is plain JavaScript
-declare module 'cosmic-seasons/svelte' {
+declare module 'seasonal-decor/svelte' {
 	interface SnowOptions {
 		/** Selector, inside the node, of the element the snow piles on */
 		box?: string;
