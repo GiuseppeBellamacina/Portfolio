@@ -47,7 +47,7 @@
 		}
 	}
 }
-/* Snow on the terminal: Turi stands between it and the words (his room: snowGap in Mascot.svelte) */
+/* Snow on the terminal: Turi stands between it and the words (baseAnchor in Mascot.svelte) */
 @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
 	.season-snow .about {
 		padding-right: calc(var(--dock-w) + 20px + 170px);

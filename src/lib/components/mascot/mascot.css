@@ -48,7 +48,8 @@
 	left: 0;
 	top: 0;
 	z-index: 10001;
-	max-width: min(var(--turi-words, 290px), calc(100vw - 16px));
+	/* Its size and place are the whole line's from the start: words.ts */
+	max-width: calc(100vw - 16px);
 	padding: 0.6rem 0.9rem 0.65rem;
 	color: #14151c;
 	font-family: 'VT323', monospace;
