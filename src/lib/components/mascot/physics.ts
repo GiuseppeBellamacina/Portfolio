@@ -71,13 +71,14 @@ export interface Flight {
 	dir: Point;
 	/** How far the path bows out to one side, at its middle */
 	bow: Point;
-	/** How far it draws back before leaving, and overshoots before settling (px) */
+	/** How far it draws back before leaving (px) */
 	wind: number;
-	past: number;
 	/** Share of the time it takes to gather itself before leaving */
 	wait: number;
 	t: number;
 	duration: number;
+	/** Its eyes have left the way ahead */
+	looked: boolean;
 }
 export interface Point {
 	x: number;
@@ -108,9 +109,9 @@ export function planFlight(b: Body, to: Point, bounds: Bounds, rnd = Math.random
 		dir,
 		bow: { x: side.x * bow, y: side.y * bow },
 		wind: Math.min(22, dist * 0.05) * calm,
-		past: Math.min(26, dist * 0.06),
 		wait: 0.14 * calm,
 		t: 0,
+		looked: false,
 		duration: Math.min(1.9, 0.85 + dist / 1500) * (0.92 + 0.16 * rnd())
 	};
 }
@@ -122,13 +123,13 @@ const swell = (x: number, a: number, b: number) =>
 /** Where it is after `f.t` seconds; `to` may drift on the way */
 export function flightAt(f: Flight, to: Point): Point {
 	const u = Math.min(1, f.t / f.duration);
-	// Leaves briskly and brakes at length
-	const k = Math.max(0, (u - f.wait) / (1 - f.wait)) ** 0.8;
+	// Leaves briskly, brakes at length and comes to rest once, without swinging back
+	const k = Math.max(0, (u - f.wait) / (1 - f.wait)) ** 0.7;
 	const gone = k * k * k * (10 - 15 * k + 6 * k * k);
 	const coast = f.duration * u * (1 - u * u * (6 - 8 * u + 3 * u * u));
 	const bow = 64 * (k * (1 - k)) ** 3;
-	const along = f.past * swell(u, 0.76, 1) - f.wind * swell(u, 0, 0.3);
+	const back = f.wind * swell(u, 0, 0.3);
 	const at = (a: 'x' | 'y') =>
-		f.from[a] + (to[a] - f.from[a]) * gone + f.v0[a] * coast + f.bow[a] * bow + f.dir[a] * along;
+		f.from[a] + (to[a] - f.from[a]) * gone + f.v0[a] * coast + f.bow[a] * bow - f.dir[a] * back;
 	return { x: at('x'), y: at('y') };
 }

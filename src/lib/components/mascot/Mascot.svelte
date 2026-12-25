@@ -751,16 +751,18 @@
 					flight.t += dt;
 					const p = flightAt(flight, a);
 					const vx = (p.x - body.x) / dt;
-					// Leans into the start and back against the braking
-					tilt = Math.max(-0.2, Math.min(0.2, (vx - body.vx) / dt / 14000));
+					// Leans a little into the start and against the braking
+					tilt = Math.max(-0.05, Math.min(0.05, (vx - body.vx) / dt / 40000));
 					body.vx = vx;
 					body.vy = (p.y - body.y) / dt;
 					body.x = p.x;
 					body.y = p.y;
-					if (flight.t >= flight.duration) {
-						flight = null;
+					// Eyes back on the visitor while it slows down, not once it has stopped
+					if (!flight.looked && flight.t > flight.duration * 0.55) {
+						flight.looked = true;
 						lookBack();
 					}
+					if (flight.t >= flight.duration) flight = null;
 				}
 			} else {
 				const k = mode === 'returning' ? 20 : GLIDE_K;
@@ -776,7 +778,7 @@
 				body.y += body.vy * dt;
 			}
 			// (a powered-off bot stays at the angle it fell at)
-			if (!powerOff) body.angle += (tilt - body.angle) * (1 - Math.exp(-6 * dt));
+			if (!powerOff) body.angle += (tilt - body.angle) * (1 - Math.exp(-(flight ? 4 : 6) * dt));
 			if (mode === 'returning' && !flight && Math.hypot(a.x - body.x, a.y - body.y) < ARRIVED) {
 				mode = 'docked';
 				hits = 0;
@@ -805,7 +807,13 @@
 		updateQuiet(dtMs);
 		if (visible) {
 			place(dt);
-			engine?.tick(dtMs, { vx: body.vx, vy: body.vy + (riding ? -2400 : 0), angle: body.angle });
+			engine?.tick(dtMs, {
+				// The engine leans him by his speed, for throws: at full strength a flight would end
+				// in a swing from one side to the other
+				vx: body.vx * (flight ? 0.35 : 1),
+				vy: body.vy + (riding ? -2400 : 0),
+				angle: body.angle
+			});
 			if (guestShown && guestEngine && guestEl) {
 				// The newcomer settles beside the one on stage and stays there
 				const gx = guestTargetX();
@@ -1179,7 +1187,7 @@
 	function onWindowPointerMove(e: PointerEvent) {
 		touch();
 		if (e.pointerType === 'mouse') pointerAt = { x: e.clientX, y: e.clientY };
-		if (!powerOff && !flight) {
+		if (!powerOff && (!flight || flight.looked)) {
 			engine?.lookAt(
 				lookReach(e.clientX - body.x, body.x, innerWidth),
 				lookReach(e.clientY - body.y, body.y, innerHeight)

@@ -23,6 +23,9 @@ function fly(b: Body, to: { x: number; y: number }, stop = Infinity) {
 		const vy = (p.y - b.y) / DT;
 		assert(Math.hypot(vx - b.vx, vy - b.vy) < 220, 'no jolts');
 		assert(Math.hypot(vx, vy) < 3200, 'no dashes');
+		const left = Math.hypot(p.x - to.x, p.y - to.y);
+		if (f.t > f.duration * 0.6)
+			assert(left <= Math.hypot(b.x - to.x, b.y - to.y) + 1e-6, 'settles without swinging back');
 		b = { ...b, x: p.x, y: p.y, vx, vy };
 		assert(p.y > bounds.top && p.y < bounds.height - 40, `stays on screen (${Math.round(p.y)})`);
 	}
