@@ -5,8 +5,7 @@ export type Season = 'default' | 'newyear' | 'snow' | 'summer';
 
 /**
  * Mirrors the inline script in app.html (which sets the season-* class on
- * <body> before first paint) and dateSeason() in Hero.svelte — keep all
- * three in sync. Computed eagerly (not behind onMount) so the store's very
+ * <body> before first paint) — keep the two in sync. Computed eagerly (not behind onMount) so the store's very
  * first value already matches what's on <body>: no "default, then correct"
  * flash. Safe because season only ever drives body classes/inline
  * styles — never SSR-rendered text — so there's no hydration-mismatch

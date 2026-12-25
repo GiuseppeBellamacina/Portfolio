@@ -14,7 +14,7 @@ The portfolio of an AI engineer, told as one trip through space: from the galaxy
   - 🎄 **Snow** (Dec 1-30 and Jan 3-6)
   - 🌟 **Summer** (Jun-Aug)
   - 🎆 **New Year** (Dec 31-Jan 2)
-- **Terminal Theme Control** - Seasonal themes can also be selected with the terminal `theme` command
+- **Terminal Theme Control** - The terminal's `theme` command lists the themes, seasonal ones and the classic purple, available all year round
 - **Turi & Arancino, the voxel mascots** - Two three.js voxel bots that guide the visitor (see below)
 - **Braided timeline** - Two trails on a real time scale, wound together in the years of study and work at once
 
