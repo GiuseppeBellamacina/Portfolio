@@ -60,7 +60,7 @@
 		type SectionId
 	} from './mascotData';
 	import type { VoxelMascot } from './voxelEngine';
-	import { besideBio, dockShown, dockSnow } from '$lib/components/terminal/dock';
+	import { dockShown, dockSnow } from '$lib/components/terminal/dock';
 	import './mascot.css';
 
 	const CHAR_KEY = 'portfolio-mascot';
@@ -363,6 +363,9 @@
 		return panel && { left: panel.offsetLeft, top: panel.offsetTop };
 	}
 
+	/** Room about.css leaves between the words and the terminal when it snows on it */
+	const snowGap = () => (compact ? 170 : 210);
+
 	function baseAnchor() {
 		// A scene is directing it (leaving the stage, taking its place)
 		if (sceneGoal) return sceneGoal;
@@ -384,14 +387,18 @@
 				x: placed.fx * b.width,
 				y: Math.min(placed.fy * b.height, lowest())
 			};
-			const covered = perch && spot.x > perch.left - radius && spot.y > perch.top - radius;
+			// Snow piles above the terminal too, and grows into snowmen: all that side is taken
+			const covered =
+				perch && spot.x > perch.left - radius && ($dockSnow || spot.y > perch.top - radius);
 			if (!covered) return spot;
 		}
 		// The terminal is open on his side: he stands on its top edge, clear of it and of the text
 		if (perch && (placed || anchors[section].side === 'right')) {
-			// Next to the bio it snows there: he stands between the two
-			if ($dockSnow && $besideBio) return { x: perch.left - size * 0.42, y: NAV_H + size * 0.46 };
-			return { x: b.width - margin - 56, y: perch.top - size * 0.4 };
+			const y = NAV_H + size * 0.5;
+			if (!$dockSnow) return { x: b.width - margin - 56, y: perch.top - size * 0.4 };
+			// It snows up there. He stands beside it; the projects' title is there, so across from it
+			if (section === 'projects') return { x: margin, y };
+			if (section === 'home' || section === 'about') return { x: perch.left - snowGap() / 2, y };
 		}
 		// His feet stay above the page's last line
 		const floor = lowest() - 62;
@@ -474,9 +481,13 @@
 	}
 
 	/** Room between him and the title, which the open mosaic brings to his height */
-	function projectsMargin(edge: number) {
-		const title = document.querySelector('.projects .section-title');
-		const room = edge - (title?.getBoundingClientRect().right ?? 0);
+	function projectsMargin() {
+		const title = document.querySelector('.projects .section-title')?.getBoundingClientRect();
+		const half = size * 0.36;
+		const room =
+			body.x > innerWidth / 2
+				? body.x - half - (title?.right ?? 0)
+				: (title?.left ?? innerWidth) - body.x - half;
 		return room > 150 ? room : Infinity;
 	}
 
@@ -519,16 +530,18 @@
 		const strip = panel ? innerWidth - panel.getBoundingClientRect().right : 0;
 		if (strip > 200) margin = strip;
 		else if (section === 'experience' && !guestShown) margin = experienceMargin();
-		else if (section === 'projects') margin = projectsMargin(body.x - size * 0.36);
+		else if (section === 'projects') margin = projectsMargin();
+		// Beside the snowy terminal the bio leaves them the room under him, the hero the one above it
+		const perch = $dockSnow && !guestShown ? terminalEdge() : null;
+		const gapLeft = perch ? perch.left - snowGap() : 0;
+		const inGap = section === 'about' && !!perch && body.x > gapLeft && body.x < perch.left;
+		if (inGap) margin = snowGap();
 		bubbleEl.style.setProperty('--turi-words', `${Math.min(290, margin - 24)}px`);
 		const w = bubbleEl.offsetWidth;
 		const h = bubbleEl.offsetHeight;
 		const half = size * 0.36; // half the visible model, inside the padded box
 		const sp = speaker === 'guest' ? guest : body;
-		// Beside the snow his words go over it, above the terminal: the other side is the bio's
-		const perch = $dockSnow && $besideBio && !guestShown ? terminalEdge() : null;
-		const bySnow = !!perch && sp.y < perch.top && Math.abs(sp.x - perch.left) < size;
-		const onLeft = sp.x > innerWidth / 2 && !bySnow;
+		const onLeft = sp.x > innerWidth / 2;
 		// The edge nearest the mascot is pinned, so a line growing as it types
 		// extends away from it, never over it
 		let edge = onLeft ? sp.x + half * 0.5 : sp.x - half * 0.5;
@@ -547,10 +560,14 @@
 			edge = innerWidth - 32; // the X sticks out of its corner
 			y = sp.y + half + 4;
 		}
+		if (inGap) y = sp.y + half + 14;
+		else if (perch && section === 'home') y = Math.min(y, NAV_H + 24);
 		y = Math.max(NAV_H + 8, Math.min(innerHeight - h - 8, y));
-		const x = onLeft
-			? `max(8px, calc(${Math.min(innerWidth - 8, edge)}px - 100%))`
-			: `${margin < 330 ? 8 : Math.max(8, Math.min(innerWidth - w - 8, edge))}px`;
+		const x = inGap
+			? `${gapLeft + 10}px`
+			: onLeft
+				? `max(8px, calc(${Math.min(innerWidth - 8, edge)}px - 100%))`
+				: `${margin < 330 && section !== 'projects' ? 8 : Math.max(8, Math.min(innerWidth - w - 8, edge))}px`;
 		bubbleEl.style.transform = `translate3d(${x}, ${y}px, 0)`;
 	}
 
