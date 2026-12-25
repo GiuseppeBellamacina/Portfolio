@@ -52,9 +52,10 @@
 	let cvState = $state<CvDownloadState>('idle');
 	async function handleCvDownload(e: MouseEvent) {
 		e.preventDefault();
-		if (cvState === 'loading') return;
+		if (cvState !== 'idle') return;
 		cvState = 'loading';
-		await downloadCV();
+		// The file takes an instant: the bar in app.css needs this long to be seen
+		await downloadCV(1600);
 		cvState = 'done';
 		setTimeout(() => (cvState = 'idle'), 2200);
 	}
@@ -128,16 +129,16 @@
 					class:is-done={cvState === 'done'}
 					onclick={handleCvDownload}
 				>
-					{#if cvState === 'loading'}
-						<i class="fas fa-download" aria-hidden="true"></i>
-						{$t.cv_downloading}
-					{:else if cvState === 'done'}
-						<i class="fas fa-check" aria-hidden="true"></i>
-						{$t.cv_downloaded}
-					{:else}
-						<i class="fas fa-download" aria-hidden="true"></i>
-						{$t.hero_downloadCV}
-					{/if}
+					<!-- All three are there, one on top of the other: the button never changes size -->
+					<span class:shown={cvState === 'idle'}
+						><i class="fas fa-download" aria-hidden="true"></i>{$t.hero_downloadCV}</span
+					>
+					<span class:shown={cvState === 'loading'}
+						><i class="fas fa-download" aria-hidden="true"></i>{$t.cv_downloading}</span
+					>
+					<span class:shown={cvState === 'done'}
+						><i class="fas fa-check" aria-hidden="true"></i>{$t.cv_downloaded}</span
+					>
 				</a>
 				<span class="hero-social">
 					{#each SOCIALS as s}
