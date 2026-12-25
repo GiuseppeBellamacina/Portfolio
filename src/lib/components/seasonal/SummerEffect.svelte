@@ -187,7 +187,6 @@
 
 {#if showSummer}
 	<canvas class="fireflies-canvas" bind:this={canvas}></canvas>
-	<div class="summer-ambience" aria-hidden="true"></div>
 {/if}
 
 <style>
@@ -199,22 +198,5 @@
 		height: 100%;
 		pointer-events: none;
 		z-index: 10001;
-	}
-
-	/* Subtle warm ambient glow at the bottom — like a summer twilight */
-	.summer-ambience {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		width: 100%;
-		height: 40%;
-		pointer-events: none;
-		z-index: 0;
-		background: linear-gradient(
-			to top,
-			rgba(255, 170, 50, 0.03) 0%,
-			rgba(255, 200, 80, 0.015) 40%,
-			transparent 100%
-		);
 	}
 </style>
