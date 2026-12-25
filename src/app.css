@@ -219,6 +219,7 @@ body.season-summer {
    (not hand-picked) from each season's existing primary color as the seed
    hue, so the accent stays recognizably "that season" even in duotone. */
 body.tod-night {
+	--bar: var(--bg-dark);
 	--bg-dark: #000000;
 	--bg-card: #0a0a0b;
 	--bg-main: #000000;
@@ -425,6 +426,8 @@ body {
 	--surface-hover: rgba(255, 255, 255, 0.14);
 	--line: rgba(255, 255, 255, 0.12);
 	--panel: color-mix(in srgb, var(--bg-dark) 88%, white);
+	/* Phones: the navbar and Turi's strip under it are one surface */
+	--bar: color-mix(in srgb, var(--bg-dark) 92%, white);
 	--r-s: 10px;
 	--r: 16px;
 	--ease: cubic-bezier(0.16, 1, 0.3, 1);

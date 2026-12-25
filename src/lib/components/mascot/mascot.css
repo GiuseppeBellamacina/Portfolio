@@ -162,12 +162,8 @@
 	gap: 0.4rem;
 	padding: 0 0.75rem 0 0.4rem;
 	/* Opaque: a blur over the galaxy canvas would be repainted every frame */
-	background: color-mix(in srgb, var(--bg-dark) 92%, white);
+	background: var(--bar);
 	transition: height 0.25s ease;
-}
-/* As dark as the navbar above it (navbar.css) */
-body.tod-night .mascot-strip {
-	background: var(--bg-dark);
 }
 /* Turi's seat: the 3D body is drawn over this, from the fixed layer above */
 .mascot-dock {
