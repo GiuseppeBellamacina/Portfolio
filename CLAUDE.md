@@ -47,7 +47,7 @@ bun scripts/subset-fontawesome.mjs    # regenerate the self-hosted Font Awesome 
 
 The whole site is one route: `src/routes/+page.svelte` mounts the sky (`Sky`), the `Navbar`, every section (`Hero`, `About`, `Experience`, `Projects`, `Skills`, `Contact`) and what floats over them (`TerminalDock`, `TuriFx`, `Mascot`). `src/routes/+layout.ts` sets `prerender = true` — the whole app builds to static HTML (via `adapter-vercel`, `nodejs22.x` runtime only for what can't prerender, e.g. `sitemap.xml/+server.ts`).
 
-Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`, `<name>.css`, and colocated logic/data modules (e.g. `hero/typingEffect.ts`, `hero/gpgpuParticles.ts`, `hero/heroData.ts`). Keep new component logic and data inside that component's folder rather than a shared/global location; put static content in a `*Data.ts` file next to the component.
+Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`, `<name>.css`, and colocated logic/data modules (e.g. `hero/typingEffect.ts`, `hero/heroData.ts`). Keep new component logic and data inside that component's folder rather than a shared/global location; put static content in a `*Data.ts` file next to the component.
 
 ### i18n
 
@@ -65,12 +65,12 @@ The panel is `TerminalDock.svelte`; `dock.ts` holds whether it is on screen. By 
 
 ### The sky (`src/lib/components/space/`)
 
-One fixed WebGPU canvas (vgpu) behind the whole page. `journey.ts` turns the scroll into "leaving section N, this far to the next"; `scene.ts` says where the camera is and what is around it, one place per section; `engine.ts` draws it (stars → gas → suns, planets and black hole → bloom → tone map).
+One fixed canvas (WebGPU through vgpu, or WebGL2) behind the whole page. `journey.ts` turns the scroll into "leaving section N, this far to the next"; `scene.ts` says where the camera is and what is around it, one place per section; `engine.ts` draws it (stars → gas → suns, planets and black hole → bloom → tone map).
 
 - Colours come only from the theme (`--galaxy-c1..12`, `--bg-dark`), re-read when `<body>`'s class or style changes. A new place must use them too.
 - The black hole is an object of the scene, seen from afar at the end of Skills. Its light paths are traced once into textures (`hole/`), then shaded each frame; it is built when the Projects section begins.
 - `engine.ts` lowers the quality by itself when frames take more than 26 ms, stops with the tab hidden and stands still with `prefers-reduced-motion`.
-- Without WebGPU, `Sky.svelte` falls back to the three.js galaxy (`hero/gpgpuParticles.ts`) in the hero and a still CSS sky elsewhere.
+- Many phones have no WebGPU: there `engine.ts` draws the same sky with WebGL2. `gl/gl.ts` answers the few vgpu calls it makes and `gl/shaders.ts` holds the shaders in GLSL: **a change in a `.wgsl` file goes there too**. The black hole is a picture (`static/assets/black-hole.webp`, light above and opacity below, one frame of `hole/`). If WebGPU fails later, `Sky.svelte` starts again with WebGL2, and only then leaves a still CSS sky.
 - No other section draws its own background effect: the sky reacts instead (`sky-pulse` and `skills-category` window events).
 
 ### Timeline

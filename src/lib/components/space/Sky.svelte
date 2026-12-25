@@ -1,6 +1,6 @@
 <script lang="ts">
-	// The sky behind the whole page. Without WebGPU: the three.js galaxy in the hero, a still sky after.
-	import { onMount } from 'svelte';
+	// The sky behind the whole page. Where it cannot be drawn, a still sky.
+	import { onMount, tick as rendered } from 'svelte';
 	import { dev } from '$app/environment';
 	import { bootTask } from '$lib/boot';
 	import { reducedMotion } from '$lib/site';
@@ -10,9 +10,10 @@
 	import { scene } from './scene';
 
 	let { onleg }: { onleg?: (leg: Leg) => void } = $props();
-	let canvas: HTMLCanvasElement;
-	let old: HTMLDivElement;
-	let failed = $state(false);
+	let canvas: HTMLCanvasElement = $state()!;
+	/** WebGPU (or WebGL2 where there is none), WebGL2 after a failure, then a still sky */
+	let attempt = $state(0);
+	const failed = $derived(attempt > 1);
 
 	onMount(() => {
 		const still = reducedMotion();
@@ -20,7 +21,6 @@
 		const journey = createJourney(still);
 		let sel = -1;
 		let gone = false;
-		let stopOld: (() => void) | undefined;
 		const onCategory = (e: Event) =>
 			(sel = skillCategories.findIndex((c) => c.key === (e as CustomEvent).detail));
 		addEventListener('skills-category', onCategory);
@@ -35,22 +35,21 @@
 			];
 		};
 
-		async function fallBack() {
-			failed = true;
-			const { initGpgpuParticles } = await import('../hero/gpgpuParticles');
-			if (gone) return;
-			// Its centre is the photo, like the other galaxy's
-			old.style.left = `${(heroCentre()[0] * innerWidth) / 2}px`;
-			stopOld = await initGpgpuParticles(old, home);
-			if (gone) stopOld?.();
-		}
-		const space = createSpace({
-			canvas,
-			light,
-			still,
-			scene: () => scene({ leg: journey.now, hero: heroCentre(), light, sel }),
-			onFail: () => void fallBack()
-		});
+		const start = () =>
+			createSpace({
+				canvas,
+				light,
+				still,
+				gl: attempt > 0,
+				scene: () => scene({ leg: journey.now, hero: heroCentre(), light, sel }),
+				async onFail() {
+					attempt++;
+					// A canvas belongs to the first API that draws on it: the second one needs its own
+					await rendered();
+					if (!failed && !gone) space = start();
+				}
+			});
+		let space = start();
 		// The page opens on a sky that is already there
 		bootTask(space.ready, 1600);
 		const wave = () => space.pulse();
@@ -65,13 +64,12 @@
 			last = now;
 		};
 		raf = requestAnimationFrame(tick);
-		if (dev) (window as unknown as { __space: unknown }).__space = space;
+		if (dev) (window as unknown as { __space: unknown }).__space = () => space;
 
 		return () => {
 			gone = true;
 			cancelAnimationFrame(raf);
 			space.dispose();
-			stopOld?.();
 			journey.dispose();
 			removeEventListener('skills-category', onCategory);
 			removeEventListener('sky-pulse', wave);
@@ -80,9 +78,10 @@
 </script>
 
 <div class="sky" class:failed aria-hidden="true">
-	<canvas bind:this={canvas}></canvas>
+	{#key attempt}
+		<canvas bind:this={canvas}></canvas>
+	{/key}
 </div>
-<div class="old-galaxy" bind:this={old} aria-hidden="true"></div>
 
 <style>
 	.sky {
@@ -96,14 +95,6 @@
 		width: 100%;
 		height: 100%;
 		display: block;
-	}
-	.old-galaxy {
-		position: absolute;
-		top: 0;
-		width: 100%;
-		height: 120svh;
-		pointer-events: none;
-		mask-image: linear-gradient(#000 70%, transparent);
 	}
 	.failed canvas {
 		display: none;

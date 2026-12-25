@@ -46,11 +46,11 @@ src/
   app.css, app.d.ts, app.html
   lib/
     components/
-      hero/        # Hero, typingEffect, gpgpuParticles
+      hero/        # Hero, typingEffect
       about/       # About
       experience/  # Experience, experienceData, timeline
       skills/      # Skills, skillsData
-      space/       # Sky: WebGPU scene, scroll journey, black hole
+      space/       # Sky: WebGPU/WebGL2 scene, scroll journey, black hole
       projects/    # Projects, projectsData
       navbar/      # Navbar
       terminal/    # Terminal, terminalData, command registry
