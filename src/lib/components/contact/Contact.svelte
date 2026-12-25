@@ -27,6 +27,8 @@
 	<footer>
 		<span>© {new Date().getFullYear()} Giuseppe Bellamacina</span>
 		<span>{$t.contact_built} <b>Sbaddu Supecchiu</b></span>
-		<button class="plain" onclick={goHome}>{$t.contact_top}</button>
+		<button class="btn btn-secondary" onclick={goHome}
+			><i class="fas fa-arrow-up" aria-hidden="true"></i>{$t.contact_top}</button
+		>
 	</footer>
 </section>

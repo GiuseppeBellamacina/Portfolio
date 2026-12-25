@@ -70,13 +70,6 @@
 		font-weight: 600;
 		color: var(--soft);
 	}
-	footer button {
-		min-height: 44px;
-		color: var(--soft);
-	}
-	footer button:hover {
-		color: var(--ink);
-	}
 }
 @media (max-width: 767px) {
 	.contact {
@@ -85,6 +78,14 @@
 		.contact-words {
 			justify-content: flex-end;
 			padding-bottom: 2rem;
+		}
+		footer {
+			row-gap: 0.4rem;
+		}
+		footer .btn {
+			order: -1;
+			flex: 1 1 100%;
+			margin-bottom: 0.6rem;
 		}
 	}
 }

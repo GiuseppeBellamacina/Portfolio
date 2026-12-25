@@ -213,6 +213,19 @@
 		}
 	}
 }
+@media (max-width: 389px) {
+	.navbar {
+		.nav-name {
+			font-size: 0.86rem;
+		}
+		.nav-tools {
+			gap: 0;
+		}
+		.nav-tools .nav-burger {
+			padding: 0 0.4rem;
+		}
+	}
+}
 @media (max-width: 359px) {
 	/* Still in the menu */
 	.navbar .nav-tools .terminal-key {

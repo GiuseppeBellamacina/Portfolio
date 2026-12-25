@@ -79,7 +79,7 @@ One fixed canvas (WebGPU through vgpu, or WebGL2) behind the whole page. `journe
 
 ### Hero take-off
 
-`src/lib/components/sectionSnap.ts`: at the top of the page the first scroll down becomes a 2.1 s flight to About. Scrolling up or Esc hands the page back; everywhere else scrolling is the browser's. Off with reduced motion.
+`src/lib/components/sectionSnap.ts`: at the top of the page the first scroll down becomes a 2.1 s flight to About. Scrolling up or Esc hands the page back; everywhere else scrolling is the browser's. Off with reduced motion, and where the hero is taller than the window (it would skip its end).
 
 ### Assets
 

@@ -7,7 +7,9 @@ export function initSectionSnap(): () => void {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
 	let raf = 0;
 	let touchY = 0;
-	const ready = () => !raf && scrollY < 8;
+	const hero = document.getElementById('home')!;
+	// A hero taller than the window is scrolled as usual: the flight would skip its end
+	const ready = () => !raf && scrollY < 8 && hero.offsetHeight <= innerHeight + 8;
 	const stop = () => {
 		cancelAnimationFrame(raf);
 		raf = 0;

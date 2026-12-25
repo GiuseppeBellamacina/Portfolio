@@ -108,7 +108,7 @@
 @media (max-width: 767px) {
 	.hero {
 		.hero-in {
-			padding: calc(84px + var(--turi-strip, 84px)) 20px 80px;
+			padding: calc(84px + var(--turi-strip, 84px)) 20px 24px;
 			grid-template-columns: 1fr;
 			align-content: center;
 			gap: 1.6rem;
@@ -121,15 +121,19 @@
 			justify-self: start;
 		}
 		.hero-photo {
-			width: 120px;
+			/* Smaller on short screens: the links at the bottom must fit under the address bar */
+			width: clamp(72px, 40svh - 170px, 120px);
 		}
+		/* Fixed widths: what fits on a row must not depend on the font, still loading at first */
 		.hero-act .btn {
-			/* Always one per row: whether two fit depends on the font, still loading at first */
 			flex: 1 1 100%;
 		}
+		.hero-act .cv-btn {
+			flex: 1 1 150px;
+			padding: 0 1rem;
+		}
 		.hero-social {
-			flex-basis: 100%;
-			margin-left: -0.6rem;
+			margin: 0 -0.6rem 0 0;
 		}
 	}
 }
