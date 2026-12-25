@@ -63,6 +63,8 @@ Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`,
 
 The panel is `TerminalDock.svelte`; `dock.ts` holds whether it is on screen. By itself it opens beside the bio on windows ≥1100px; opening or closing it by hand (`askTerminal`/`closeDock`) wins until the next choice. Below 1100px it is full screen and only opens on request. `Mascot.svelte` reads the panel's box and glides Turi onto its top edge: never move the mascot with CSS, only through `baseAnchor()`; when that place changes he flies there (`planFlight` in `physics.ts`).
 
+In the `snow` season, snow piles on the panel (`dockSnow`): the owner's `cosmic-seasons` library, pinned to a commit and loaded only when it falls. Never on phones (it needs ≥1100px) nor with reduced motion. Turi and his words then keep off the panel and all that is above it (`baseAnchor`): next to the bio he stands between the text and the panel, in the room `about.css` leaves.
+
 ### The sky (`src/lib/components/space/`)
 
 One fixed canvas (WebGPU through vgpu, or WebGL2) behind the whole page. `journey.ts` turns the scroll into "leaving section N, this far to the next"; `scene.ts` says where the camera is and what is around it, one place per section; `engine.ts` draws it (stars → gas → suns, planets and black hole → bloom → tone map).

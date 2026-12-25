@@ -3,9 +3,37 @@
 	--dock-w: clamp(420px, 36vw, 540px);
 	--dock-top: 238px;
 }
-.terminal-dock {
+/* The right side of the window: the panel and the snow that falls on it */
+.dock-stage {
 	position: fixed;
 	z-index: 950;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	width: calc(var(--dock-w) + 230px);
+	pointer-events: none;
+
+	&.playable {
+		pointer-events: auto;
+	}
+	.dock-sky {
+		height: 100%;
+	}
+	canvas {
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+	&.snowing canvas {
+		opacity: 1;
+	}
+	/* The flakes thin out towards the page instead of stopping at a line */
+	.terminal-dock + canvas {
+		mask-image: linear-gradient(to right, transparent, #000 160px);
+	}
+}
+.terminal-dock {
+	position: fixed;
+	pointer-events: auto;
 	top: var(--dock-top);
 	bottom: 20px;
 	right: 20px;
@@ -64,11 +92,17 @@
 }
 /* Not enough room beside the text: the whole screen */
 @media (max-width: 1099px) {
+	.dock-stage {
+		z-index: 10002;
+
+		canvas {
+			display: none;
+		}
+	}
 	.terminal-dock {
 		inset: 0;
 		width: auto;
 		height: 100dvh;
-		z-index: 10002;
 		border-radius: 0;
 		transform: translateY(40px);
 	}
