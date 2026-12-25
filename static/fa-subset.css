@@ -82,3 +82,6 @@
 .fa-school::before {
 	content: '\f549';
 }
+.fa-arrow-up::before {
+	content: '\f062';
+}
