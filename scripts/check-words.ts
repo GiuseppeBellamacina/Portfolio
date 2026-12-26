@@ -1,5 +1,7 @@
-// bun scripts/check-words.ts: Turi's bubble covers nothing where there is room for it
+// bun scripts/check-words.ts: Turi's bubble covers nothing where there is room for it, and he
+// has something to say about every project
 import assert from 'node:assert/strict';
+import { projectLines } from '../src/lib/components/mascot/mascotData';
 import {
 	covered,
 	findSpot,
@@ -7,6 +9,7 @@ import {
 	type Around,
 	type Box
 } from '../src/lib/components/mascot/words';
+import { projects } from '../src/lib/components/projects/projectsData';
 
 const box = (left: number, top: number, right: number, bottom: number): Box => ({
 	left,
@@ -86,4 +89,11 @@ assert.equal(
 	0,
 	'no room: covers him'
 );
+// Every project on the site has a line, in both languages
+for (const l of ['it', 'en'] as const)
+	assert.deepEqual(
+		Object.keys(projectLines[l]).sort(),
+		projects.map((p) => p.title).sort(),
+		`projectLines.${l} in mascotData.ts: not the projects of projectsData.ts`
+	);
 console.log('words: ok');

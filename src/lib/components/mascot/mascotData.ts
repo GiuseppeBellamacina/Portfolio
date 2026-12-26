@@ -279,6 +279,16 @@ export const experienceLines: Lines<string[][]> = {
 // One line per project, keyed by title; used by the carousel and when a project is opened
 export const projectLines: Lines<Record<string, string>> = {
 	it: {
+		WattLurks:
+			'worried|Elettricisti **al buio**, e qualcosa che si muove. Io resto qui, dove c’è luce.',
+		'Payslip Lens':
+			'smug|Legge le **buste paga** e trova i conti che non tornano. La mia è sempre **vuota**.',
+		ClusterControl:
+			'wow|Un cluster di **GPU** comandato **dal telefono**. Io comando a malapena il mio cappello.',
+		runstatus:
+			'think|L’addestramento **scrive da solo** a che punto è. Magari lo facesse anche Giuseppe.',
+		'cosmic-plugins':
+			'star|Un intero **negozio di plugin** per Claude Code. Io sono gratis, ma **non in vendita**.',
 		omniboard:
 			'smug|Puoi **cambiare il piano a Claude** mentre lavora. A me nessuno chiede mai il permesso.',
 		'PitWall AI':
@@ -335,6 +345,15 @@ export const projectLines: Lines<Record<string, string>> = {
 			'smug|TF-IDF in C++ e in Python: il C++ vince **15 a 1**. Il Python ci è rimasto male.'
 	},
 	en: {
+		WattLurks:
+			'worried|Electricians **in the dark**, and something moving. I’ll stay here, where there’s light.',
+		'Payslip Lens':
+			'smug|It reads **payslips** and spots sums that don’t add up. Mine is always **empty**.',
+		ClusterControl: 'wow|A **GPU cluster** run **from a phone**. I can barely run my own hat.',
+		runstatus:
+			'think|The training **writes down** how far it has got. If only Giuseppe did the same.',
+		'cosmic-plugins':
+			'star|A whole **plugin store** for Claude Code. I’m free, but **not for sale**.',
 		omniboard:
 			'smug|You can **change Claude’s plan** while it works. Nobody ever asks me for permission.',
 		'PitWall AI': 'wink|A race engineer **living on Kafka**. My last pit stop was a reboot.',

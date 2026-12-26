@@ -89,7 +89,7 @@ One fixed canvas (WebGPU through vgpu, or WebGL2) behind the whole page. `journe
 
 - Skill icons → `static/assets/icons/`, project screenshots → `static/assets/projects/`, favicons → `static/favicons/`, self-hosted fonts + generated FA subset → `static/fonts/`.
 - Adding a skill: add the icon asset, run `optimize-assets.mjs --apply --icons`, then update `skills/skillsData.ts`.
-- Adding a project: add the screenshot, run `optimize-assets.mjs --apply --to-webp --projects`, then update `projects/projectsData.ts` (star counts come from one GitHub call that lists all of the owner's repositories, cached for an hour) and, if relevant, the terminal's project entries in `terminal/terminalData.ts`.
+- Adding a project: add the screenshot, run `optimize-assets.mjs --apply --to-webp --projects`, then update `projects/projectsData.ts` (star counts come from one GitHub call that lists all of the owner's repositories, cached for an hour), give Turi a line about it in both languages (`projectLines` in `mascot/mascotData.ts`, checked by `bun scripts/check-words.ts`) and, if relevant, the terminal's project entries in `terminal/terminalData.ts`.
 
 ## Conventions
 
