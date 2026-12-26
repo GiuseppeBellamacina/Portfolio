@@ -54,7 +54,7 @@ export const projects: Project[] = [
 	},
 	{
 		title: 'omniboard',
-		importance: 2,
+		importance: 3,
 		description:
 			"A <strong>Claude Code plugin</strong> that shows where the agent is in its plan, and lets you <strong>change the plan while it works</strong>.<br><strong>What it does:</strong><ul><li><strong>Live board</strong> — a local web page with the plan as an outline: edit any step in place, add micro-steps, skip, restore and reorder; parallel steps sit in one block, finished work is locked</li><li><strong>Steering</strong> — every edit reaches the agent exactly once, on its next action; it cannot close the plan while a step you added is still open</li><li><strong>Activity</strong> — the subagents and background tasks running right now, and one row above the prompt with progress, cost, agent time and tokens</li><li><strong>Statistics</strong> — sessions, cost, tokens and agent time per project, sparklines, a stacked daily chart and a 12-week activity map, with past sessions imported from the transcripts</li></ul><strong>Tech:</strong> TypeScript/TSX hooks on Claude Code's plugin API (a tool the agent calls, UI above the prompt, tool-result context), a dependency-free Node server bound to 127.0.0.1 behind a random token, and a self-contained board page with light and dark themes.",
 		techTags: ['TypeScript', 'Claude Code', 'Node.js', 'SVG', 'AI Agents'],
@@ -87,7 +87,7 @@ export const projects: Project[] = [
 	},
 	{
 		title: 'Payslip Lens',
-		importance: 2,
+		importance: 3,
 		description:
 			'A <strong>local, reactive dashboard</strong> for your own <strong>PDF payslips</strong>: it reads them from a folder, extracts the data into a project SQLite database and shows it in an animated React dashboard — add, edit or remove a PDF and it updates by itself.<br><strong>What it shows:</strong><ul><li><strong>Overview</strong> — monthly net pay, comparison with the previous month, where the gross goes (net, contributions, income tax), trend, missing months and anomalies</li><li><strong>Salary, leave and changes</strong> — month-by-month breakdown, holiday/leave balances, and what changed between one payslip and the next</li></ul><strong>Privacy first:</strong> no personal data in the repo, the parser stores only economic and contract values, and a pre-commit hook blocks PDFs, databases, IBANs and tax codes. Totals that do not add up surface as anomalies instead of vanishing.<br><strong>Stack:</strong> Node + TypeScript, <code>node:sqlite</code>, Hono, chokidar, pdfjs-dist · React, Vite, Tailwind, Motion, Recharts.',
 		techTags: ['TypeScript', 'React', 'Node.js', 'SQLite', 'Hono'],
@@ -170,7 +170,6 @@ export const projects: Project[] = [
 	},
 	{
 		title: 'ATLAS',
-		importance: 2,
 		description:
 			'<strong>Agent Telegram Link &amp; Alert System</strong>: a bidirectional bridge between a <strong>Telegram</strong> bot and a local <strong>OpenCode</strong> coding agent, to drive and monitor agents from the phone.<br><strong>Features:</strong><ul><li><strong>Proxy</strong> — Telegram messages become agent prompts; replies are streamed back when the session goes idle (SSE <code>/event</code> stream)</li><li><strong>Human-in-the-loop</strong> — agent permission requests and multiple-choice questions become Telegram inline keyboards (allow once / always / deny, multi-question answers)</li><li><strong>Watchdog daemon</strong> — alerts on agent state changes and errors, with per-agent emoji</li><li><strong>Slash commands</strong> — self-registering plugins for status, activity, cost, logs, git report, commit, review, build/test, screenshots (Playwright)</li><li><strong>Task notifications</strong> — rich end-of-task reports with auto-detected git branch/commit and measured duration</li></ul>Pure Python with threading and <code>requests</code>, no async framework.',
 		techTags: ['Python', 'Telegram', 'OpenCode', 'AI Agents', 'Playwright'],
@@ -247,7 +246,7 @@ export const projects: Project[] = [
 	},
 	{
 		title: 'Guardian',
-		importance: 3,
+		importance: 2,
 		description:
 			"🏆 Won <strong>NeoData Hackatania 2.0</strong> — Catania, November 2024.<br>Multimodal AI chatbot for Law Enforcement: processes text queries and <strong>license-plate images</strong> to retrieve sensitive real-time data.<br><strong>Key capabilities:</strong><ul><li>Instant access to criminal records and conviction history</li><li>Vehicle data from plate images via LLM vision</li><li>Graph-based navigation with <strong>GraphRAG</strong> on Neo4j (schools, employers, associates)</li><li>Pseudo <strong>risk coefficient</strong> computed from personal and associates' crime severity</li></ul>Agentic tool orchestration via <strong>LangChain + LangGraph</strong>. Developed with Salvatore Iurato.",
 		techTags: ['Neo4j', 'LangGraph', 'LLM'],
@@ -438,7 +437,7 @@ export const projects: Project[] = [
 	},
 	{
 		title: 'Neuron Shell',
-		importance: 3,
+		importance: 2,
 		description:
 			'Interactive online SSH shell with dashboard and commands for interacting with and monitoring the training of various deep learning models.<br><strong>Key features:</strong><ul><li>Web-based SSH terminal for remote server interaction</li><li>Real-time training dashboard with live metrics</li><li>Commands to control and monitor deep learning experiments</li></ul>Built with <strong>SvelteKit</strong> and <strong>TypeScript</strong>. Currently in active development.',
 		techTags: ['SvelteKit', 'TypeScript', 'SSH', 'Deep Learning'],
