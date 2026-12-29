@@ -7,6 +7,7 @@
 	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
 	import { initLang } from '$lib/i18n';
 	import { initLangMorph } from '$lib/langMorph';
+	import { initClickFeedback } from '$lib/clickFeedback';
 	import { startBoot } from '$lib/boot';
 	import { currentSeason } from '$lib/stores/seasonStore';
 	import { initTimeOfDay, timeOfDay } from '$lib/stores/timeOfDayStore';
@@ -28,10 +29,12 @@
 		onVis();
 
 		const offMorph = initLangMorph();
+		const offFeedback = initClickFeedback();
 
 		return () => {
 			document.removeEventListener('visibilitychange', onVis);
 			offMorph();
+			offFeedback();
 		};
 	});
 
