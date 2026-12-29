@@ -2,6 +2,7 @@
 	import '../app.css';
 	import '../lib/performance.css';
 	import { dev } from '$app/environment';
+	import { initFpsMeter } from '$lib/fpsMeter';
 	import { onMount } from 'svelte';
 	import { injectAnalytics } from '@vercel/analytics/sveltekit';
 	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
@@ -31,12 +32,14 @@
 
 		const offMorph = initLangMorph();
 		const offFeedback = initClickFeedback();
+		const offFps = dev ? initFpsMeter() : undefined;
 
 		return () => {
 			document.removeEventListener('visibilitychange', onVis);
 			offMorph();
 			offFeedback();
 			offSeason();
+			offFps?.();
 		};
 	});
 

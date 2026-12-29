@@ -2,6 +2,7 @@
 // up where the scroll says
 import assert from 'node:assert/strict';
 import { createJourney, PLACES } from '../src/lib/components/space/journey';
+import { tooFast } from '../src/lib/components/space/math';
 
 let heights = [900, 900, 2400, 1800, 1200, 900];
 const g = globalThis as Record<string, unknown>;
@@ -39,4 +40,11 @@ for (const at of [0, 500, 1300, 2500, 3400, 4400, 6000, 7200]) {
 	assert(same(after, createJourney(false).step(0)), `back in step at ${at}`);
 	heights = [900, 900, 2400, 1800, 1200, 900];
 }
+// Only a fast screen that is not kept up with is held to 60 fps
+assert(!tooFast(Array(90).fill(8.3)), 'holding 120');
+assert(!tooFast(Array(90).fill(16.7)), 'a 60 Hz screen');
+assert(
+	tooFast([8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, ...Array(80).fill(16.7)]),
+	'120 Hz'
+);
 console.log('journey: ok');
