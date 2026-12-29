@@ -70,6 +70,9 @@
 .fa-check::before {
 	content: '\f00c';
 }
+.fa-envelope::before {
+	content: '\f0e0';
+}
 .fa-graduation-cap::before {
 	content: '\f19d';
 }

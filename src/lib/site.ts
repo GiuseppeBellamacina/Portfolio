@@ -13,13 +13,19 @@ export const SOCIALS = [
 	}
 ];
 
+// The address is put together only on click: no mailto: link in the page for scrapers to read
+export function writeEmail() {
+	location.href = `mailto:${['bellamacina50', 'gmail.com'].join('@')}`;
+}
+
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Smooth, unless the visitor asked for less motion */
+/** Smooth, unless the visitor asked for less motion. Contact is the end of the page: all the way down */
 export function goTo(id: string) {
-	document
-		.getElementById(id)
-		?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' });
+	document.getElementById(id)?.scrollIntoView({
+		behavior: reducedMotion() ? 'instant' : 'smooth',
+		block: id === 'contact' ? 'end' : 'start'
+	});
 }
 
 /** Back to the start; Turi rides along on the way up */

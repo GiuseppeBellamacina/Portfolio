@@ -9,7 +9,7 @@
 	import { getPhrases, getSeasonalGreetings } from './heroData';
 	import { startTypingEffect, type Run } from './typingEffect';
 	import { downloadCV, type CvDownloadState } from '$lib/cvDownload';
-	import { goTo, SOCIALS } from '$lib/site';
+	import { SOCIALS, goTo, writeEmail } from '$lib/site';
 	import './hero.css';
 
 	type SeasonalProps = { forceShow?: boolean };
@@ -153,6 +153,9 @@
 							><i class={s.icon} aria-hidden="true"></i></a
 						>
 					{/each}
+					<button class="plain" onclick={writeEmail} aria-label={$t.contact_email}
+						><i class="fas fa-envelope" aria-hidden="true"></i></button
+					>
 				</span>
 			</div>
 		</div>

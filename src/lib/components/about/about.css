@@ -27,8 +27,10 @@
 		break-inside: avoid;
 		margin-bottom: 1.1rem;
 	}
+	/* The key words, in the theme's colour like the hero's phrases */
 	.about-lead strong {
 		font-weight: 600;
+		color: color-mix(in srgb, var(--accent) 72%, white);
 	}
 	.about-rest strong {
 		font-weight: 600;

@@ -6,6 +6,7 @@
 	import './terminal.css';
 	import { type HistoryEntry, buildInitialHistory } from './terminalData';
 	import { commands, type CommandContext } from './commands';
+	import { writeEmail } from '$lib/site';
 
 	// Every registered command (aliases included) completes on Tab
 	const completableCommands = Object.keys(commands).sort();
@@ -74,7 +75,9 @@
 		}
 	}
 
-	function focusInput() {
+	function focusInput(e?: Event) {
+		// The mail button of `contact` and `socials` is printed as text: its click is caught here
+		if ((e?.target as Element | undefined)?.closest('[data-mail]')) return writeEmail();
 		inputEl?.focus();
 	}
 

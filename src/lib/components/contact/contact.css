@@ -33,7 +33,7 @@
 		display: grid;
 		justify-items: start;
 	}
-	li > * {
+	li > :is(a, button) {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.9rem;
@@ -45,7 +45,7 @@
 		text-decoration: none;
 		transition: transform 0.35s var(--ease);
 	}
-	li > *:hover {
+	li > :is(a, button):hover {
 		transform: translateX(8px);
 		color: color-mix(in srgb, var(--accent) 70%, white);
 	}

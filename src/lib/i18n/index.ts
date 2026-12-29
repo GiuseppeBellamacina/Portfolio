@@ -62,7 +62,7 @@ const translations = {
 		// About
 		about_title: 'About Me',
 		about_p1:
-			"I'm an AI Engineer specialised in building <strong>LLM-based systems</strong> for information retrieval, structured reasoning, and production deployment.",
+			"I'm an <strong>AI Engineer</strong> specialised in building <strong>LLM</strong>-based systems for <strong>information</strong> retrieval, structured <strong>reasoning</strong>, and <strong>production</strong> deployment.",
 		about_p2:
 			'I currently work on AI systems deployed in operational environments, including projects for <strong>public healthcare organisations</strong> and the <strong>Italian Air Force Academy</strong>.',
 		about_p3:
@@ -124,6 +124,7 @@ const translations = {
 		contact_subtitle: "I'm always open to new opportunities and collaborations!",
 		contact_built: 'Built with ❤️ and lots of',
 		contact_top: 'Back to the galaxy',
+		contact_email: 'Email me',
 
 		// Error page
 		error_home: 'Return Home',
@@ -223,7 +224,7 @@ const translations = {
 		// About
 		about_title: 'Chi Sono',
 		about_p1:
-			"Sono un <strong>AI Engineer</strong> specializzato nella creazione di sistemi basati su LLM per il recupero di informazioni, il ragionamento strutturato e l'implementazione in produzione.",
+			"Sono un <strong>AI Engineer</strong> specializzato nella creazione di sistemi basati su <strong>LLM</strong> per il recupero di <strong>informazioni</strong>, il <strong>ragionamento</strong> strutturato e l'implementazione in <strong>produzione</strong>.",
 		about_p2:
 			"Attualmente lavoro su sistemi di IA utilizzati in ambienti operativi, inclusi progetti per <strong>organizzazioni sanitarie pubbliche</strong> e l'<strong>Accademia dell'Aeronautica Militare Italiana</strong>.",
 		about_p3:
@@ -285,6 +286,7 @@ const translations = {
 		contact_subtitle: 'Sono sempre aperto a nuove opportunità e collaborazioni!',
 		contact_built: 'Fatto con ❤️ e tanto',
 		contact_top: 'Torna alla galassia',
+		contact_email: 'Scrivimi',
 
 		// Error page
 		error_home: 'Torna alla Home',

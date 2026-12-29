@@ -56,7 +56,7 @@
 	border-radius: var(--r);
 }
 .tech-icon {
-	width: 136px;
+	width: var(--tile, 136px);
 	height: 116px;
 	padding: 0.9rem 0.6rem 0.8rem;
 	display: flex;
@@ -119,6 +119,10 @@
 	}
 }
 .skills-focus {
+	--tile: 136px;
+	/* Room for --cols tiles and their gaps, no more; a narrow screen wraps as it must */
+	max-width: calc(var(--cols) * (var(--tile) + 12px));
+	margin-inline: auto;
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
@@ -152,8 +156,11 @@
 		flex: none;
 		min-height: 44px;
 	}
+	.skills-focus {
+		--tile: 104px;
+	}
 	.tech-icon {
-		width: 104px;
+		width: var(--tile, 104px);
 		height: 98px;
 	}
 	.tech-icon img {
