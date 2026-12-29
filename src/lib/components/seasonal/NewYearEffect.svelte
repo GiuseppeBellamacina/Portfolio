@@ -1,21 +1,9 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { currentSeason, setSeason } from '$lib/stores/seasonStore';
 
-	let { forceShow = false }: { forceShow?: boolean } = $props();
 	let showNewYear = $state(false);
 	let canvas = $state<HTMLCanvasElement>();
 	let effectCleanup: (() => void) | undefined;
-	let isDateBased = false;
-
-	function isNewYearPeriod(): boolean {
-		const now = new Date();
-		const month = now.getMonth();
-		const day = now.getDate();
-		if (month === 11 && day === 31) return true;
-		if (month === 0 && day <= 2) return true;
-		return false;
-	}
 
 	interface Spark {
 		x: number;
@@ -297,34 +285,12 @@
 		effectCleanup = undefined;
 	}
 
+	// Mounted by the hero only while its season is on, so there is no date to check here
 	onMount(() => {
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		if (forceShow || isNewYearPeriod()) {
-			isDateBased = !forceShow;
-			showNewYear = true;
-			setSeason('newyear');
-			startFireworks();
-		}
-
-		return () => {
-			stopFireworks();
-		};
-	});
-
-	// React to terminal theme commands
-	$effect(() => {
-		const season = $currentSeason;
-		if (season === 'newyear' && !showNewYear) {
-			showNewYear = true;
-			startFireworks();
-		} else if (season !== 'newyear' && showNewYear && !isDateBased) {
-			showNewYear = false;
-			stopFireworks();
-		} else if (season !== 'newyear' && showNewYear && isDateBased) {
-			showNewYear = false;
-			stopFireworks();
-			isDateBased = false;
-		}
+		showNewYear = true;
+		startFireworks();
+		return () => stopFireworks();
 	});
 </script>
 

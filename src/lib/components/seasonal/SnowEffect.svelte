@@ -1,27 +1,10 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { currentSeason, setSeason } from '$lib/stores/seasonStore';
 
-	let { forceShow = false }: { forceShow?: boolean } = $props();
 	let showSnow = $state(false);
 	let snowContainer = $state<HTMLDivElement>();
 	let snowInterval: ReturnType<typeof setInterval> | undefined;
 	let snowBurstTimeouts: ReturnType<typeof setTimeout>[] = [];
-	let isDateBased = false;
-
-	function isChristmasPeriod(): boolean {
-		const now = new Date();
-		const month = now.getMonth(); // 0-11
-		const day = now.getDate();
-
-		// Dicembre (mese 11) dal giorno 1 al 30 (escludiamo il 31 per Capodanno)
-		if (month === 11 && day >= 1 && day <= 30) return true;
-
-		// Gennaio (mese 0) dal 3 al 6 (escludiamo 1-2 gennaio per Capodanno)
-		if (month === 0 && day >= 3 && day <= 6) return true;
-
-		return false;
-	}
 
 	function createSnowflake() {
 		if (!snowContainer || !showSnow) return;
@@ -98,34 +81,11 @@
 		}
 	}
 
+	// Mounted by the hero only while its season is on, so there is no date to check here
 	onMount(() => {
-		if (forceShow || isChristmasPeriod()) {
-			isDateBased = !forceShow;
-			showSnow = true;
-			setSeason('snow');
-			startSnow();
-		}
-
-		return () => {
-			stopSnow();
-		};
-	});
-
-	// React to terminal theme commands
-	$effect(() => {
-		const season = $currentSeason;
-		if (season === 'snow' && !showSnow) {
-			showSnow = true;
-			startSnow();
-		} else if (season !== 'snow' && showSnow && !isDateBased) {
-			showSnow = false;
-			stopSnow();
-		} else if (season !== 'snow' && showSnow && isDateBased) {
-			// Date-based was overridden by another theme
-			showSnow = false;
-			stopSnow();
-			isDateBased = false;
-		}
+		showSnow = true;
+		startSnow();
+		return () => stopSnow();
 	});
 </script>
 

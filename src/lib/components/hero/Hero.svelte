@@ -12,10 +12,9 @@
 	import { SOCIALS, goTo, writeEmail } from '$lib/site';
 	import './hero.css';
 
-	type SeasonalProps = { forceShow?: boolean };
 	const seasonalLoaders: Record<
 		'snow' | 'summer' | 'newyear',
-		() => Promise<{ default: Component<SeasonalProps> }>
+		() => Promise<{ default: Component }>
 	> = {
 		snow: () => import('$lib/components/seasonal/SnowEffect.svelte'),
 		summer: () => import('$lib/components/seasonal/SummerEffect.svelte'),
@@ -25,7 +24,7 @@
 	// Only the active season's effect is mounted, via dynamic import, so
 	// off-season chunks never enter the initial bundle. The store starts from the
 	// calendar; the terminal's themes override it, 'default' (no season) included.
-	let SeasonalEffect = $state<Component<SeasonalProps> | null>(null);
+	let SeasonalEffect = $state<Component | null>(null);
 
 	$effect(() => {
 		const active = $currentSeason;
