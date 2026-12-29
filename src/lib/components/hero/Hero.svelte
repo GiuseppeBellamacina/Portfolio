@@ -75,18 +75,25 @@
 	}
 
 	onMount(() => {
-		let cancelTyping = () => {};
+		let typing: ReturnType<typeof startTypingEffect> | undefined;
 		let destroyed = false;
+		let shownLang = get(lang);
+		const offLang = lang.subscribe((l) => {
+			if (l === shownLang) return;
+			shownLang = l;
+			typing?.relang();
+		});
 		// The page opens when the language is settled and the photo and sky are ready (boot.ts);
 		// only then does the subtitle start typing
 		const photo = section.querySelector<HTMLImageElement>('.hero-photo');
 		if (photo) bootTask(photo.decode(), 1200);
 		void whenBooted().then(() => {
-			if (!destroyed) cancelTyping = startTypingEffect(getTexts, (now) => (runs = now));
+			if (!destroyed) typing = startTypingEffect(getTexts, (now) => (runs = now));
 		});
 		return () => {
 			destroyed = true;
-			cancelTyping();
+			typing?.stop();
+			offLang();
 		};
 	});
 </script>

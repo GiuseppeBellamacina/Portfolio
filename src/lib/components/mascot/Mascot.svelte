@@ -7,6 +7,7 @@
 	import { skillCategories } from '$lib/components/skills/skillsData';
 	import { projects } from '$lib/components/projects/projectsData';
 	import { createChooser, type Source } from './chatter';
+	import { translateLine } from './translate';
 	import { lineId } from './lineId';
 	import { CHARACTER_IDS, type CharacterId, type ModelId } from './characters';
 	import type { Expression } from './faces';
@@ -174,8 +175,8 @@
 	const TOTAL_PROJECTS = projects.length;
 	const HIGHLIGHTS = projects.filter((p) => p.importance === 3).length;
 
-	function fill(text: string) {
-		const name = character === 'turi' ? 'Turi' : get(lang) === 'it' ? 'l’Arancino' : 'the Arancino';
+	function fill(text: string, l: Lang = get(lang)) {
+		const name = character === 'turi' ? 'Turi' : l === 'it' ? 'l’Arancino' : 'the Arancino';
 		return text
 			.replace('{n}', String(TOTAL_SKILLS))
 			.replace('{p}', String(TOTAL_PROJECTS))
@@ -226,11 +227,33 @@
 		}
 		speakerEngine()?.setExpression(face);
 		if (muted || powerOff || !visible) return;
+		// A scene picks its lines when it starts: the language may have changed since
+		line = inLang(line, get(lang)) ?? line;
 		if (import.meta.env.DEV) devLog.push(line);
 		lastSayAt = performance.now();
 		clearInterval(typeTimer);
 		clearTimeout(hideTimer);
 		speaking = true;
+		write(line);
+		type(0);
+	}
+
+	/** The line in the bubble, as said */
+	let saying = '';
+	const inLang = (line: string, to: Lang) =>
+		translateLine(line, to === 'it' ? 'en' : 'it', to, fill);
+
+	function write(line: string) {
+		saying = line;
+		runs = line
+			.split('**')
+			.map((text, i) => ({ text, bold: i % 2 === 1 }))
+			.filter((r) => r.text);
+		spot = sizes = null;
+	}
+
+	function type(from: number) {
+		const total = runs.reduce((n, r) => n + r.text.length, 0);
 		const done = () => {
 			speakerEngine()?.setTalking(false);
 			hideTimer = setTimeout(() => {
@@ -238,18 +261,8 @@
 				if (mode === 'docked') engine?.setExpression('normal');
 			}, 6500);
 		};
-		runs = line
-			.split('**')
-			.map((text, i) => ({ text, bold: i % 2 === 1 }))
-			.filter((r) => r.text);
-		spot = sizes = null;
-		const total = runs.reduce((n, r) => n + r.text.length, 0);
-		if (reducedMotion) {
-			shown = total;
-			done();
-			return;
-		}
-		shown = 0;
+		shown = reducedMotion ? total : Math.min(from, total);
+		if (shown >= total) return done();
 		speakerEngine()?.setTalking(true);
 		typeTimer = setInterval(() => {
 			shown++;
@@ -258,6 +271,23 @@
 				done();
 			}
 		}, 22);
+	}
+
+	// The language changed under a line: as much of it as was written shows at once in the other
+	// one, and the writing goes on from there
+	function relang(to: Lang) {
+		if (shout) shout = inLang(shout, to) ?? shout;
+		const next = runs.length ? inLang(saying, to) : null;
+		if (next === null) return;
+		write(next);
+		// Already gone quiet: the strip on phones still shows it
+		if (!speaking) {
+			shown = next.length;
+			return;
+		}
+		clearInterval(typeTimer);
+		clearTimeout(hideTimer);
+		type(shown);
 	}
 
 	// A line from the sets: it may carry its own face ('tired|text'), else `fallback`
@@ -1882,6 +1912,12 @@
 	}
 
 	onMount(() => {
+		let shownLang = get(lang);
+		const offLang = lang.subscribe((l) => {
+			if (l === shownLang) return;
+			shownLang = l;
+			relang(l);
+		});
 		reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		muted = load(MUTE_KEY) === '1';
 		const param = new URLSearchParams(location.search).get('mascot');
@@ -1927,6 +1963,7 @@
 		document.addEventListener('visibilitychange', onVisibility);
 		idleTimer = setInterval(onIdleCheck, 4000);
 		return () => {
+			offLang();
 			clearTimeout(arrival);
 			cancelled = true;
 			clearTimeout(resizeTimer);
