@@ -1,6 +1,7 @@
 import { reducedMotion } from './site';
 
-// Every press answers: a few stars fly from the point, and the control's icon makes its own move
+// Every press answers: the control's icon makes its own move, and at New Year or with the rainbow
+// theme a few stars fly from the point
 
 const at = (x: number, y: number, more = '') => ({ transform: `translate(${x}px, ${y}px)${more}` });
 
@@ -23,11 +24,14 @@ const MOVES: [RegExp, Keyframe[]][] = [
 const HOP = [at(0, 0), at(0, -7, ' rotate(-12deg)'), at(0, 0, ' rotate(8deg)'), at(0, 0)];
 
 function sparks(x: number, y: number) {
+	const rainbow = document.body.classList.contains('theme-rainbow');
+	if (!rainbow && !document.body.classList.contains('season-newyear')) return;
 	for (let i = 0; i < 7; i++) {
 		const star = document.createElement('span');
 		star.className = 'click-spark';
 		star.style.left = `${x}px`;
 		star.style.top = `${y}px`;
+		if (rainbow) star.style.setProperty('--primary-color', `hsl(${i * 51} 90% 65%)`);
 		document.body.append(star);
 		const angle = (i / 7) * Math.PI * 2 + Math.random() * 0.8;
 		const far = 18 + Math.random() * 20;

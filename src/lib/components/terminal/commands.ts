@@ -465,6 +465,8 @@ const rainbowCommand: CommandHandler = ({ tr }) => {
 		'--galaxy-c12': '#cecece'
 	};
 	applyPaletteVars(rainbowVars);
+	// The colours of the page itself are in app.css; Turi paints himself
+	document.body.classList.add('theme-rainbow');
 	return [
 		{
 			type: 'html',
