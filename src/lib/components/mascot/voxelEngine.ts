@@ -31,6 +31,7 @@ import {
 	CHARACTERS,
 	MODELS,
 	hash3,
+	bedHatFor,
 	hatFor,
 	type Hat,
 	type Character,
@@ -64,6 +65,10 @@ export interface VoxelMascot {
 	setThrust(on: boolean): void;
 	/** A gag for the muted bot: tape over the mouth, a crossed-out speaker, or powered off */
 	setGag(g: Gag): void;
+	/** Gone to bed: the nightcap, whatever hat the season had on */
+	setNightcap(on: boolean): void;
+	/** Asleep on the floor on its side */
+	setLying(on: boolean): void;
 	refreshColors(): void;
 	tick(dtMs: number, motion: Motion): void;
 	dispose(): void;
@@ -203,6 +208,7 @@ export function createVoxelMascot(
 	let fall = 0;
 	let fallV = 0;
 	let fallDir = 1;
+	let asleep = false; // lying down
 	let thrust = 0;
 	let thrustTarget = 0;
 	/** Where the flames start, relative to the model centre */
@@ -214,6 +220,10 @@ export function createVoxelMascot(
 
 	let currentId: ModelId = character;
 	let currentHat: Hat = 'propeller';
+	let rainbow = false;
+	let rainbowMs = 0;
+	let inBed = false;
+	const hatNow = (): Hat => (inBed ? bedHatFor : hatFor)(document.body.classList);
 
 	function build(id: ModelId) {
 		if (mesh) {
@@ -229,7 +239,7 @@ export function createVoxelMascot(
 			tape = null;
 		}
 		currentId = id;
-		currentHat = hatFor(document.body.classList);
+		currentHat = hatNow();
 		model =
 			id in MODELS
 				? MODELS[id as keyof typeof MODELS]()
@@ -379,7 +389,8 @@ export function createVoxelMascot(
 
 	function refreshColors() {
 		// Season and night swap Turi's hat, which changes the geometry
-		if (hatFor(document.body.classList) !== currentHat) return build(currentId);
+		if (hatNow() !== currentHat) return build(currentId);
+		rainbow = document.body.classList.contains('theme-rainbow');
 		palette = model.palette(css, document.body.classList.contains('tod-night'));
 		paint();
 		face.setColor(palette.glow);
@@ -397,6 +408,10 @@ export function createVoxelMascot(
 		if (!mesh) return;
 		model.voxels.forEach((v, i) => {
 			color.set(v.color ?? palette[v.role]);
+			if (rainbow && v.role !== 'dark' && !v.color) {
+				const hue = (v.x * 0.04 + v.y * 0.07 + 10 - (reducedMotion ? 0 : time * 0.12)) % 1;
+				color.setHSL(hue, 0.9, v.role === 'accent' ? 0.75 : v.role === 'shade' ? 0.46 : 0.6);
+			}
 			// Anger floods the body (not the screen) with a hot red-orange
 			// Hats and other accessories (fixed colour) don't get angry, only the body
 			if (anger > 0 && v.role !== 'dark' && !v.color) color.lerp(rage, anger * 0.75);
@@ -418,6 +433,16 @@ export function createVoxelMascot(
 
 	function tickShimmer(dtMs: number) {
 		if (!mesh || !baseColor.length) return;
+		if (rainbow) {
+			// The bands flow instead of shimmering
+			shimmering.clear();
+			rainbowMs += dtMs;
+			if (!reducedMotion && rainbowMs > 80) {
+				rainbowMs = 0;
+				paint();
+			}
+			return;
+		}
 		// Not when it is still by choice (powered off, reduced motion): put everything back
 		const calm = reducedMotion || gag === 'off';
 		if (calm && shimmering.size) {
@@ -617,6 +642,18 @@ export function createVoxelMascot(
 			}
 			paint();
 		},
+		setNightcap(on) {
+			inBed = on;
+			refreshColors();
+		},
+		setLying(on) {
+			if (on === asleep) return;
+			asleep = on;
+			if (on) {
+				fallDir = Math.random() < 0.5 ? 1 : -1;
+				fallV = 0;
+			}
+		},
 		setRocket(on) {
 			rocketOn = on;
 			if (rocket) rocket.visible = on;
@@ -639,13 +676,14 @@ export function createVoxelMascot(
 
 			const speed = Math.hypot(motion.vx, motion.vy);
 			// Powered off it is an object: no hovering bob, no sway
-			const still = reducedMotion || gag === 'off';
+			const lies = gag === 'off' || asleep;
+			const still = reducedMotion || lies;
 			const bob = still ? 0 : Math.sin(time * 2.2) * 0.35;
 			const sway = still ? 0 : Math.sin(time * 1.3) * 0.06;
 			// Lean into the direction of travel, plus the spin from the physics
 			const lean = Math.max(-0.5, Math.min(0.5, -motion.vx / 2500));
 			// Powered off: tips over and bounces once, then lies still
-			const fallTarget = gag === 'off' ? 1 : 0;
+			const fallTarget = lies ? 1 : 0;
 			if (reducedMotion) fall = fallTarget;
 			else {
 				fallV += (fallTarget - fall) * 90 * dt;
@@ -656,8 +694,8 @@ export function createVoxelMascot(
 					fallV *= -0.35;
 				}
 			}
-			const lying = gag === 'off' ? 0 : 1;
-			root.rotation.set(0, 0, -motion.angle + (lean + sway) * lying + fall * 1.5 * fallDir);
+			const upright = lies ? 0 : 1;
+			root.rotation.set(0, 0, -motion.angle + (lean + sway) * upright + fall * 1.5 * fallDir);
 			// Anger fades in and out; repaint only while it is changing
 			const prevAnger = anger;
 			// Flares up in ~0.2 s, calms down over ~2.5 s

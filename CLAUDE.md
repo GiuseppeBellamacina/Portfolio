@@ -21,7 +21,7 @@ bun run format          # prettier --write .
 bun run format:check
 ```
 
-There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts`, `bun scripts/check-flight.ts` after touching `mascot/physics.ts`, `bun scripts/check-words.ts` after touching `mascot/words.ts` and `bun scripts/check-chatter.ts` after touching `mascot/chatter.ts`, `bun scripts/check-journey.ts` after touching `space/journey.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
+There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts`, `bun scripts/check-flight.ts` after touching `mascot/physics.ts`, `bun scripts/check-words.ts` after touching `mascot/words.ts` and `bun scripts/check-chatter.ts` after touching `mascot/chatter.ts`, `bun scripts/check-journey.ts` after touching `space/journey.ts`, `bun scripts/check-carry.ts` after touching `mascot/carry.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
 
 ### Asset scripts
 
@@ -55,7 +55,7 @@ Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`,
 
 ### Seasonal theme system
 
-`src/lib/stores/seasonStore.ts` holds a `currentSeason` store (`'default' | 'snow' | 'summer' | 'newyear'`). The root layout applies it as a `season-*` class on `<body>` via `$effect`; `src/app.css` redefines the same CSS custom properties (`--primary-color`, `--neon-*`, `--bg-*`, etc.) per season class. Real seasons are date-driven (Snow: Dec 1–30 & Jan 3–6; Summer: Jun–Aug; New Year: Dec 31–Jan 2); the terminal's `theme` command can also force a season temporarily by calling `setSeason`/`resetSeason` directly, bypassing the calendar logic.
+`src/lib/stores/seasonStore.ts` holds a `currentSeason` store (`'default' | 'snow' | 'summer' | 'newyear'`). The root layout applies it as a `season-*` class on `<body>` via `$effect`; `src/app.css` redefines the same CSS custom properties (`--primary-color`, `--neon-*`, `--bg-*`, etc.) per season class. The store re-reads the calendar every minute (`initSeason`), unless a theme was picked by hand; the dates live in `seasonStore.ts` and in the inline script of `app.html`, nowhere else. Real seasons are date-driven (Snow: Dec 1–29 & Jan 2–6; Summer: Jun–Aug; New Year: Dec 30–Jan 1); the terminal's `theme` command can also force a season temporarily by calling `setSeason`/`resetSeason` directly, bypassing the calendar logic.
 
 ### Terminal
 

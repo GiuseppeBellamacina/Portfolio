@@ -6,7 +6,8 @@
 
 export type Role = 'base' | 'shade' | 'accent' | 'dark' | 'glow';
 export type CharacterId = 'turi' | 'arancino';
-export type Hat = 'propeller' | 'santa' | 'nightcap' | 'party' | 'straw';
+export type Hat = 'propeller' | 'santa' | 'nightcap' | 'party' | 'straw' | BedHat;
+type BedHat = 'bed-snow' | 'bed-newyear' | 'bed-summer' | 'bed-rainbow';
 export interface Voxel {
 	x: number;
 	y: number;
@@ -119,12 +120,57 @@ function cone(
 }
 
 export function hatFor(classes: DOMTokenList): Hat {
-	if (classes.contains('season-snow')) return 'santa';
+	// New Year parties all night: hat and glass stay on until he goes to bed
 	if (classes.contains('season-newyear')) return 'party';
-	if (classes.contains('tod-night')) return 'nightcap';
+	if (classes.contains('tod-night')) return bedHatFor(classes);
+	if (classes.contains('season-snow')) return 'santa';
 	if (classes.contains('season-summer')) return 'straw';
 	return 'propeller';
 }
+
+/** What he wears at night and in bed: the season's or the theme's own cap, else the blue one */
+export function bedHatFor(classes: DOMTokenList): Hat {
+	if (classes.contains('theme-rainbow')) return 'bed-rainbow';
+	if (classes.contains('season-snow')) return 'bed-snow';
+	if (classes.contains('season-newyear')) return 'bed-newyear';
+	if (classes.contains('season-summer')) return 'bed-summer';
+	return 'nightcap';
+}
+
+const RAINBOW = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7'];
+const BED_HATS: Record<BedHat, Parameters<typeof cone>[2]> = {
+	// Candy cane, green trim and a snowball
+	'bed-snow': {
+		trim: '#15803d',
+		body: (y) => (y % 2 === 0 ? '#dc2626' : '#f8fafc'),
+		pompom: '#f8fafc',
+		height: 7,
+		droop: -0.17
+	},
+	// The midnight sky, with gold stars
+	'bed-newyear': {
+		trim: '#fbbf24',
+		body: (y, x, z) => (hash3(x, y, z) > 0.8 ? '#fde68a' : '#1e1b4b'),
+		pompom: '#fbbf24',
+		height: 7,
+		droop: -0.17
+	},
+	// Beach stripes, shorter for the heat
+	'bed-summer': {
+		trim: '#f8fafc',
+		body: (y) => (y % 2 === 0 ? '#38bdf8' : '#fde047'),
+		pompom: '#fb7185',
+		height: 5,
+		droop: -0.3
+	},
+	'bed-rainbow': {
+		trim: '#f8fafc',
+		body: (y) => RAINBOW[(y - 6) % RAINBOW.length],
+		pompom: '#f8fafc',
+		height: 7,
+		droop: -0.17
+	}
+};
 
 function addHat(head: Voxel[], hat: Hat): Voxel[] {
 	const out: Voxel[] = [];
@@ -135,7 +181,9 @@ function addHat(head: Voxel[], hat: Hat): Voxel[] {
 		taken.add(k);
 		out.push({ x, y, z, role: 'base', color, spin });
 	};
-	if (hat === 'propeller') {
+	if (hat in BED_HATS) {
+		cone(out, taken, BED_HATS[hat as BedHat]);
+	} else if (hat === 'propeller') {
 		// Propeller beanie: striped cap, little stem, red and blue blades
 		const stripes = ['#facc15', '#ef4444', '#3b82f6', '#22c55e'];
 		const wedge = (x: number, z: number) =>

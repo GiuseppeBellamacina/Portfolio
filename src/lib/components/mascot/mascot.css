@@ -11,6 +11,57 @@
 .mascot.is-hidden {
 	display: none;
 }
+/* The z's of a sleeper, rising from beside its head */
+.mascot-zzz {
+	position: absolute;
+	left: 80%;
+	top: 18%;
+	color: color-mix(in srgb, var(--primary-color) 25%, white);
+	font:
+		800 1.3rem/1 'Sora',
+		sans-serif;
+	text-shadow:
+		0 0 6px var(--primary-color),
+		0 0 2px #000;
+}
+.mascot-zzz b {
+	position: absolute;
+	animation: mascotZzz 2.4s ease-out infinite;
+	opacity: 0;
+}
+.mascot-zzz b:nth-child(2) {
+	font-size: 1.6rem;
+	animation-delay: 0.8s;
+}
+.mascot-zzz b:nth-child(3) {
+	font-size: 1.9rem;
+	animation-delay: 1.6s;
+}
+@keyframes mascotZzz {
+	0% {
+		transform: translate(0, 0) scale(0.6);
+		opacity: 0;
+	}
+	25% {
+		opacity: 1;
+	}
+	100% {
+		transform: translate(26px, -48px) scale(1.1);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.mascot-zzz b {
+		animation: none;
+		opacity: 1;
+	}
+	.mascot-zzz b:nth-child(2) {
+		transform: translate(12px, -16px);
+	}
+	.mascot-zzz b:nth-child(3) {
+		transform: translate(26px, -36px);
+	}
+}
 /* During a bot swap nobody grabs the one that is about to leave */
 .mascot.is-busy .mascot-hit {
 	pointer-events: none;

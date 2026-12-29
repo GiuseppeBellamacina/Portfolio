@@ -1,19 +1,10 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { currentSeason, setSeason } from '$lib/stores/seasonStore';
 
-	let { forceShow = false }: { forceShow?: boolean } = $props();
 	let showSummer = $state(false);
 	let canvas = $state<HTMLCanvasElement>();
 	let effectCleanup: (() => void) | undefined;
 	let startTimeout: ReturnType<typeof setTimeout> | undefined;
-	let isDateBased = false;
-
-	function isSummerPeriod(): boolean {
-		const now = new Date();
-		const month = now.getMonth();
-		return month >= 5 && month <= 7;
-	}
 
 	interface Firefly {
 		x: number;
@@ -154,34 +145,12 @@
 		effectCleanup = undefined;
 	}
 
+	// Mounted by the hero only while its season is on, so there is no date to check here
 	onMount(() => {
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		if (forceShow || isSummerPeriod()) {
-			isDateBased = !forceShow;
-			showSummer = true;
-			setSeason('summer');
-			startFireflies();
-		}
-
-		return () => {
-			stopFireflies();
-		};
-	});
-
-	// React to terminal theme commands
-	$effect(() => {
-		const season = $currentSeason;
-		if (season === 'summer' && !showSummer) {
-			showSummer = true;
-			startFireflies();
-		} else if (season !== 'summer' && showSummer && !isDateBased) {
-			showSummer = false;
-			stopFireflies();
-		} else if (season !== 'summer' && showSummer && isDateBased) {
-			showSummer = false;
-			stopFireflies();
-			isDateBased = false;
-		}
+		showSummer = true;
+		startFireflies();
+		return () => stopFireflies();
 	});
 </script>
 

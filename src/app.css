@@ -781,3 +781,108 @@ body.tod-night .terminal ::selection {
 	color: #1e1b4b;
 	-webkit-text-fill-color: #1e1b4b;
 }
+
+/* ── Rainbow: the terminal's secret theme ── */
+body.theme-rainbow {
+	--rainbow: linear-gradient(
+		90deg,
+		#ff5f5f,
+		#ff9f1c,
+		#ffd60a,
+		#4ade80,
+		#22d3ee,
+		#60a5fa,
+		#c084fc,
+		#ff5fd2,
+		#ff5f5f
+	);
+
+	#home {
+		--primary-color: #ff5fd2;
+		--secondary-color: #ff5fd2;
+		--accent: #ff5fd2;
+		--primary-rgb: 255, 95, 210;
+	}
+	#about {
+		--primary-color: #ff9f1c;
+		--secondary-color: #ff9f1c;
+		--accent: #ff9f1c;
+		--primary-rgb: 255, 159, 28;
+	}
+	#experience {
+		--primary-color: #ffd60a;
+		--secondary-color: #ffd60a;
+		--accent: #ffd60a;
+		--primary-rgb: 255, 214, 10;
+	}
+	#projects {
+		--primary-color: #4ade80;
+		--secondary-color: #4ade80;
+		--accent: #4ade80;
+		--primary-rgb: 74, 222, 128;
+	}
+	#skills {
+		--primary-color: #22d3ee;
+		--secondary-color: #22d3ee;
+		--accent: #22d3ee;
+		--primary-rgb: 34, 211, 238;
+	}
+	#contact {
+		--primary-color: #a78bfa;
+		--secondary-color: #a78bfa;
+		--accent: #a78bfa;
+		--primary-rgb: 167, 139, 250;
+	}
+
+	#main-content section[id] :is(h1, h2),
+	section[id] .btn-primary,
+	.nav-done {
+		background: var(--rainbow) 0 0 / 200% 100%;
+		animation: rainbow-flow 6s linear infinite;
+	}
+
+	#main-content section[id] :is(h1, h2):not(.sr-only) {
+		background-clip: text;
+		color: transparent;
+	}
+
+	section[id] .btn-primary {
+		color: var(--on-accent);
+	}
+
+	.nav-stop.past:nth-of-type(2) {
+		background: #ff5f5f;
+	}
+
+	.nav-stop.past:nth-of-type(3) {
+		background: #ff9f1c;
+	}
+
+	.nav-stop.past:nth-of-type(4) {
+		background: #ffd60a;
+	}
+
+	.nav-stop.past:nth-of-type(5) {
+		background: #4ade80;
+	}
+
+	.nav-stop.past:nth-of-type(6) {
+		background: #22d3ee;
+	}
+
+	.nav-stop.past:nth-of-type(7) {
+		background: #c084fc;
+	}
+}
+
+@keyframes rainbow-flow {
+	to {
+		background-position: -200% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.theme-rainbow :is(h1, h2, .btn-primary, .nav-done) {
+		animation: none !important;
+	}
+}

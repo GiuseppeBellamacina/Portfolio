@@ -214,8 +214,8 @@
 				var m = d.getMonth();
 				var day = d.getDate();
 				var season = 'default';
-				if ((m === 11 && day === 31) || (m === 0 && day <= 2)) season = 'newyear';
-				else if ((m === 11 && day >= 1 && day <= 30) || (m === 0 && day >= 3 && day <= 6))
+				if ((m === 11 && day >= 30) || (m === 0 && day === 1)) season = 'newyear';
+				else if ((m === 11 && day >= 1 && day <= 29) || (m === 0 && day >= 2 && day <= 6))
 					season = 'snow';
 				else if (m >= 5 && m <= 7) season = 'summer';
 				if (season !== 'default') document.body.classList.add('season-' + season);

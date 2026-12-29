@@ -11,9 +11,9 @@ The portfolio of an AI engineer, told as one trip through space: from the galaxy
 - **One sky for the whole page** - A single WebGPU scene (WebGL2 where there is no WebGPU) follows the scroll: the galaxy, one of its stars, a nebula, a planetary system, star clusters and a ray-traced black hole you actually fly to.
 - **Everything follows the theme** - Seasons, night mode and terminal palettes recolour sky, black hole, interface and mascot together
 - **Seasonal Effects System** - Automatic themed animations based on calendar periods:
-  - 🎄 **Snow** (Dec 1-30 and Jan 3-6)
+  - 🎄 **Snow** (Dec 1-29 and Jan 2-6)
   - 🌟 **Summer** (Jun-Aug)
-  - 🎆 **New Year** (Dec 31-Jan 2)
+  - 🎆 **New Year** (Dec 30-Jan 1)
 - **Terminal Theme Control** - The terminal's `theme` command lists the themes, seasonal ones and the classic purple, available all year round
 - **Turi & Arancino, the voxel mascots** - Two three.js voxel bots that guide the visitor (see below)
 - **Braided timeline** - Two trails on a real time scale, wound together in the years of study and work at once
@@ -178,10 +178,10 @@ A panel on the right that opens by itself beside the bio and from the `>_` key a
 ### Mascot (Turi and Arancino)
 
 - **Faces** (`mascot/faces.ts`): 18 moods, each a handful of numbers (lids, brows, mouth, blush, tears...) blended into the next and drawn on a 36×28 LED matrix wrapped around the screen; the eyes follow the pointer, blink and glance around, the mouth moves with the words.
-- **Engine** (`mascot/voxelEngine.ts`, `characters.ts`): instanced voxel meshes, a seasonal hat (propeller, santa, nightcap, party, straw; hats keep their colour when the bot is angry), sparks, a rocket and a few extra models (the two helmets and the synth of the DJ scene).
-- **Behaviour** (`Mascot.svelte`): docks next to each section and comments on it, on the project you open, on the experience cards and on the skills; can be carried and thrown (it screams, complains on impact, gets angry if you tap or shake it too much, and on desktop dodges the cursor (or runs from it for a few seconds) when tapped too often in a row); falls asleep when idle; moves aside when the terminal opens; rocket ride (or lift) when you go back to the top; swaps with the other bot with a little show.
-- **Muting**: the × mutes it with a random gag (tape over the mouth, a crossed-out speaker, or powered off: it falls on its side, the propeller stops and it ignores the cursor).
-- **Konami code** (↑↑↓↓←→←→BA): a jump, or a DJ scene with two helmeted bots and a voxel synth.
+- **Engine** (`mascot/voxelEngine.ts`, `characters.ts`): instanced voxel meshes, a day and a night hat for each theme (New Year keeps the party hat until bedtime; hats keep their colour when the bot is angry), sparks, a rocket and a few extra models (the two helmets and the synth of the DJ scene).
+- **Behaviour** (`Mascot.svelte`): docks next to each section and comments on it, on the project you open, on the experience cards and on the skills; can be carried and thrown (it screams, complains on impact, gets angry if you tap or shake it too much, and on desktop dodges the cursor (or runs from it for a few seconds) when tapped too often in a row); left alone it dozes, then sinks to the floor, puts on a nightcap and sleeps until tapped, thrown or shaken; moves aside when the terminal opens; rocket ride (or lift) when you go back to the top; swaps with the other bot with a little show.
+- **Muting**: the × mutes it with a random gag (tape over the mouth or a crossed-out speaker).
+- **Konami code** (↑↑↓↓←→←→BA): it powers off (it falls on its side, the propeller stops and it ignores the cursor until tapped), or a DJ scene with two helmeted bots and a voxel synth.
 - **Lines** (`mascotData.ts`, Italian and English): events have shuffle-bag sets. What it says on a tap or in a quiet spell is chosen by `chatter.ts`: sources compete (its own lines, curiosities and pop culture, ideas, the current section, the season, the other bot); a line already said is strongly discouraged and recovers slowly, a small exhausted set sits out its turn, the source and the topic of the last lines count less, and a section's own lines gain weight the longer you stay in it. The memory lasts until the page is refreshed. It always opens with the same introduction as the guide.
 
 ## 🌟 Performance Optimizations

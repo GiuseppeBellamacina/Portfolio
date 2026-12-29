@@ -9,7 +9,7 @@
 	import { initLangMorph } from '$lib/langMorph';
 	import { initClickFeedback } from '$lib/clickFeedback';
 	import { startBoot } from '$lib/boot';
-	import { currentSeason } from '$lib/stores/seasonStore';
+	import { currentSeason, initSeason } from '$lib/stores/seasonStore';
 	import { initTimeOfDay, timeOfDay } from '$lib/stores/timeOfDayStore';
 
 	injectAnalytics({ mode: dev ? 'development' : 'production' });
@@ -20,6 +20,7 @@
 	onMount(() => {
 		initLang();
 		initTimeOfDay();
+		const offSeason = initSeason();
 		// Children have already registered what the opening waits for (their onMount runs first)
 		startBoot();
 
@@ -35,6 +36,7 @@
 			document.removeEventListener('visibilitychange', onVis);
 			offMorph();
 			offFeedback();
+			offSeason();
 		};
 	});
 

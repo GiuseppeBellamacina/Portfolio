@@ -8,6 +8,7 @@
 	import { projects } from '$lib/components/projects/projectsData';
 	import { createChooser, type Source } from './chatter';
 	import { translateLine } from './translate';
+	import { createCarry, type Mood } from './carry';
 	import { lineId } from './lineId';
 	import { CHARACTER_IDS, type CharacterId, type ModelId } from './characters';
 	import type { Expression } from './faces';
@@ -33,6 +34,7 @@
 		arancinoLines,
 		backLines,
 		placeLines,
+		dockLines,
 		clickLines,
 		ideaLines,
 		idleLines,
@@ -41,7 +43,9 @@
 		annoyedLines,
 		dodgeLines,
 		backTabLines,
-		konamiLines,
+		wakeLines,
+		carryLines,
+		shakenAwakeLines,
 		introLines,
 		konamiHints,
 		sceneLines,
@@ -128,8 +132,8 @@
 		setItem: (key: string, value: string) => localStorage.setItem(key, value)
 	};
 	const idLog: string[] = [];
-	const GAGS = ['tape', 'speaker', 'off'] as const;
-	const KONAMI_SCENES = ['jump', 'daft'] as const;
+	const GAGS = ['tape', 'speaker'] as const;
+	const KONAMI_SCENES = ['off', 'daft'] as const;
 	// The synth's LED matrix is a face grid: these patterns light it up on the beat
 	const SYNTH_LEDS: Expression[] = ['happy', 'wow', 'dizzy', 'star', 'love', 'angry', 'tired'];
 	const GLANCES: Expression[] = ['wink', 'think', 'happy', 'smug', 'shy', 'worried'];
@@ -221,6 +225,8 @@
 
 	const devLog: string[] = [];
 	function say(line: string, face: Expression = 'normal') {
+		// Asleep on the floor: not a word, and the face stays asleep
+		if (nap === 'bed') return;
 		if (traveling) {
 			queued = { line, face };
 			return;
@@ -299,9 +305,26 @@
 	// The shout is plain text: no bold markers
 	const plain = (s: string) => s.replaceAll('**', '');
 
-	// Powered off (one of the mute gags): it looks at nothing and reacts to nothing
+	// Powered off (the Konami code): it looks at nothing and reacts to nothing
 	let powerOff = false;
-	function setGag(g: 'none' | (typeof GAGS)[number]) {
+	// Left alone: first it dozes where it is, then it sinks to the floor and goes to bed there
+	// (not saved: the next visit starts awake)
+	let nap = $state<null | 'doze' | 'bed'>(null);
+	/** Where it sleeps; `y` goes down to the floor, slowly */
+	let bed = { x: 0, y: 0 };
+	const SINK = 90; // px/s
+	// Woken by being shaken or thrown: once let go, that is what he talks about
+	let shaken = false;
+	// Said once: a later trip (switched off and on again) has nothing to do with that carry
+	function letGo(lines: string[]) {
+		const about = shaken ? shakenAwakeLines[get(lang)] : mood ? carryLines[get(lang)].after : lines;
+		shaken = false;
+		mood = 0;
+		return about;
+	}
+	/** Switched off or in bed: nothing on the page moves it or makes it talk */
+	const out = () => powerOff || nap === 'bed';
+	function setGag(g: 'none' | 'off' | (typeof GAGS)[number]) {
 		const wasOff = powerOff;
 		powerOff = g === 'off';
 		engine?.setGag(g);
@@ -386,7 +409,6 @@
 	let section: SectionId = 'home';
 	let hits = 0;
 	let restMs = 0;
-	let lastComplaint = 0;
 	/** Where the user dropped it, as viewport fractions; overrides the section anchors */
 	let placed: { fx: number; fy: number } | null = null;
 	let clock = 0;
@@ -401,7 +423,7 @@
 
 	function anchor(a = baseAnchor()) {
 		// Powered off it doesn't hover either
-		if (reducedMotion || powerOff) return a;
+		if (reducedMotion || out()) return a;
 		// Never perfectly still: a slow hover around the resting point (and, on a rocket ride,
 		// dragged behind the page that rushes up)
 		const x = a.x + Math.sin(clock * 0.7) * 5 + Math.sin(clock * 1.13 + 1.7) * 4;
@@ -426,6 +448,8 @@
 	function baseAnchor() {
 		// A scene is directing it (leaving the stage, taking its place)
 		if (sceneGoal) return sceneGoal;
+		// Going to bed, or in it
+		if (nap === 'bed') return bed;
 		// Dodging the cursor
 		if (dodgeGoal && !strip) return dodgeGoal;
 		// Powered off and dropped: it stays where it fell, even on a phone
@@ -495,7 +519,7 @@
 		goal = to;
 		if (Math.hypot(to.x - body.x, to.y - body.y) < ARRIVED) return;
 		flight = planFlight(body, to, bounds());
-		if (powerOff) return;
+		if (out()) return;
 		// It looks where it is going, and crouches before the leap
 		engine?.lookAt(flight.dir.x * 500, flight.dir.y * 500);
 		if (flight.wait > 0) engine?.bump(0.22);
@@ -503,7 +527,7 @@
 
 	/** Eyes back on the cursor, or on the visitor */
 	function lookBack() {
-		if (powerOff) return;
+		if (out()) return;
 		const p = pointerAt ?? body;
 		engine?.lookAt(
 			lookReach(p.x - body.x, body.x, innerWidth),
@@ -521,18 +545,21 @@
 	let quietMs = 0;
 	let lastDrag = 0;
 
-	// A celebratory jump: it lands without complaining
-	let playful = false;
+	// Thrown and hurt, it lies there for a moment and complains, then flies back
+	let bumped = 0; // hardest hit of this throw (px/s)
+	let grounded = false;
+	const GROUND_MS = 2600; // on the floor once it has come to rest: long enough to read it
 
 	function onImpact(speed: number) {
 		hits++;
+		bumped = Math.max(bumped, speed);
 		engine?.bump(Math.min(1, speed / 2500));
-		if (playful) return;
-		const now = performance.now();
-		if (now - lastComplaint < 900) return;
-		lastComplaint = now;
+		engine?.setExpression(hits >= 3 || speed > 2600 ? 'dizzy' : 'worried');
+	}
+
+	function complain() {
 		const c = parseLine(draw(own().hit ?? complaints[get(lang)]), 'angry');
-		say(c.text, hits >= 3 || speed > 2600 ? 'dizzy' : c.face);
+		say(c.text, hits >= 3 || bumped > 2600 ? 'dizzy' : c.face);
 	}
 
 	// The shout trails the mascot: it closes SHOUT_FOLLOW of the gap per second, and never
@@ -686,8 +713,10 @@
 	function updateQuiet(dtMs: number) {
 		const speed = Math.hypot(body.vx, body.vy);
 		let moving: boolean;
-		if (mode === 'flying' || mode === 'launching') moving = true;
+		if ((mode === 'flying' && !grounded) || mode === 'launching') moving = true;
 		else if (mode === 'held') moving = speed > HELD_TALK_SPEED;
+		// Lying where it fell: still, however far from its place
+		else if (grounded) moving = false;
 		else {
 			const a = baseAnchor();
 			moving = Math.hypot(a.x - body.x, a.y - body.y) > ARRIVED || speed > TALK_SPEED;
@@ -854,30 +883,40 @@
 			}
 			if (hit > 500) onImpact(hit);
 			restMs = isResting(body, bounds()) ? restMs + dtMs : 0;
+			// Before it flies back it says what it thinks of the landing
+			if (restMs > 700 && bumped && !grounded && !powerOff && !muted) {
+				grounded = true;
+				shout = null;
+				complain();
+			}
 			if (restMs > 700 && powerOff) {
 				// Powered off it can't fly back: it stays where it fell, lifeless
 				const b = bounds();
 				placed = { fx: body.x / b.width, fy: body.y / b.height };
 				body.vx = body.vy = body.spin = 0;
 				mode = 'docked';
-				playful = false;
-			} else if (restMs > 700) {
+			} else if (restMs > (grounded ? 700 + GROUND_MS : 700)) {
 				mode = 'returning';
+				grounded = false;
+				bumped = 0;
 				shout = null;
-				playful = false;
 				// Unwind the spin by the shortest way round
 				body.angle = Math.atan2(Math.sin(body.angle), Math.cos(body.angle));
-				// A complaint from the landing beats the generic "back to my spot"
-				if (!queued) {
-					const b = parseLine(draw(backLines[get(lang)]), 'normal');
+				// Something said on the way beats the generic "back to my spot", but not the line
+				// about being woken
+				if (!queued || shaken) {
+					const b = parseLine(draw(letGo(backLines[get(lang)])), 'normal');
 					queued = { line: b.text, face: b.face };
 				}
 			}
+		} else if (mode === 'held') {
+			if (!muted && !out()) feelCarried(performance.now());
 		} else if (mode === 'docked' || mode === 'returning') {
+			if (nap === 'bed') bed.y = Math.min(lowest(), bed.y + SINK * dt);
 			const held = goal && betweenPlaces() ? goal : null;
 			const a = anchor(held ?? baseAnchor());
 			let tilt = 0;
-			if (sceneGoal || dodgeGoal) flight = goal = null;
+			if (sceneGoal || dodgeGoal || nap === 'bed') flight = goal = null;
 			else if (!reducedMotion && !held) setOff(baseAnchor());
 			if (reducedMotion) {
 				body.x = a.x;
@@ -942,6 +981,8 @@
 		const lagTarget = riding ? Math.min(innerHeight * 0.28, scrollSpeed * 0.09) : 0;
 		rideLag += (lagTarget - rideLag) * (1 - Math.exp(-dt * 3));
 		updateQuiet(dtMs);
+		// Round as it is, the Arancino sleeps on its side once it has sunk to the floor
+		engine?.setLying(nap === 'bed' && character === 'arancino' && body.y >= lowest() - 1);
 		if (visible) {
 			place(dt);
 			engine?.tick(dtMs, {
@@ -988,6 +1029,23 @@
 		sayRaw(draw(own().angry ?? angryLines[get(lang)]), 'angry');
 	}
 
+	// Carried, he gets angry by degrees (carry.ts), and says so at each step
+	const carry = createCarry();
+	let mood: Mood = 0;
+	function feelCarried(now: number) {
+		const felt = carry.feel(body.vx, body.vy, now);
+		if (felt > mood) {
+			mood = felt;
+			if (mood === 2) {
+				engine?.setAngry(true);
+				rant();
+			} else {
+				engine?.setExpression('worried');
+				sayRaw(draw(carryLines[get(lang)].uneasy), 'worried');
+			}
+		} else if (mood === 2 && now - lastRant > 3200) rant();
+	}
+
 	function onPointerDown(e: PointerEvent) {
 		if (e.button !== 0) return;
 		pointerId = e.pointerId;
@@ -1006,28 +1064,39 @@
 			if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) return;
 			dragging = true;
 			mode = 'held';
+			shaken = false;
+			mood = 0;
+			grounded = false;
+			bumped = 0;
 			shout = null;
 			// The first rant waits until it is held still (see updateQuiet)
 			traveling = true;
 			quietMs = 0;
 			queued = null;
-			if (!muted && !powerOff) {
-				engine?.setAngry(true);
-				rant();
+			carry.lift(performance.now());
+			if (!muted && !out()) {
+				engine?.setExpression('wow');
+				sayRaw(draw(carryLines[get(lang)].up), 'wow');
 			}
 		}
 		const now = performance.now();
 		lastDrag = now;
-		// Keeps grumbling while it is carried around (heard whenever it slows down)
-		if (!muted && !powerOff && now - lastRant > 3200) rant();
 		samples.push({ x: e.clientX, y: e.clientY, t: now });
 		while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
 		const first = samples[0];
 		const span = Math.max(16, now - first.t) / 1000;
 		body.vx = (e.clientX - first.x) / span;
 		body.vy = (e.clientY - first.y) / span;
+		// Shaken hard, a sleeper wakes up
+		if (nap === 'bed' && Math.hypot(body.vx, body.vy) > THROW_SPEED) {
+			wakeUp();
+			shaken = true;
+			mood = 2;
+			lastRant = now;
+			engine?.setAngry(true);
+		}
 		// Shaken about fast, it screams like when it is thrown; calmer again, the scream stops
-		if (!muted && !powerOff) {
+		if (!muted && !out()) {
 			const v = Math.hypot(body.vx, body.vy);
 			if (v > THROW_SPEED && !shout) shout = plain(draw(shoutLines[get(lang)]));
 			else if (v < THROW_SPEED * 0.35) shout = null;
@@ -1045,13 +1114,28 @@
 			return;
 		}
 		dragging = false;
-		engine?.setAngry(false);
+		// What it was about to say in the hand is stale once let go
+		queued = null;
+		// Put down angry, he stays red for a moment
+		if (mood === 2) fume();
+		else engine?.setAngry(false);
 		shout = null;
 		const MAX = 4500;
 		const speed = Math.hypot(body.vx, body.vy);
 		if (speed > MAX) {
 			body.vx *= MAX / speed;
 			body.vy *= MAX / speed;
+		}
+		// Carried gently it sleeps on, and sinks to the floor again; thrown, it wakes
+		if (nap === 'bed') {
+			if (speed < THROW_SPEED) {
+				bed = { x: body.x, y: reducedMotion ? lowest() : body.y };
+				body.vx = body.vy = 0;
+				mode = 'docked';
+				return;
+			}
+			wakeUp();
+			shaken = true;
 		}
 		if (powerOff) {
 			// Powered off it is a lifeless object: thrown, it tumbles and bounces like a ragdoll
@@ -1067,7 +1151,7 @@
 			shout = null;
 			body.vx = body.vy = 0;
 			mode = 'returning';
-			sayRaw(draw(backLines[get(lang)]), 'normal');
+			sayRaw(draw(letGo(backLines[get(lang)])), 'normal');
 			return;
 		}
 		if (reducedMotion || speed < THROW_SPEED) {
@@ -1077,7 +1161,7 @@
 			placed = { fx: body.x / b.width, fy: body.y / b.height };
 			body.vx = body.vy = 0;
 			mode = 'docked';
-			sayRaw(draw(placeLines[get(lang)]), 'happy');
+			sayRaw(draw(letGo(placeLines[get(lang)])), 'happy');
 			return;
 		}
 		body.spin = (body.vx / radius) * 0.35;
@@ -1106,9 +1190,9 @@
 
 	function onTap() {
 		engine?.bump(0.35);
-		if (idleOff) {
+		if (nap === 'bed' || (powerOff && !muted)) {
 			wakeUp();
-			sayRaw(unmuteLine[get(lang)], 'shy');
+			sayRaw(draw(wakeLines[get(lang)]), 'wow');
 			return;
 		}
 		if (muted) {
@@ -1178,28 +1262,26 @@
 	const IDLE_MS = 30000; // no interaction for this long
 	const IDLE_GAP_MS = 45000; // and at most one such line per this
 	const DOZE_MS = 75000; // no interaction for this long and it dozes off
-	const OFF_MS = 120000; // and this long it powers off, like when it is muted
+	const BED_MS = 120000; // and this long it goes to bed on the floor
 	let lastActivity = performance.now();
 	let lastIdleLine = -IDLE_GAP_MS;
-	let dozing = false;
-	// Powered off by being left alone (not saved: the next visit starts awake)
-	let idleOff = false;
 
 	function wakeUp() {
-		idleOff = false;
+		nap = null;
 		placed = null;
 		setGag('none');
+		engine?.setNightcap(false);
 		engine?.setExpression('wow');
 	}
 
-	// Any sign of life: remember it, and wake up if it was dozing (a bot switched off needs a tap)
+	// Any sign of life: remember it, and wake up if it was dozing (in bed it takes a tap)
 	function touch(now = performance.now()) {
 		lastActivity = now;
-		if (!dozing) return;
-		dozing = false;
+		if (nap !== 'doze') return;
+		nap = null;
 		engine?.setExpression('wow');
 		setTimeout(() => {
-			if (!dozing && !speaking && mode === 'docked') engine?.setExpression('normal');
+			if (!nap && !speaking && mode === 'docked') engine?.setExpression('normal');
 		}, 1400);
 	}
 	let hiddenAt = 0;
@@ -1217,23 +1299,24 @@
 			swapping
 		)
 			return;
-		if (!idleOff && now - lastActivity > OFF_MS) {
-			idleOff = true;
-			dozing = false;
+		if (out()) return;
+		if (now - lastActivity > BED_MS) {
+			nap = 'bed';
+			bed = { x: body.x, y: reducedMotion ? lowest() : body.y };
 			speaking = false;
 			clearInterval(typeTimer);
 			shout = null;
-			setGag('off');
+			engine?.setNightcap(true);
+			engine?.setExpression('sleepy');
 			return;
 		}
-		if (idleOff) return;
-		if (!dozing && now - lastActivity > DOZE_MS) {
-			dozing = true;
+		if (!nap && now - lastActivity > DOZE_MS) {
+			nap = 'doze';
 			engine?.setExpression('sleepy');
 			return;
 		}
 		// Asleep: no chatter until something wakes it
-		if (dozing) return;
+		if (nap) return;
 		if (dragging || now - lastActivity < IDLE_MS || now - lastIdleLine < IDLE_GAP_MS) return;
 		lastIdleLine = now;
 		const l = get(lang);
@@ -1263,7 +1346,7 @@
 		hiddenAt = 0;
 	}
 
-	// ↑↑↓↓←→←→BA (outside text fields): a jump, a spin, a line on landing
+	// ↑↑↓↓←→←→BA (outside text fields): it switches off, or the DJ duo comes on stage
 	const KONAMI = [
 		'arrowup',
 		'arrowup',
@@ -1290,23 +1373,17 @@
 
 	// The code, typed on the keyboard or as the hidden terminal command `konami`
 	function triggerKonami() {
-		if (!visible || muted || powerOff || mode !== 'docked' || reducedMotion) return;
-		// Not only the jump: sometimes a scene (never over another one)
+		if (!visible || muted || out() || mode !== 'docked' || reducedMotion) return;
+		// It switches off, or now and then a scene (never over another one)
 		const pickScene = pick(KONAMI_SCENES);
 		if (pickScene === 'daft' && engine && !swapping && !riding) {
 			void runDaftPunk();
 			return;
 		}
-		const k = parseLine(draw(own().konami ?? konamiLines[get(lang)]), 'star');
-		queued = { line: k.text, face: k.face };
-		playful = true;
-		hits = 0;
-		restMs = 0;
-		body.vy = -1500;
-		body.vx = (Math.random() < 0.5 ? -1 : 1) * 300;
-		body.spin = 18;
-		engine?.bump(1);
-		mode = 'flying';
+		speaking = false;
+		clearInterval(typeTimer);
+		shout = null;
+		setGag('off');
 	}
 
 	// The engine turns by distance / 500 px, so a bot docked at the right edge, with only a few pixels
@@ -1321,7 +1398,7 @@
 	function onWindowPointerMove(e: PointerEvent) {
 		touch();
 		if (e.pointerType === 'mouse') pointerAt = { x: e.clientX, y: e.clientY };
-		if (!powerOff && (!flight || flight.looked)) {
+		if (!out() && (!flight || flight.looked)) {
 			engine?.lookAt(
 				lookReach(e.clientX - body.x, body.x, innerWidth),
 				lookReach(e.clientY - body.y, body.y, innerHeight)
@@ -1373,6 +1450,8 @@
 		if (pendingCard !== null) tryCardComment();
 		if (inView === section) return;
 		section = inView;
+		// Where he was put holds for the section he was put in (switched off, he stays down)
+		if (!powerOff) placed = null;
 		if (mode !== 'docked') return;
 		// Leave first, talk on arrival: the line is queued until the glide ends
 		const a = baseAnchor();
@@ -1381,6 +1460,18 @@
 		if (performance.now() < quipUntil) return;
 		const line = sectionLine(section);
 		say(fill(line.text), line.face);
+	}
+
+	// Asked for by hand, the terminal takes his place: a word once he has moved over. When it opens
+	// by itself beside the bio, the section's own line speaks
+	async function onTerminalAsked() {
+		if ($dockShown || !visible || out() || mode !== 'docked') return;
+		const from = baseAnchor();
+		await tick();
+		const to = baseAnchor();
+		if (Math.hypot(to.x - from.x, to.y - from.y) <= ARRIVED) return;
+		if (!reducedMotion) traveling = true;
+		sayRaw(draw(dockLines[get(lang)]), 'happy');
 	}
 
 	// Only a project the visitor opens (carousel or mosaic) gets a comment; while the
@@ -1406,7 +1497,7 @@
 	let rideTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function onBackToTop(e: Event) {
-		if (!visible || !engine || riding || swapping || mode !== 'docked') return;
+		if (!visible || !engine || riding || swapping || out() || mode !== 'docked') return;
 		const from = (e as CustomEvent<{ from: number }>).detail.from;
 		const l = get(lang);
 		quipUntil = performance.now() + 5000;
@@ -1497,10 +1588,10 @@
 
 	function onGlance() {
 		if (document.hidden || !visible || mode !== 'docked' || traveling || speaking) return;
-		if (dozing || swapping || riding || Math.random() < 0.4) return;
+		if (nap || swapping || riding || Math.random() < 0.4) return;
 		engine?.setExpression(pick(GLANCES));
 		setTimeout(() => {
-			if (!speaking && !dozing && mode === 'docked') engine?.setExpression('normal');
+			if (!speaking && !nap && mode === 'docked') engine?.setExpression('normal');
 		}, 1400);
 	}
 
@@ -1815,6 +1906,7 @@
 	function onMascotSet(e: Event) {
 		const id = (e as CustomEvent<CharacterId | 'off'>).detail;
 		store(CHAR_KEY, id);
+		if (nap === 'bed' || (powerOff && !muted)) wakeUp();
 		if (id === 'off') {
 			if (swapping) abortSwap();
 			visible = false;
@@ -1900,7 +1992,8 @@
 				x: Math.round(body.x),
 				y: Math.round(body.y),
 				size,
-				powerOff
+				powerOff,
+				nap
 			}),
 			teleport: (x: number, y: number) => {
 				placed = { fx: x / innerWidth, fy: y / innerHeight };
@@ -1952,6 +2045,7 @@
 		window.addEventListener('project-open', onProjectOpen);
 		window.addEventListener('skills-category', onSkillsCategory);
 		window.addEventListener('projects-view', onProjectsView);
+		window.addEventListener('terminal-open', onTerminalAsked);
 		window.addEventListener('back-to-top', onBackToTop);
 		window.addEventListener('mascot-konami', triggerKonami);
 		window.addEventListener('experience-card', onExperienceCard);
@@ -1986,6 +2080,7 @@
 			window.removeEventListener('project-open', onProjectOpen);
 			window.removeEventListener('skills-category', onSkillsCategory);
 			window.removeEventListener('projects-view', onProjectsView);
+			window.removeEventListener('terminal-open', onTerminalAsked);
 			window.removeEventListener('back-to-top', onBackToTop);
 			window.removeEventListener('mascot-konami', triggerKonami);
 			window.removeEventListener('experience-card', onExperienceCard);
@@ -2010,6 +2105,9 @@
 	bind:this={el}
 >
 	<canvas bind:this={canvas} aria-hidden="true"></canvas>
+	{#if nap}
+		<span class="mascot-zzz" aria-hidden="true"><b>z</b><b>z</b><b>z</b></span>
+	{/if}
 	<button
 		class="mascot-hit"
 		aria-label={$lang === 'it'

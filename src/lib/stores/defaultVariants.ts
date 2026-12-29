@@ -167,6 +167,7 @@ export const ARCHIVED_DAY_VARIANTS: Record<string, Record<string, string>> = {
 };
 
 export function clearPaletteOverrides() {
+	document.body.classList.remove('theme-rainbow');
 	for (const key of PALETTE_OVERRIDE_KEYS) {
 		document.body.style.removeProperty(key);
 	}
