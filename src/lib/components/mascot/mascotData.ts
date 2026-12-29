@@ -635,6 +635,26 @@ export const backLines: Lines<string[]> = {
 	]
 };
 
+/** The visitor opens the terminal where he stands, and he makes room for it */
+export const dockLines: Lines<string[]> = {
+	it: [
+		'happy|Prego, **si accomodi** terminale. Io mi sposto.',
+		'fedup|Ogni volta che si apre, **trasloco**.',
+		'wink|Ti lascio spazio. Prova a scrivere **help**.',
+		'eyeroll|Certo, sfratta pure il bot. **Tanto sono di voxel.**',
+		'smug|Mi metto qui: da quassù **leggo tutto quello che scrivi**.',
+		'nervous|Ehi, **piano** con quella finestra!'
+	],
+	en: [
+		'happy|Please, **make yourself comfortable**, terminal. I’ll move.',
+		'fedup|Every time it opens, **I move house**.',
+		'wink|All yours. Try typing **help**.',
+		'eyeroll|Sure, evict the bot. **I’m only made of voxels.**',
+		'smug|I’ll stand here: from up here **I can read everything you type**.',
+		'nervous|Hey, **easy** with that window!'
+	]
+};
+
 export const placeLines: Lines<string[]> = {
 	it: [
 		'happy|Va bene, resto qui.',
@@ -805,7 +825,7 @@ export const idleLines: Lines<string[]> = {
 		'think|Sto contando i cubetti. **Ne ho persi due.** O li ho contati male.',
 		'serious|Se ti serve una pausa, anche **lui** ne avrebbe bisogno. Non la farà.',
 		'sleepy|Silenzio. Sento solo la **ventola** di Giuseppe, alle 2 di notte.',
-		'sleepy|Io **non dormo**. Ma sogno ad occhi aperti un deploy tranquillo.',
+		'sleepy|Quando **mi addormento** sogno un deploy tranquillo.',
 		'plead|Mi annoio. Qualcuno **mi lanci**, per favore. Piano. Ma lanciami.',
 		'think|Se ti serve qualcosa, **clicca un progetto**: lì ho opinioni.',
 		'skull|Lui ha detto “torno subito”. **Sono passati tre sprint.**',
@@ -819,7 +839,7 @@ export const idleLines: Lines<string[]> = {
 		'think|I’m counting my cubes. **I lost two.** Or I counted wrong.',
 		'serious|If you need a break, **he** needs one too. He won’t take it.',
 		'sleepy|Silence. All I hear is Giuseppe’s **fan**, at 2 a.m.',
-		'sleepy|I **don’t sleep**. But I daydream about a quiet deploy.',
+		'sleepy|When I **doze off**, I dream of a quiet deploy.',
 		'plead|I’m bored. Someone **throw me**, please. Gently. But throw me.',
 		'think|If you need something, **click a project**: I have opinions there.',
 		'skull|He said “back in a minute”. **That was three sprints ago.**',
@@ -1073,18 +1093,6 @@ export const backTabLines: Lines<string[]> = {
 	]
 };
 
-// ↑↑↓↓←→←→BA: it jumps, spins, and says one of these on landing
-export const konamiLines: Lines<string[]> = {
-	it: [
-		'star|**↑↑↓↓←→←→BA!** Un vero **vecchio stampo**. Questo è il mio salto.',
-		'star|Codice segreto trovato! **Nessun premio.** Solo un salto.'
-	],
-	en: [
-		'star|**↑↑↓↓←→←→BA!** A real **old-schooler**. This is my jump.',
-		'star|Secret code found! **No prize.** Just a jump.'
-	]
-};
-
 // Tap lines that are specific to each character, and tell about the other one
 export const friendLines: Lines<Record<CharacterId, string[]>> = {
 	it: {
@@ -1168,6 +1176,75 @@ export const seasonLines: Lines<Record<Season, string[]>> = {
 			'sleepy|Shh… the galaxy is asleep.',
 			'serious|It’s night and **he’s still here**. I said nothing. Your call.',
 			'plead|Giuseppe, **go to sleep**. (I’m telling you too, if you’re up to read me.)'
+		]
+	}
+};
+
+// Woken up, from its bed on the floor or switched back on after the Konami code
+export const wakeLines: Lines<string[]> = {
+	it: [
+		'wow|Eh? Chi è? **Non stavo dormendo.**',
+		'shy|**Riavvio completato.** Mi ero solo appisolato.',
+		'tired|Uff… stavo facendo un **bel sogno**.'
+	],
+	en: [
+		'wow|Huh? Who’s there? **I wasn’t sleeping.**',
+		'shy|**Reboot complete.** I had just dozed off.',
+		'tired|Aw… I was having a **lovely dream**.'
+	]
+};
+
+export const shakenAwakeLines: Lines<string[]> = {
+	it: [
+		'angry|Ma **che modi**! Stavo dormendo!',
+		'fedup|La sveglia **col terremoto** no, grazie.',
+		'angry|**Cinque minuti** ancora, era chiedere troppo?'
+	],
+	en: [
+		'angry|**How rude**! I was sleeping!',
+		'fedup|An **earthquake** for an alarm clock? No, thanks.',
+		'angry|**Five more minutes**, was that too much to ask?'
+	]
+};
+
+// Carried: picked up, after a while in the hand, and once put down again (if it was too long)
+export const carryLines: Lines<{ up: string[]; uneasy: string[]; after: string[] }> = {
+	it: {
+		up: [
+			'wow|Ooh, **si vola!**',
+			'wow|Ehi, dove **andiamo**?',
+			'happy|Un **passaggio**! Grazie.',
+			'shy|Piano, è la **prima volta** che volo senza razzo.'
+		],
+		uneasy: [
+			'worried|Ehm… quanto è **alto** qui?',
+			'nervous|Tutto bene, ma **non mollarmi**.',
+			'plead|Mi gira la **testa**. Mi posi, per favore?',
+			'nervous|Siamo **quasi arrivati**, vero?'
+		],
+		after: [
+			'fedup|**Finalmente.** Terra ferma.',
+			'eyeroll|La prossima volta **chiamo un taxi**.',
+			'tired|I miei cubetti sono **tutti mescolati**.'
+		]
+	},
+	en: {
+		up: [
+			'wow|Ooh, **we’re flying!**',
+			'wow|Hey, where are we **going**?',
+			'happy|A **lift**! Thanks.',
+			'shy|Gently, it’s my **first time** flying without the rocket.'
+		],
+		uneasy: [
+			'worried|Um… how **high** is this?',
+			'nervous|All good, just **don’t drop me**.',
+			'plead|My **head** is spinning. Put me down, please?',
+			'nervous|We’re **almost there**, right?'
+		],
+		after: [
+			'fedup|**Finally.** Solid ground.',
+			'eyeroll|Next time I’ll **call a cab**.',
+			'tired|My cubes are **all mixed up**.'
 		]
 	}
 };
@@ -1428,7 +1505,7 @@ export const triviaLines: Lines<Record<TriviaTheme, string[]>> = {
 	}
 };
 
-// The Konami code picks the jump (its lines are konamiLines) or the DJ duo scene, whose
+// The Konami code switches him off or brings on the DJ duo scene, whose
 // `chat` alternates guest, main, guest, main, guest
 export const sceneLines: Lines<{
 	daft: { leave: string[]; chat: string[]; back: string[] };
@@ -1483,7 +1560,6 @@ export const arancinoLines: Lines<{
 	angry: string[];
 	hit: string[];
 	annoyed: string[];
-	konami: string[];
 }> = {
 	it: {
 		click: [
@@ -1556,9 +1632,6 @@ export const arancinoLines: Lines<{
 			'angry|Io **fumo** come **a Muntagna**. Attento.',
 			'angry|**Sant’Aituzza** mia, smettila!',
 			'fedup|Sono **arancinu**, non un campanello.'
-		],
-		konami: [
-			"smug|Hai trovato il codice segreto e ti senti un genio? U sacciu ca t'aiutau u **mago Giusa**, ma io sono più forte di lui."
 		]
 	},
 	en: {
@@ -1632,9 +1705,6 @@ export const arancinoLines: Lines<{
 			'angry|I **smoke** like **a Muntagna**. Careful.',
 			'angry|**Sant’Aituzza** help me, stop it!',
 			'fedup|I’m an **arancinu**, not a doorbell.'
-		],
-		konami: [
-			'smug|You found the secret code and feel like a genius? **I know Mago Giusa helped you**, but I’m stronger than him.'
 		]
 	}
 };
