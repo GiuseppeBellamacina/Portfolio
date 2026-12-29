@@ -70,7 +70,6 @@
 			gone = true;
 			cancelAnimationFrame(raf);
 			space.dispose();
-			journey.dispose();
 			removeEventListener('skills-category', onCategory);
 			removeEventListener('sky-pulse', wave);
 		};

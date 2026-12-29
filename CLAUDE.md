@@ -21,7 +21,7 @@ bun run format          # prettier --write .
 bun run format:check
 ```
 
-There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts`, `bun scripts/check-flight.ts` after touching `mascot/physics.ts` and `bun scripts/check-words.ts` after touching `mascot/words.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
+There is no test suite/runner in this project — `bun run check` (types) and `bun run format:check` are the main verification commands (plus `bun scripts/check-timeline.ts` after touching `experience/timeline.ts`, `bun scripts/check-flight.ts` after touching `mascot/physics.ts` and `bun scripts/check-words.ts` after touching `mascot/words.ts`, `bun scripts/check-journey.ts` after touching `space/journey.ts`), mirrored exactly in `.github/workflows/check.yml` (runs on PRs and pushes to `main`: `check`, `format:check`, `build`). Deploy is not done via GitHub Actions — Vercel deploys automatically on push to `main`.
 
 ### Asset scripts
 
