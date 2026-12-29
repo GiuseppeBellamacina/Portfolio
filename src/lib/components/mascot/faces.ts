@@ -22,7 +22,15 @@ export type Expression =
 	| 'shy'
 	| 'worried'
 	| 'star'
-	| 'tired';
+	| 'tired'
+	| 'serious'
+	| 'skull'
+	| 'plead'
+	| 'fedup'
+	| 'eyeroll'
+	| 'laugh'
+	| 'nervous'
+	| 'meltdown';
 
 /** A gag for the muted bot: tape over the mouth, a crossed-out speaker, or powered off */
 export type Gag = 'none' | 'tape' | 'speaker' | 'off';
@@ -62,14 +70,32 @@ const REST = {
 	blush: 0,
 	tear: 0,
 	sweat: 0,
-	snore: 0
+	snore: 0,
+	/** Bags under the eyes */
+	bags: 0,
+	/** Tears of laughter, flying off both sides */
+	joyTears: 0
 };
 type Pose = typeof REST;
-type Eye = 'open' | 'joy' | 'shut' | 'heart' | 'star' | 'spiral' | 'squeeze';
+// 'skull' is not an eye: the whole screen becomes one
+type Eye =
+	| 'open'
+	| 'joy'
+	| 'shut'
+	| 'heart'
+	| 'star'
+	| 'spiral'
+	| 'squeeze'
+	| 'puppy'
+	| 'roll'
+	| 'manic'
+	| 'skull';
 type Face = Partial<Pose> & { eyes?: Eye; eyeR?: Eye };
 
 export const EXPRESSIONS: Record<Expression, Face> = {
 	normal: {},
+	// Deadpan: half-lidded, level brows, a straight mouth
+	serious: { h: 2, lid: 0.3, brow: 1, browY: -0.15, mouth: 1, smile: 0 },
 	happy: { eyes: 'joy', mouth: 1.5, smile: 0.7, open: 0.75, blush: 0.6 },
 	wink: { eyeR: 'joy', mouth: 1.3, smile: 1, skew: 0.3, brow: 1, browY: 0.1, browR: -0.3 },
 	wow: { w: 2.1, h: 2.7, brow: 1, browY: 0.3, mouth: 0.6, smile: 0, open: 1.1, mouthY: 0.1 },
@@ -141,6 +167,48 @@ export const EXPRESSIONS: Record<Expression, Face> = {
 		sweat: 1
 	},
 	star: { eyes: 'star', mouth: 1.5, smile: 0.7, open: 0.8 },
+	// "I'm dead"
+	skull: { eyes: 'skull' },
+	// Big shiny eyes, asking for mercy
+	plead: {
+		eyes: 'puppy',
+		h: 3,
+		slant: -0.8,
+		brow: 1,
+		browY: 0.25,
+		mouth: 0.7,
+		smile: -0.7,
+		wave: 0.15,
+		mouthY: 0.25,
+		blush: 0.7
+	},
+	// Not angry, just done with it
+	fedup: {
+		h: 2.3,
+		lid: 0.5,
+		brow: 1,
+		browY: 0.05,
+		mouth: 1.3,
+		smile: -0.05,
+		skew: 0.1,
+		bags: 1
+	},
+	eyeroll: { eyes: 'roll', brow: 1, browY: 0.2, mouth: 1, smile: -0.2, mouthX: 0.4 },
+	laugh: { eyes: 'squeeze', mouth: 1.9, smile: 0.8, open: 0.85, mouthY: -0.15, joyTears: 1 },
+	nervous: { eyes: 'joy', mouth: 1.6, smile: 0.7, open: 0.5, sweat: 1 },
+	// A nervous breakdown: eyes of two sizes with twitching pupils, a grin coming apart
+	meltdown: {
+		eyes: 'manic',
+		brow: 1,
+		browY: 0.2,
+		browR: 0.6,
+		slant: -0.3,
+		mouth: 2.1,
+		smile: 0.4,
+		wave: 0.45,
+		bags: 1,
+		sweat: 1
+	},
 	tired: {
 		lid: 0.55,
 		slant: -0.25,
@@ -277,6 +345,33 @@ export function createFace(reducedMotion: boolean): BotFace {
 					ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
 				}
 				ctx.fill();
+			} else if (kind === 'puppy') {
+				// Wet and shining: two glints that tremble
+				const shake = Math.sin(time * 9) * 0.07;
+				ctx.arc(0, 0, 1.45, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.globalCompositeOperation = 'destination-out';
+				ctx.beginPath();
+				ctx.arc(-0.45 + shake, -0.5, 0.55, 0, Math.PI * 2);
+				ctx.arc(0.55 - shake, 0.6, 0.3, 0, Math.PI * 2);
+				ctx.fill();
+			} else if (kind === 'roll') {
+				// A ring with the pupil pushed to the top, wandering a little along it
+				line(0.3);
+				ctx.arc(0, 0, 1.3, 0, Math.PI * 2);
+				ctx.stroke();
+				ctx.beginPath();
+				ctx.arc(Math.sin(time * 1.8) * 0.3, -0.55, 0.6, 0, Math.PI * 2);
+				ctx.fill();
+			} else if (kind === 'manic') {
+				// Wide open, one wider than the other, the pinprick pupils never still
+				const r = s < 0 ? 1.5 : 1.05;
+				line(0.35);
+				ctx.arc(0, 0, r, 0, Math.PI * 2);
+				ctx.stroke();
+				ctx.beginPath();
+				ctx.arc(Math.sin(time * 31 + s) * 0.3, Math.cos(time * 23 * s) * 0.25, 0.4, 0, Math.PI * 2);
+				ctx.fill();
 			} else if (kind === 'spiral') {
 				line(0.45);
 				ctx.rotate(time * 5 * s);
@@ -371,6 +466,21 @@ export function createFace(reducedMotion: boolean): BotFace {
 			const fall = Math.max(0, t - 0.3) / 0.7;
 			drop(mid - 2.9, 4.5 + fall * fall * 2, 0.7 * Math.min(1, t / 0.25), pose.tear * (1.2 - fall));
 		}
+		if (pose.bags > 0.05)
+			for (const s of [-1, 1]) {
+				ctx.globalAlpha = pose.bags * 0.55;
+				line(0.35);
+				ctx.beginPath();
+				ctx.moveTo(mid + s * EYE_X - 0.95, EYE_Y + 1.15);
+				ctx.quadraticCurveTo(mid + s * EYE_X, EYE_Y + 2.1, mid + s * EYE_X + 0.95, EYE_Y + 1.15);
+				ctx.stroke();
+				ctx.globalAlpha = 1;
+			}
+		if (pose.joyTears > 0.05) {
+			const t = reducedMotion ? 0.3 : (time * 1.6) % 1;
+			for (const s of [-1, 1])
+				drop(mid + s * (3.3 + t * 0.6), 3.2 + t * 1.2, 0.55, pose.joyTears * (1 - t * 0.7));
+		}
 		if (pose.sweat > 0.05) {
 			const t = reducedMotion ? 0.3 : (time * 0.35) % 1;
 			drop(mid + 3.75, 1.2 + t * 1.3, 0.55, pose.sweat * Math.min(1, t * 6, (1 - t) * 4));
@@ -391,6 +501,33 @@ export function createFace(reducedMotion: boolean): BotFace {
 				ctx.stroke();
 				ctx.globalAlpha = 1;
 			}
+	}
+
+	function drawSkull() {
+		const mid = SCREEN.w / 2;
+		ctx.save();
+		ctx.translate(mid, 3.5);
+		const k = 0.4 + 0.6 * pop;
+		ctx.scale(k, k);
+		ctx.fillStyle = glow;
+		ctx.beginPath();
+		ctx.roundRect(-3.2, -3.4, 6.4, 5, 2.4);
+		ctx.roundRect(-2, 0.6, 4, 2.6, 0.6);
+		ctx.fill();
+		ctx.globalCompositeOperation = 'destination-out';
+		ctx.beginPath();
+		// Sockets and nose
+		ctx.ellipse(-1.45, -0.7, 1.05, 1.15, 0, 0, Math.PI * 2);
+		ctx.ellipse(1.45, -0.7, 1.05, 1.15, 0, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.beginPath();
+		ctx.moveTo(0, 0.45);
+		ctx.lineTo(0.55, 1.35);
+		ctx.lineTo(-0.55, 1.35);
+		ctx.fill();
+		// The gaps between the teeth
+		for (const x of [-0.9, 0, 0.9]) ctx.fillRect(x - 0.17, 2.05, 0.34, 1.2);
+		ctx.restore();
 	}
 
 	/** Muted: a loudspeaker and a cross */
@@ -416,6 +553,7 @@ export function createFace(reducedMotion: boolean): BotFace {
 	function draw() {
 		ctx.clearRect(0, 0, SCREEN.w, SCREEN.h);
 		if (gag === 'speaker') drawSpeaker();
+		else if (gag !== 'off' && eyes[0] === 'skull') drawSkull();
 		else if (gag !== 'off') {
 			const x = Math.max(-0.7, Math.min(0.7, pose.lookX + gaze.x));
 			const y = Math.max(-0.45, Math.min(0.45, pose.lookY + gaze.y));
@@ -533,9 +671,9 @@ export function createFace(reducedMotion: boolean): BotFace {
 					tickGaze(dt);
 					// These never stand still
 					if (
-						['heart', 'star', 'spiral'].includes(eyes[0]) ||
+						['heart', 'star', 'spiral', 'puppy', 'roll', 'manic'].includes(eyes[0]) ||
 						pose.wave > 0.2 ||
-						pose.tear + pose.sweat + pose.snore > 0.05
+						pose.tear + pose.sweat + pose.snore + pose.joyTears > 0.05
 					)
 						dirty = true;
 				}

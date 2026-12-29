@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { get } from 'svelte/store';
-	import { lang, t } from '$lib/i18n';
+	import { lang, t, type Lang } from '$lib/i18n';
 	import { whenBooted } from '$lib/boot';
 	import type { Translations } from '$lib/i18n';
 	import { skillCategories } from '$lib/components/skills/skillsData';
 	import { projects } from '$lib/components/projects/projectsData';
 	import { createChooser, type Source } from './chatter';
+	import { lineId } from './lineId';
 	import { CHARACTER_IDS, type CharacterId, type ModelId } from './characters';
 	import type { Expression } from './faces';
 	import {
@@ -120,7 +121,12 @@
 			/* storage blocked: the choice just won't persist */
 		}
 	}
-	// Round robin per list: every line comes out once, in shuffled order, before any repeats
+	// The chooser's memory; reading `localStorage` itself can throw when storage is blocked
+	const safeStorage = {
+		getItem: (key: string) => localStorage.getItem(key),
+		setItem: (key: string, value: string) => localStorage.setItem(key, value)
+	};
+	const idLog: string[] = [];
 	const GAGS = ['tape', 'speaker', 'off'] as const;
 	const KONAMI_SCENES = ['jump', 'daft'] as const;
 	// The synth's LED matrix is a face grid: these patterns light it up on the beat
@@ -129,7 +135,22 @@
 
 	// What it says on its own (taps, quiet spells) comes from chatter.ts: sources compete, lines
 	// already said are strongly discouraged, a small exhausted set sits out, topics vary
-	const chooser = createChooser();
+	const chooser = createChooser({
+		storage: typeof window === 'undefined' ? undefined : safeStorage,
+		onSay: import.meta.env.DEV ? logLine : undefined
+	});
+
+	// Dev only: which line, of which group. In the console, `copy(__turi.ids())` takes them all
+	function logLine(raw: string, source: string) {
+		const id = lineId(raw);
+		idLog.push(id);
+		console.log(`[turi] ${id} (${source}) ${raw}`);
+	}
+
+	// One line of a list, by the same memory as the chatter: none twice while one is left unsaid
+	function draw<T extends string | Line>(lines: readonly T[]): T {
+		return chooser.choose([{ id: 'list', lines, weight: 1, face: 'normal' }])!.line as T;
+	}
 	let sectionSince = performance.now();
 	function chatter(sources: Source[]) {
 		// The longer it stays in a section, the more that section's own lines are wanted
@@ -162,10 +183,18 @@
 			.replace('{name}', name);
 	}
 
-	// Section lines come from a shuffle bag too, so coming back to a section doesn't repeat itself
+	// One source per theme, together weighing 5
+	const trivia = (l: Lang): Source[] =>
+		Object.entries(triviaLines[l]).map(([theme, lines]) => ({
+			id: `trivia.${theme}`,
+			lines,
+			weight: 1.25,
+			face: 'wink'
+		}));
+
+	// Section lines too, so coming back to a section doesn't repeat itself
 	const sectionLine = (id: SectionId): Line => {
-		const line = pick(sectionLines[get(lang)][id]);
-		chooser.note(line.text, 'section');
+		const line = draw(sectionLines[get(lang)][id]);
 		sectionSince = performance.now();
 		return line;
 	};
@@ -465,7 +494,7 @@
 		const now = performance.now();
 		if (now - lastComplaint < 900) return;
 		lastComplaint = now;
-		const c = parseLine(pick(own().hit ?? complaints[get(lang)]), 'angry');
+		const c = parseLine(draw(own().hit ?? complaints[get(lang)]), 'angry');
 		say(c.text, hits >= 3 || speed > 2600 ? 'dizzy' : c.face);
 	}
 
@@ -660,8 +689,6 @@
 		lastSay: number;
 	};
 	let evade: Evade | null = null;
-	let restUntil = 0;
-	let evadeEndedAt = 0;
 
 	// A line from a set, never the one just said: the chooser remembers what it said
 	function sayFresh(id: string, lines: readonly string[], face: Expression = 'normal') {
@@ -705,15 +732,12 @@
 		shoutFresh('hop', dodgeLines[get(lang)].hop, 'worried');
 	}
 
-	function endEvade(now: number) {
+	function endEvade() {
 		const flee = evade?.flee ?? false;
 		evade = null;
 		dodgeGoal = null;
-		evadeEndedAt = now;
 		// A fresh start: it has run, the count of taps begins again
 		tapStreak = 0;
-		// After a run it is worn out and forgives for a while: no new dodging, no new anger
-		restUntil = flee ? now + 20000 : 0;
 		if (flee && !powerOff && !muted) sayFresh('calm', dodgeLines[get(lang)].calm, 'tired');
 	}
 
@@ -745,7 +769,7 @@
 	function updateEvade(now: number) {
 		if (!evade) return;
 		if (powerOff || muted || strip || now > evade.until || now > evade.hardEnd) {
-			endEvade(now);
+			endEvade();
 			return;
 		}
 		if (!pointerAt || mode !== 'docked' || dragging || now < evade.nextHop) return;
@@ -808,7 +832,7 @@
 				body.angle = Math.atan2(Math.sin(body.angle), Math.cos(body.angle));
 				// A complaint from the landing beats the generic "back to my spot"
 				if (!queued) {
-					const b = parseLine(pick(backLines[get(lang)]), 'normal');
+					const b = parseLine(draw(backLines[get(lang)]), 'normal');
 					queued = { line: b.text, face: b.face };
 				}
 			}
@@ -923,7 +947,7 @@
 
 	function rant() {
 		lastRant = performance.now();
-		sayRaw(pick(own().angry ?? angryLines[get(lang)]), 'angry');
+		sayRaw(draw(own().angry ?? angryLines[get(lang)]), 'angry');
 	}
 
 	function onPointerDown(e: PointerEvent) {
@@ -967,7 +991,7 @@
 		// Shaken about fast, it screams like when it is thrown; calmer again, the scream stops
 		if (!muted && !powerOff) {
 			const v = Math.hypot(body.vx, body.vy);
-			if (v > THROW_SPEED && !shout) shout = plain(pick(shoutLines[get(lang)]));
+			if (v > THROW_SPEED && !shout) shout = plain(draw(shoutLines[get(lang)]));
 			else if (v < THROW_SPEED * 0.35) shout = null;
 		}
 		const b = bounds();
@@ -1005,7 +1029,7 @@
 			shout = null;
 			body.vx = body.vy = 0;
 			mode = 'returning';
-			sayRaw(pick(backLines[get(lang)]), 'normal');
+			sayRaw(draw(backLines[get(lang)]), 'normal');
 			return;
 		}
 		if (reducedMotion || speed < THROW_SPEED) {
@@ -1015,14 +1039,14 @@
 			placed = { fx: body.x / b.width, fy: body.y / b.height };
 			body.vx = body.vy = 0;
 			mode = 'docked';
-			sayRaw(pick(placeLines[get(lang)]), 'happy');
+			sayRaw(draw(placeLines[get(lang)]), 'happy');
 			return;
 		}
 		body.spin = (body.vx / radius) * 0.35;
 		hits = 0;
 		restMs = 0;
 		mode = 'flying';
-		if (!muted) shout = plain(pick(shoutLines[get(lang)]));
+		if (!muted) shout = plain(draw(shoutLines[get(lang)]));
 	}
 
 	// Taps in a row (each within 2.5 s of the last) end in a line of their own
@@ -1058,16 +1082,13 @@
 			return;
 		}
 		const now = performance.now();
-		// The streak also survives the chase: while it dodges or runs, and for a few seconds after, the 2.5 s
-		// between taps isn't counted (else the later milestones would be out of reach on desktop)
-		const chasing = evade !== null || now - evadeEndedAt < 6000;
-		tapStreak = chasing || now - lastTap < 2500 ? tapStreak + 1 : 1;
-		// Just after a run it is too tired to be cross: the escalation starts again from the bottom
-		if (now < restUntil) tapStreak = Math.min(tapStreak, 4);
+		// The streak also survives the chase: while it dodges or runs, the 2.5 s between taps isn't
+		// counted (else the later milestones would be out of reach on desktop)
+		tapStreak = evade !== null || now - lastTap < 2500 ? tapStreak + 1 : 1;
 		lastTap = now;
 		totalTaps++;
 		// Twelve in a row: it tries to get out of the way
-		if (!strip && !powerOff && tapStreak >= DODGE_AT && !evade && now > restUntil) {
+		if (!strip && !powerOff && tapStreak >= DODGE_AT && !evade) {
 			startEvade();
 			return;
 		}
@@ -1078,7 +1099,7 @@
 			const c = chooser.choose([
 				{ id: `streak${tapStreak}`, lines: streakVariants, weight: 1, face: 'angry' }
 			]);
-			const streak = streakVariants.find((v) => v.text === c?.raw) ?? pick(streakVariants);
+			const streak = c!.line as (typeof streakVariants)[number];
 			if (streak.anger) fume();
 			say(streak.text, streak.face);
 			if (tapStreak >= 14) tapStreak = 0;
@@ -1094,13 +1115,13 @@
 		const s = season();
 		// The third tap always tells about the other bot, so nobody misses it
 		if (totalTaps === 3) {
-			sayRaw(pick(friendLines[l][character]), 'smug');
+			sayRaw(draw(friendLines[l][character]), 'smug');
 			return;
 		}
 		// Its own lines, curiosities and ideas anywhere; the section's lines for where it is
 		chatter([
 			{ id: 'click', lines: clickLines[l], weight: 3, face: 'happy' },
-			{ id: 'trivia', lines: triviaLines[l], weight: 5, face: 'wink' },
+			...trivia(l),
 			{ id: 'idea', lines: ideaLines[l], weight: 2, face: 'tired' },
 			{ id: 'section', lines: sectionLines[l][section], weight: 3, face: 'happy' },
 			{ id: 'hints', lines: konamiHints[l], weight: 1.2, face: 'wink' },
@@ -1179,7 +1200,7 @@
 		lastIdleLine = now;
 		const l = get(lang);
 		chatter([
-			{ id: 'trivia', lines: triviaLines[l], weight: 5, face: 'wink' },
+			...trivia(l),
 			{ id: 'idea', lines: ideaLines[l], weight: 2, face: 'tired' },
 			{ id: 'idle', lines: idleLines[l], weight: 3, face: 'wink' },
 			{ id: 'section', lines: sectionLines[l][section], weight: 3, face: 'wink' },
@@ -1200,7 +1221,7 @@
 		}
 		touch(now);
 		if (hiddenAt && now - hiddenAt > 60000 && visible && !muted && mode === 'docked')
-			sayRaw(pick(backTabLines[get(lang)]), 'happy');
+			sayRaw(draw(backTabLines[get(lang)]), 'happy');
 		hiddenAt = 0;
 	}
 
@@ -1238,7 +1259,7 @@
 			void runDaftPunk();
 			return;
 		}
-		const k = parseLine(pick(own().konami ?? konamiLines[get(lang)]), 'star');
+		const k = parseLine(draw(own().konami ?? konamiLines[get(lang)]), 'star');
 		queued = { line: k.text, face: k.face };
 		playful = true;
 		hits = 0;
@@ -1329,12 +1350,12 @@
 	function onProjectOpen(e: Event) {
 		const line = projectLines[get(lang)][(e as CustomEvent<string>).detail];
 		if (!line || mode !== 'docked') return;
-		sayRaw(line, 'wow');
+		sayRaw(draw([line]), 'wow');
 	}
 
 	function onProjectsView(e: Event) {
 		const view = (e as CustomEvent<'grid' | 'carousel'>).detail;
-		sayRaw(pick(projectsViewLines[get(lang)][view]), view === 'grid' ? 'wow' : 'happy');
+		sayRaw(draw(projectsViewLines[get(lang)][view]), view === 'grid' ? 'wow' : 'happy');
 	}
 
 	// ── Back to top: a lift for a short hop, a rocket ride (and a scream) from far down ──
@@ -1352,7 +1373,7 @@
 		const l = get(lang);
 		quipUntil = performance.now() + 5000;
 		if (reducedMotion || from < innerHeight * 2) {
-			sayRaw(pick(elevatorLines[l]), 'happy');
+			sayRaw(draw(elevatorLines[l]), 'happy');
 			return;
 		}
 		riding = rocketOut = true;
@@ -1363,7 +1384,7 @@
 		engine.bump(0.7);
 		engine.setExpression('wow');
 		engine.setTalking(true);
-		if (!muted) shout = plain(pick(rideShouts[l]));
+		if (!muted) shout = plain(draw(rideShouts[l]));
 		// Safety net: the page may never report that it stopped
 		rideTimer = setTimeout(endRide, 9000);
 	}
@@ -1385,7 +1406,7 @@
 			engine?.setRocket(false);
 			canvas.style.height = '';
 		}, 700);
-		sayRaw(pick(rideEndLines[get(lang)]), 'dizzy');
+		sayRaw(draw(rideEndLines[get(lang)]), 'dizzy');
 	}
 
 	// ── Experience cards: a comment on each as it passes the middle of the screen ──
@@ -1399,7 +1420,7 @@
 		const lines = experienceLines[get(lang)][(e as CustomEvent<number>).detail];
 		if (!lines || !visible || muted || mode !== 'docked' || swapping) return;
 		seenCards.add((e as CustomEvent<number>).detail);
-		sayRaw(pick(lines), 'wink');
+		sayRaw(draw(lines), 'wink');
 	}
 
 	function onExperienceCard(e: Event) {
@@ -1430,7 +1451,7 @@
 		}
 		seenCards.add(idx);
 		pendingCard = null;
-		sayRaw(pick(lines), 'wink');
+		sayRaw(draw(lines), 'wink');
 	}
 
 	// Alive even when nobody is talking to it: a quick glance, a wink, then back to normal
@@ -1449,12 +1470,12 @@
 		const key = (e as CustomEvent<keyof Translations | null>).detail;
 		const l = get(lang);
 		if (key === null) {
-			sayRaw(pick(allSkillsLine[l]), 'star');
+			sayRaw(draw(allSkillsLine[l]), 'star');
 			return;
 		}
 		const n = skillCategories.find((c) => c.key === key)?.icons.length ?? 0;
 		const own = categoryLines[l][key];
-		const text = own ? pick(own).replace('{c}', String(n)) : categoryLine[l](get(t)[key], n);
+		const text = own ? draw(own).replace('{c}', String(n)) : categoryLine[l](get(t)[key], n);
 		sayRaw(text, 'wow');
 	}
 
@@ -1529,7 +1550,7 @@
 			const side = home.x > innerWidth / 2 ? 1 : -1;
 			const offX = side > 0 ? innerWidth + size : -size;
 			const gone = () => body.x < -size * 0.6 || body.x > innerWidth + size * 0.6;
-			await speak(pick(L.leave), 'smug', 'main', 2200);
+			await speak(draw(L.leave), 'smug', 'main', 2200);
 			if (!alive()) return;
 			sceneGoal = { x: offX, y: cy };
 			await until(gone, 3500);
@@ -1608,7 +1629,7 @@
 			await wait(200);
 			if (!alive()) return;
 			speaker = 'main';
-			sayRaw(pick(L.back), 'worried');
+			sayRaw(draw(L.back), 'worried');
 		} catch {
 			/* whatever went wrong, endSwap puts everything back */
 		}
@@ -1696,9 +1717,9 @@
 			engine?.bump(0.5);
 			guestEngine.bump(0.5);
 			guestEngine.lookAt(body.x - guest.x, 0);
-			await speak(pick(lines.bye), 'happy', 'main', 2500);
+			await speak(draw(lines.bye), 'happy', 'main', 2500);
 			if (!alive()) return;
-			await speak(pick(lines.hello), 'happy', 'guest', 2300);
+			await speak(draw(lines.hello), 'happy', 'guest', 2300);
 			if (!alive()) return;
 
 			// Rocket on, countdown, lift-off
@@ -1719,7 +1740,7 @@
 			}
 			engine?.setThrust(true);
 			engine?.setExpression('star');
-			shout = plain(pick(lines.go));
+			shout = plain(draw(lines.go));
 			await wait(450);
 			if (!alive()) return;
 			launchT = 0;
@@ -1768,7 +1789,7 @@
 		const wasVisible = visible;
 		visible = true;
 		if (wasVisible && id === character) {
-			sayRaw(pick(clickLines[get(lang)]), 'happy');
+			sayRaw(draw(clickLines[get(lang)]), 'happy');
 			return;
 		}
 		// Both bots on screen and motion allowed: they swap with a little show
@@ -1779,7 +1800,7 @@
 		character = id;
 		if (engine) engine.setCharacter(id);
 		else void start(id); // it was saved as off: load three.js only now
-		sayRaw(pick(clickLines[get(lang)]), 'happy');
+		sayRaw(draw(clickLines[get(lang)]), 'happy');
 	}
 
 	let cancelled = false;
@@ -1832,10 +1853,10 @@
 	if (import.meta.env.DEV && typeof window !== 'undefined') {
 		(window as unknown as Record<string, unknown>).__turi = {
 			log: () => devLog.slice(),
+			ids: () => idLog.join('\n'),
 			state: () => ({
 				tapStreak,
 				evade: evade && { flee: evade.flee, hops: evade.hops },
-				rest: Math.max(0, Math.round(restUntil - performance.now())),
 				fuming,
 				mode,
 				x: Math.round(body.x),
