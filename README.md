@@ -11,16 +11,16 @@ The portfolio of an AI engineer, told as one trip through space: from the galaxy
 - **One sky for the whole page** - A single WebGPU scene (WebGL2 where there is no WebGPU) follows the scroll: the galaxy, one of its stars, a nebula, a planetary system, star clusters and a ray-traced black hole you actually fly to.
 - **Everything follows the theme** - Seasons, night mode and terminal palettes recolour sky, black hole, interface and mascot together
 - **Seasonal Effects System** - Automatic themed animations based on calendar periods:
-  - 🎄 **Snow** (Dec 1-29 and Jan 2-6)
+  - 🎄 **Snow** (Dec 1-30 and Jan 2-6)
   - 🌟 **Summer** (Jun-Aug)
-  - 🎆 **New Year** (Dec 30-Jan 1)
+  - 🎆 **New Year** (Dec 31-Jan 1)
 - **Terminal Theme Control** - The terminal's `theme` command lists the themes, seasonal ones and the classic purple, available all year round
 - **Turi & Arancino, the voxel mascots** - Two three.js voxel bots that guide the visitor (see below)
 - **Braided timeline** - Two trails on a real time scale, wound together in the years of study and work at once
 
 ### 🚀 Performance
 
-- **Quality that adapts** - The sky draws fewer stars when frames take too long, and starts lighter on phones
+- **Quality that adapts** - The sky draws at 60 fps where a faster screen cannot be kept up with, draws fewer stars when frames take too long, and starts lighter on phones
 - **Pause When Offscreen** - Animations automatically pause when not visible
 - **Optimized Rendering** - Canvas effects are capped at suitable frame rates
 

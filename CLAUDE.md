@@ -55,7 +55,7 @@ Each section lives in `src/lib/components/<name>/` with its own `<Name>.svelte`,
 
 ### Seasonal theme system
 
-`src/lib/stores/seasonStore.ts` holds a `currentSeason` store (`'default' | 'snow' | 'summer' | 'newyear'`). The root layout applies it as a `season-*` class on `<body>` via `$effect`; `src/app.css` redefines the same CSS custom properties (`--primary-color`, `--neon-*`, `--bg-*`, etc.) per season class. The store re-reads the calendar every minute (`initSeason`), unless a theme was picked by hand; the dates live in `seasonStore.ts` and in the inline script of `app.html`, nowhere else. Real seasons are date-driven (Snow: Dec 1–29 & Jan 2–6; Summer: Jun–Aug; New Year: Dec 30–Jan 1); the terminal's `theme` command can also force a season temporarily by calling `setSeason`/`resetSeason` directly, bypassing the calendar logic.
+`src/lib/stores/seasonStore.ts` holds a `currentSeason` store (`'default' | 'snow' | 'summer' | 'newyear'`). The root layout applies it as a `season-*` class on `<body>` via `$effect`; `src/app.css` redefines the same CSS custom properties (`--primary-color`, `--neon-*`, `--bg-*`, etc.) per season class. The store re-reads the calendar every minute (`initSeason`), unless a theme was picked by hand; the dates live in `seasonStore.ts` and in the inline script of `app.html`, nowhere else. Real seasons are date-driven (Snow: Dec 1–30 & Jan 2–6; Summer: Jun–Aug; New Year: Dec 31–Jan 1); the terminal's `theme` command can also force a season temporarily by calling `setSeason`/`resetSeason` directly, bypassing the calendar logic.
 
 ### Terminal
 
@@ -73,7 +73,8 @@ One fixed canvas (WebGPU through vgpu, or WebGL2) behind the whole page. `journe
 
 - Colours come only from the theme (`--galaxy-c1..12`, `--bg-dark`), re-read when `<body>`'s class or style changes. A new place must use them too.
 - The black hole is an object of the scene, seen from afar at the end of Skills. Its light paths are traced once into textures (`hole/`), then shaded each frame; it is built when the Projects section begins.
-- `engine.ts` lowers the quality by itself when frames take more than 26 ms (the resolution only past 40 ms: below a phone's real density the stars blur), stops with the tab hidden and stands still with `prefers-reduced-motion`.
+- With `bun run dev` a frame counter sits at the top right (`src/lib/fpsMeter.ts`); it is not in the production build.
+- `engine.ts` draws at the screen's rate (120 fps and more). Where a fast screen cannot be kept up with, it first stops at 60 (`tooFast` in `math.ts`); it then lowers the quality by itself when frames take more than 26 ms (the resolution only past 40 ms: below a phone's real density the stars blur), stops with the tab hidden and stands still with `prefers-reduced-motion`.
 - Many phones have no WebGPU: there `engine.ts` draws the same sky with WebGL2. `gl/gl.ts` answers the few vgpu calls it makes and `gl/shaders.ts` holds the shaders in GLSL: **a change in a `.wgsl` file goes there too**. The black hole is a picture (`static/assets/black-hole.webp`, light above and opacity below, one frame of `hole/`). If WebGPU fails later, `Sky.svelte` starts again with WebGL2, and only then leaves a still CSS sky.
 - No other section draws its own background effect: the sky reacts instead (`sky-pulse` and `skills-category` window events).
 
