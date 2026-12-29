@@ -62,7 +62,7 @@
 	} from './mascotData';
 	import type { VoxelMascot } from './voxelEngine';
 	import { covered, findSpot, spotBox, type Box, type Spot } from './words';
-	import { dockShown, dockSnow } from '$lib/components/terminal/dock';
+	import { besideBio, dockShown, dockSnow } from '$lib/components/terminal/dock';
 	import './mascot.css';
 
 	const CHAR_KEY = 'portfolio-mascot';
@@ -369,8 +369,7 @@
 		return { width: document.documentElement.clientWidth, height: innerHeight, radius, top };
 	}
 
-	function anchor() {
-		const a = baseAnchor();
+	function anchor(a = baseAnchor()) {
 		// Powered off it doesn't hover either
 		if (reducedMotion || powerOff) return a;
 		// Never perfectly still: a slow hover around the resting point (and, on a rocket ride,
@@ -452,6 +451,14 @@
 	let flight: Flight | null = null;
 	/** The place it last set off for; null when something else has been moving it */
 	let goal: Point | null = null;
+
+	// Scrolling, the terminal opens and closes before or after the section changes. He waits for
+	// the two to agree, or he would set off one way and turn back
+	const betweenPlaces = () =>
+		innerWidth >= 1100 &&
+		performance.now() - lastScrollT < 600 &&
+		$dockShown === $besideBio &&
+		$besideBio !== (section === 'about');
 
 	function setOff(to: Point) {
 		if (goal && Math.hypot(to.x - goal.x, to.y - goal.y) < ARRIVED) return;
@@ -837,10 +844,11 @@
 				}
 			}
 		} else if (mode === 'docked' || mode === 'returning') {
-			const a = anchor();
+			const held = goal && betweenPlaces() ? goal : null;
+			const a = anchor(held ?? baseAnchor());
 			let tilt = 0;
 			if (sceneGoal || dodgeGoal) flight = goal = null;
-			else if (!reducedMotion) setOff(baseAnchor());
+			else if (!reducedMotion && !held) setOff(baseAnchor());
 			if (reducedMotion) {
 				body.x = a.x;
 				body.y = a.y;
