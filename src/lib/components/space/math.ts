@@ -76,3 +76,7 @@ export function readPalette() {
 	probe.remove();
 	return { colors, display };
 }
+
+/** `gaps` between screen refreshes (ms, sorted): a screen over 90 Hz that is mostly missed */
+export const tooFast = (gaps: number[]) =>
+	gaps[Math.floor(gaps.length * 0.1)]! < 10 && gaps[gaps.length >> 1]! > 11;

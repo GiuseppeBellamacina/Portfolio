@@ -120,8 +120,9 @@
 		window.addEventListener('resize', resize);
 		const observer = new IntersectionObserver(([entry]) => {
 			running = entry.isIntersecting;
+			// Cancel first, or the first report would start a second loop beside draw()'s own
+			cancelAnimationFrame(raf);
 			if (running) raf = requestAnimationFrame(draw);
-			else cancelAnimationFrame(raf);
 		});
 		observer.observe(canvas);
 		return () => {

@@ -16,8 +16,8 @@ function calendarSeason(): Season {
 	const d = new Date();
 	const m = d.getMonth();
 	const day = d.getDate();
-	if ((m === 11 && day >= 30) || (m === 0 && day === 1)) return 'newyear';
-	if ((m === 11 && day >= 1 && day <= 29) || (m === 0 && day >= 2 && day <= 6)) return 'snow';
+	if ((m === 11 && day === 31) || (m === 0 && day === 1)) return 'newyear';
+	if ((m === 11 && day >= 1 && day <= 30) || (m === 0 && day >= 2 && day <= 6)) return 'snow';
 	if (m >= 5 && m <= 7) return 'summer';
 	return 'default';
 }

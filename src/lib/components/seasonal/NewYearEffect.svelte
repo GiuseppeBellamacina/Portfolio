@@ -216,6 +216,12 @@
 
 		draw();
 
+		// Restart without a second loop beside the one already pending
+		function play() {
+			cancelAnimationFrame(raf);
+			raf = requestAnimationFrame(draw);
+		}
+
 		// Launch rockets at random intervals
 		let launchTimeout: ReturnType<typeof setTimeout>;
 		const secondaryTimeouts: ReturnType<typeof setTimeout>[] = [];
@@ -249,7 +255,7 @@
 			} else {
 				paused = false;
 				ctx!.clearRect(0, 0, W, H);
-				raf = requestAnimationFrame(draw);
+				play();
 			}
 		}
 		document.addEventListener('visibilitychange', onVisibilityChange);
@@ -258,7 +264,7 @@
 			if (offscreen) {
 				rockets.length = 0;
 				sparks.length = 0;
-			} else if (!document.hidden) raf = requestAnimationFrame(draw);
+			} else if (!document.hidden) play();
 		});
 		observer.observe(canvas);
 

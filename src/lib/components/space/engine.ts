@@ -8,7 +8,7 @@ import gasWgsl from './gas.wgsl';
 import glowWgsl from './glow.wgsl';
 import * as wgpuHole from './hole/hole';
 import starsWgsl from './stars.wgsl';
-import { add, basis, dot, readPalette, scale, sub, type V3 } from './math';
+import { add, basis, dot, readPalette, scale, sub, tooFast, type V3 } from './math';
 
 export const KIND = {
 	field: 0,
@@ -142,13 +142,17 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 	let raf = 0;
 	let time = 0;
 	let last = 0;
+	/** The last screen refresh, drawn or not */
+	let seen = 0;
+	let behind = 0;
 	let prevPos: V3 | null = null;
 	let mouse: [number, number] | null = null;
 	let hover = 0;
 	let mouseWorld: [number, number] = [99, 99];
 	let pulse: { at: V3 | null; r: number } | null = null;
 	const gaps: number[] = [];
-	const stats = { ms: 0, quality };
+	// `capped`: held to 60 fps, the screen being faster than this device can draw the sky
+	const stats = { ms: 0, quality, capped: false };
 	let cleanup = () => {};
 
 	const onMove = (e: PointerEvent) => {
@@ -409,7 +413,11 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 			if (gap > 400) return;
 			gaps.push(gap);
 			if (gaps.length < 90 && gaps.reduce((a, b2) => a + b2) < 2500) return;
-			stats.ms = gaps.sort((a, b2) => a - b2)[gaps.length >> 1]!;
+			const sorted = gaps.sort((a, b2) => a - b2);
+			stats.ms = sorted[gaps.length >> 1]!;
+			// Twice in a row, so that the page loading does not decide for the whole visit
+			behind = !stats.capped && tooFast(sorted) ? behind + 1 : 0;
+			if (behind === 2) stats.capped = true;
 			gaps.length = 0;
 			if (stats.ms > (quality < 2 ? SLOW_MS : LATE_MS) && quality < QUALITY.length - 1) {
 				stats.quality = ++quality;
@@ -421,11 +429,14 @@ export function createSpace({ canvas, light, still, scene, gl, onFail }: SpaceOp
 			if (disposed) return;
 			raf = requestAnimationFrame(tick);
 			if (document.hidden) {
-				last = 0;
+				last = seen = 0;
 				return;
 			}
+			if (seen) watch(now - seen);
+			seen = now;
+			// (14 ms: every other refresh at 120 Hz, and never one skipped at 60)
+			if (stats.capped && now - last < 14) return;
 			const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
-			if (last) watch(now - last);
 			last = now;
 			if (!still) time += dt;
 			try {
