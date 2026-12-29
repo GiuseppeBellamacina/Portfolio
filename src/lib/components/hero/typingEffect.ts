@@ -14,38 +14,37 @@ function typedUpTo(phrase: string, n: number): Run[] {
 	});
 }
 
+const length = (phrase: string) => phrase.replaceAll('**', '').length;
+
 /**
  * Types and deletes the phrases, one after the other.
- * Calls `onUpdate` with what is on screen on each tick.
+ * Calls `onUpdate` with what is on screen on each tick. `relang` shows as much of the same phrase
+ * as is on screen, taken again from `getTexts`.
  */
 export function startTypingEffect(
 	getTexts: () => string[],
 	onUpdate: (runs: Run[]) => void
-): () => void {
+): { stop: () => void; relang: () => void } {
 	let texts = getTexts();
 	let textIndex = 0;
 	let charIndex = 0;
+	// Set as soon as the phrase is whole: the wait before the first letter goes is part of it
 	let isDeleting = false;
-	let isPaused = false;
 	let timeout: ReturnType<typeof setTimeout> | undefined;
-	let cancelled = false;
+	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function next(ms: number) {
+		clearTimeout(timeout);
+		timeout = setTimeout(tick, ms);
+	}
 
 	function tick() {
-		if (cancelled) return;
 		// Refresh texts only between words (charIndex === 0) to avoid mid-word swaps
 		if (charIndex === 0 && !isDeleting) {
 			texts = getTexts();
 			if (textIndex >= texts.length) textIndex = 0;
 		}
 		const phrase = texts[textIndex];
-		const length = phrase.replaceAll('**', '').length;
-
-		if (isPaused) {
-			isPaused = false;
-			isDeleting = true;
-			setTimeout(tick, 1200);
-			return;
-		}
 
 		if (isDeleting) {
 			charIndex--;
@@ -54,28 +53,35 @@ export function startTypingEffect(
 			if (charIndex === 0) {
 				isDeleting = false;
 				textIndex = (textIndex + 1) % texts.length;
-				setTimeout(tick, 300);
+				next(300);
 			} else {
-				setTimeout(tick, 16);
+				next(16);
 			}
 		} else {
 			charIndex++;
 			onUpdate(typedUpTo(phrase, charIndex));
 
-			if (charIndex === length) {
-				isPaused = true;
-				setTimeout(tick, 1200);
-			} else {
-				setTimeout(tick, 48);
-			}
+			isDeleting = charIndex >= length(phrase);
+			next(isDeleting ? 2400 : 48);
 		}
 	}
 
-	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-		onUpdate(typedUpTo(texts[0], Infinity));
-	else timeout = setTimeout(tick, 1000);
-	return () => {
-		cancelled = true;
-		if (timeout !== undefined) clearTimeout(timeout);
-	};
+	function relang() {
+		if (still) return onUpdate(typedUpTo(getTexts()[0], Infinity));
+		const erasing = isDeleting && charIndex < length(texts[textIndex]);
+		texts = getTexts();
+		if (textIndex >= texts.length) textIndex = 0;
+		if (charIndex === 0) return;
+		const phrase = texts[textIndex];
+		charIndex = Math.min(charIndex, length(phrase));
+		onUpdate(typedUpTo(phrase, charIndex));
+		if (erasing) return;
+		// Typing goes on where it was; a phrase that is already whole is left to be read
+		isDeleting = charIndex === length(phrase);
+		next(isDeleting ? 2400 : 48);
+	}
+
+	if (still) onUpdate(typedUpTo(texts[0], Infinity));
+	else next(1000);
+	return { stop: () => clearTimeout(timeout), relang };
 }

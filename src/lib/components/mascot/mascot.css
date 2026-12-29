@@ -51,7 +51,7 @@
 	/* Its size and place are the whole line's from the start: words.ts */
 	max-width: calc(100vw - 16px);
 	padding: 0.6rem 0.9rem 0.65rem;
-	color: #14151c;
+	color: var(--ink);
 	font-family: 'VT323', monospace;
 	font-size: 1.36rem;
 	line-height: 1.12;
@@ -89,7 +89,8 @@
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background: #f4f5f8;
+	background: var(--turi-card);
+	backdrop-filter: blur(10px);
 	clip-path: polygon(
 		4px 0,
 		calc(100% - 4px) 0,
@@ -105,15 +106,58 @@
 		4px 4px
 	);
 }
+/* Its rim: the same stepped outline, two pixels thick */
+.mascot-bubble::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: var(--turi-rim);
+	clip-path: polygon(
+		evenodd,
+		4px 0,
+		calc(100% - 4px) 0,
+		calc(100% - 4px) 4px,
+		100% 4px,
+		100% calc(100% - 4px),
+		calc(100% - 4px) calc(100% - 4px),
+		calc(100% - 4px) 100%,
+		4px 100%,
+		4px calc(100% - 4px),
+		0 calc(100% - 4px),
+		0 4px,
+		4px 4px,
+		4px 0,
+		4px 2px,
+		4px 6px,
+		2px 6px,
+		2px calc(100% - 6px),
+		6px calc(100% - 6px),
+		6px calc(100% - 2px),
+		calc(100% - 6px) calc(100% - 2px),
+		calc(100% - 6px) calc(100% - 6px),
+		calc(100% - 2px) calc(100% - 6px),
+		calc(100% - 2px) 6px,
+		calc(100% - 6px) 6px,
+		calc(100% - 6px) 2px,
+		4px 2px
+	);
+}
+.mascot-bubble,
+.mascot-say {
+	--turi-card: rgba(20, 21, 30, 0.78);
+	--turi-rim: color-mix(in srgb, var(--primary-color) 40%, rgba(255, 255, 255, 0.14));
+}
 .mascot-bubble p {
 	margin: 0;
 	min-height: 1.12em;
 }
-/* Key words in the lines, in the theme's colour darkened until it reads on the light card */
+/* Key words in the lines, in the theme's colour lightened until it reads on the dark card */
 .mascot-bubble strong,
 .mascot-say strong {
 	font-weight: 400;
-	color: color-mix(in srgb, var(--primary-color) 45%, #14151c);
+	color: color-mix(in srgb, var(--primary-color) 65%, white);
 	text-decoration: underline;
 	text-decoration-thickness: 2px;
 	text-underline-offset: 2px;
@@ -127,7 +171,7 @@
 	height: 24px;
 	display: grid;
 	place-items: center;
-	border: 0;
+	border: 1px solid var(--turi-rim);
 	border-radius: 50%;
 	background: #14151c;
 	color: #fff;
@@ -182,9 +226,10 @@
 	overflow: hidden auto;
 	scrollbar-width: none;
 	padding: 0 1.9rem 0 0.7rem;
+	border: 1px solid var(--turi-rim);
 	border-radius: 4px;
-	background: #f4f5f8;
-	color: #14151c;
+	background: #171822;
+	color: var(--ink);
 	font-family: 'VT323', monospace;
 	transition: opacity 0.4s ease;
 }
@@ -197,7 +242,9 @@
 	width: 11px;
 	height: 11px;
 	margin-top: -5px;
-	background: #f4f5f8;
+	background: #171822;
+	border: solid var(--turi-rim);
+	border-width: 0 0 1px 1px;
 	transform: rotate(45deg);
 }
 .mascot-say p {
@@ -226,7 +273,7 @@
 }
 .mascot-say .mascot-hint {
 	font-size: 1rem;
-	color: #14151c;
+	color: var(--ink);
 }
 .mascot-strip.is-muted .mascot-say {
 	background: transparent;

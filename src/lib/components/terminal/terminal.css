@@ -41,7 +41,16 @@
 .err {
 	color: #ff5f57;
 }
+.rich .mail {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
 .rich a,
+.rich .mail,
 .rich .song-title,
 .rich .cmd-name,
 .rich .nf-label,

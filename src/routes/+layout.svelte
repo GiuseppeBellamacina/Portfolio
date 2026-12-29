@@ -6,6 +6,8 @@
 	import { injectAnalytics } from '@vercel/analytics/sveltekit';
 	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
 	import { initLang } from '$lib/i18n';
+	import { initLangMorph } from '$lib/langMorph';
+	import { initClickFeedback } from '$lib/clickFeedback';
 	import { startBoot } from '$lib/boot';
 	import { currentSeason } from '$lib/stores/seasonStore';
 	import { initTimeOfDay, timeOfDay } from '$lib/stores/timeOfDayStore';
@@ -26,7 +28,14 @@
 		document.addEventListener('visibilitychange', onVis);
 		onVis();
 
-		return () => document.removeEventListener('visibilitychange', onVis);
+		const offMorph = initLangMorph();
+		const offFeedback = initClickFeedback();
+
+		return () => {
+			document.removeEventListener('visibilitychange', onVis);
+			offMorph();
+			offFeedback();
+		};
 	});
 
 	// Apply seasonal CSS class on <body> — idempotent: currentSeason's initial

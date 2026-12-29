@@ -9,7 +9,7 @@
 	import { getPhrases, getSeasonalGreetings } from './heroData';
 	import { startTypingEffect, type Run } from './typingEffect';
 	import { downloadCV, type CvDownloadState } from '$lib/cvDownload';
-	import { goTo, SOCIALS } from '$lib/site';
+	import { SOCIALS, goTo, writeEmail } from '$lib/site';
 	import './hero.css';
 
 	type SeasonalProps = { forceShow?: boolean };
@@ -75,18 +75,25 @@
 	}
 
 	onMount(() => {
-		let cancelTyping = () => {};
+		let typing: ReturnType<typeof startTypingEffect> | undefined;
 		let destroyed = false;
+		let shownLang = get(lang);
+		const offLang = lang.subscribe((l) => {
+			if (l === shownLang) return;
+			shownLang = l;
+			typing?.relang();
+		});
 		// The page opens when the language is settled and the photo and sky are ready (boot.ts);
 		// only then does the subtitle start typing
 		const photo = section.querySelector<HTMLImageElement>('.hero-photo');
 		if (photo) bootTask(photo.decode(), 1200);
 		void whenBooted().then(() => {
-			if (!destroyed) cancelTyping = startTypingEffect(getTexts, (now) => (runs = now));
+			if (!destroyed) typing = startTypingEffect(getTexts, (now) => (runs = now));
 		});
 		return () => {
 			destroyed = true;
-			cancelTyping();
+			typing?.stop();
+			offLang();
 		};
 	});
 </script>
@@ -153,6 +160,9 @@
 							><i class={s.icon} aria-hidden="true"></i></a
 						>
 					{/each}
+					<button class="plain" onclick={writeEmail} aria-label={$t.contact_email}
+						><i class="fas fa-envelope" aria-hidden="true"></i></button
+					>
 				</span>
 			</div>
 		</div>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
 	import { downloadCV } from '$lib/cvDownload';
-	import { goHome, SOCIALS } from '$lib/site';
+	import { goHome, SOCIALS, writeEmail } from '$lib/site';
 	import './contact.css';
 </script>
 
@@ -17,6 +17,11 @@
 					>
 				</li>
 			{/each}
+			<li>
+				<button class="plain" onclick={writeEmail}
+					><i class="fas fa-envelope" aria-hidden="true"></i>{$t.contact_email}</button
+				>
+			</li>
 			<li>
 				<button class="plain" onclick={() => downloadCV()}
 					><i class="fas fa-download" aria-hidden="true"></i>{$t.hero_downloadCV}</button

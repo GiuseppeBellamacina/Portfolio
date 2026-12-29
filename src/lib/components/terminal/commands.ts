@@ -138,6 +138,12 @@ const skillsCommand: CommandHandler = () => [
 	row('<span class="sk-cat">Security:</span>', 'Pentesting, Network Analysis, CTFs', 10)
 ];
 
+// A button, not a link: Terminal.svelte writes the address only on click
+const mailRow: HistoryEntry = {
+	type: 'html',
+	text: '✉️ <button type="button" class="mail" data-mail>Email</button>'
+};
+
 const contactCommand: CommandHandler = () => [
 	{
 		type: 'html',
@@ -146,7 +152,8 @@ const contactCommand: CommandHandler = () => [
 	{
 		type: 'html',
 		text: '💼 <a href="https://www.linkedin.com/in/giuseppe-bellamacina-739b03204/" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
-	}
+	},
+	mailRow
 ];
 
 const projectsCommand: CommandHandler = () => [...projectEntries];
@@ -163,7 +170,8 @@ const socialsCommand: CommandHandler = () => [
 	{
 		type: 'html',
 		text: '📸 <a href="https://www.instagram.com/giuseppe_bellamacina/" target="_blank" rel="noopener noreferrer">Instagram</a>'
-	}
+	},
+	mailRow
 ];
 
 const whoamiCommand: CommandHandler = () => [

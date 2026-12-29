@@ -557,6 +557,23 @@ main {
 .btn:active {
 	transform: scale(0.98);
 }
+/* Anything that can be pressed gives under the finger (lib/clickFeedback.ts does the rest) */
+@media (prefers-reduced-motion: no-preference) {
+	:where(a[href], button:not(.mascot-hit)):active {
+		scale: 0.95;
+	}
+}
+.click-spark {
+	position: fixed;
+	z-index: 10000;
+	width: 5px;
+	height: 5px;
+	margin: -2.5px 0 0 -2.5px;
+	border-radius: 50%;
+	background: var(--primary-color);
+	box-shadow: 0 0 8px var(--primary-color);
+	pointer-events: none;
+}
 .btn-primary {
 	background: var(--accent);
 	color: var(--on-accent);

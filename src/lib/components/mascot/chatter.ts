@@ -2,21 +2,15 @@ import type { Expression } from './faces';
 import type { Line } from './mascotData';
 
 /**
- * Which line Turi says when it has something to say on its own (a tap, a quiet spell).
+ * Which line Turi says. One rule first: nothing comes round again while something else in the
+ * running has been said fewer times. The counts are saved, so a refresh doesn't start over.
  *
- * Several sources compete (its own lines, curiosities, the current section, the season…), and
- * the choice is made in two steps, source first and then line, so a big set can't drown a
- * small one and a small one can't come back every few taps:
- *
- *  - Freshness of a line: 0.12 to the power of how many times it was said, where the count
- *    fades with a ten-minute half-life, so a repeat is strongly discouraged and becomes
- *    possible again only slowly. Everything lives in memory: a refresh forgets it all.
- *  - Health of a source: the mean freshness of its lines. A source weighs health^1.5, and a
- *    small set (fewer than eight lines) below 0.4 sits out until its lines recover.
- *  - Fatigue of a source: each line it says adds one, which fades with a 90 s half-life.
+ * Among the lines said the fewest times:
+ *  - Source first, then line, so a big set can't drown a small one. A source with fewer than
+ *    eight such lines counts for less.
  *  - Variety: the source that spoke last counts less, and so does a line that shares a
- *    keyword (a bold word: an artist, a film, a place) with the last few lines.
- *  - Size: a set with fewer than eight lines counts for less, however much it is wanted.
+ *    keyword (a bold word: an artist, a film, a place) with the last few lines, or that
+ *    wears a face just seen.
  *  - Context: the caller can boost a source (the section's lines after a while in it).
  */
 
@@ -29,15 +23,32 @@ export type Source = {
 	boost?: number;
 };
 
-export type Choice = { raw: string; face: Expression; source: string };
+export type Choice = { raw: string; line: string | Line; face: Expression; source: string };
 
-const COUNT_HALF_LIFE = 600_000;
-const FATIGUE_HALF_LIFE = 90_000;
-const REPEAT_PENALTY = 0.12;
+type Options = {
+	rand?: () => number;
+	/** Where the counts are kept between visits (localStorage, or nothing in a test) */
+	storage?: Pick<Storage, 'getItem' | 'setItem'>;
+	/** Called for every line said */
+	onSay?: (raw: string, source: string) => void;
+};
+
+const KEY = 'turi-heard';
 const RECENT = 6;
 const KEYWORD_WINDOW = 3;
 
 const text = (l: string | Line) => (typeof l === 'string' ? l : l.text);
+
+// The face a line comes with: its own, its 'face|' prefix, or its source's
+const faceOf = (l: string | Line, fallback: Expression) =>
+	typeof l === 'string' ? (l.match(/^([a-z]+(?:,[a-z]+)*)\|/)?.[1] ?? fallback) : l.face;
+
+// Short, stable key for a line, so the saved counts stay small
+function hash(raw: string): string {
+	let h = 2166136261;
+	for (let i = 0; i < raw.length; i++) h = Math.imul(h ^ raw.charCodeAt(i), 16777619);
+	return (h >>> 0).toString(36);
+}
 
 // The bold words of a line, lowercased: its topics
 const topicCache = new Map<string, string[]>();
@@ -57,38 +68,46 @@ function topics(raw: string): string[] {
 	return t;
 }
 
-export function createChooser(now: () => number = () => performance.now(), rand = Math.random) {
-	const lines = new Map<string, { count: number; at: number }>();
-	const sources = new Map<string, { fatigue: number; at: number }>();
-	let recent: { raw: string; source: string }[] = [];
-
-	const decay = (since: number, half: number) => 0.5 ** ((now() - since) / half);
-
-	function freshness(raw: string): number {
-		const r = lines.get(raw);
-		if (!r) return 1;
-		return REPEAT_PENALTY ** (r.count * decay(r.at, COUNT_HALF_LIFE));
+export function createChooser({ rand = Math.random, storage, onSay }: Options = {}) {
+	let heard: Record<string, number> = {};
+	try {
+		heard = JSON.parse(storage?.getItem(KEY) || '{}') ?? {};
+	} catch {
+		/* blocked or broken storage: start from nothing */
 	}
+	let recent: { raw: string; source: string; face?: string }[] = [];
 
-	function fatigue(id: string): number {
-		const s = sources.get(id);
-		return s ? s.fatigue * decay(s.at, FATIGUE_HALF_LIFE) : 0;
-	}
+	const count = (raw: string) => heard[hash(raw)] ?? 0;
 
 	/** Remember that a line was said (also for lines said outside `choose`, like a greeting) */
-	function note(raw: string, source = 'other') {
-		const r = lines.get(raw);
-		// Fold the faded count in before adding the new one
-		const count = r ? r.count * decay(r.at, COUNT_HALF_LIFE) : 0;
-		lines.set(raw, { count: count + 1, at: now() });
-		const f = fatigue(source) + 1;
-		sources.set(source, { fatigue: f, at: now() });
-		recent = [{ raw, source }, ...recent].slice(0, RECENT);
+	function note(raw: string, source = 'other', face?: string) {
+		heard[hash(raw)] = count(raw) + 1;
+		try {
+			storage?.setItem(KEY, JSON.stringify(heard));
+		} catch {
+			/* storage full or blocked: the counts just won't persist */
+		}
+		face ??= raw.match(/^([a-z]+(?:,[a-z]+)*)\|/)?.[1];
+		recent = [{ raw, source, face }, ...recent].slice(0, RECENT);
+		onSay?.(raw, source);
+	}
+
+	// A weighted draw; the last entry if rounding leaves nothing
+	function draw<T>(items: T[], weight: (item: T) => number): T {
+		let r = rand() * items.reduce((a, x) => a + weight(x), 0);
+		return items.find((x) => (r -= weight(x)) <= 0) ?? items[items.length - 1];
 	}
 
 	function choose(candidates: Source[]): Choice | null {
 		const pool = candidates.filter((s) => s.lines.length);
 		if (!pool.length) return null;
+
+		// Not one of the last few, unless there is nothing else
+		const recentRaws = new Set(recent.map((r) => r.raw));
+		const isNew = (l: string | Line) => !recentRaws.has(text(l));
+		const anyNew = pool.some((s) => s.lines.some(isNew));
+		const open = (l: string | Line) => !anyNew || isNew(l);
+		const level = Math.min(...pool.flatMap((s) => s.lines.filter(open).map((l) => count(text(l)))));
 
 		// Topics shared by many lines say nothing (a place name in half the Arancino's lines)
 		const total = pool.reduce((a, s) => a + s.lines.length, 0);
@@ -103,52 +122,26 @@ export function createChooser(now: () => number = () => performance.now(), rand 
 				.flatMap((r) => topics(r.raw))
 				.filter(specific)
 		);
-		const lastSource = recent[0]?.source;
-		const beforeSource = recent[1]?.source;
-		const recentRaws = new Set(recent.map((r) => r.raw));
 
-		const scored = pool.map((s) => {
-			const w = s.lines.map((l) => {
-				const raw = text(l);
-				if (recentRaws.has(raw)) return 0;
-				const shared = topics(raw).some((k) => lastTopics.has(k) && specific(k));
-				return freshness(raw) * (shared ? 0.35 : 1);
-			});
-			const health = w.reduce((a, x) => a + x, 0) / s.lines.length;
-			const size = Math.min(1, s.lines.length / 8) ** 0.8;
-			let score = s.weight * (s.boost ?? 1) * size * health ** 1.5;
-			// A small set that has been heard sits out its turn until its lines recover
-			if (s.lines.length < 8 && health < 0.4) score = 0;
-			score /= 1 + 0.8 * fatigue(s.id);
-			if (s.id === lastSource) score *= 0.55;
-			else if (s.id === beforeSource) score *= 0.8;
-			return { s, w, score };
+		const eligible = pool
+			.map((s) => ({ s, lines: s.lines.filter((l) => open(l) && count(text(l)) === level) }))
+			.filter((x) => x.lines.length);
+		const { s, lines } = draw(eligible, (x) => {
+			let score = x.s.weight * (x.s.boost ?? 1) * Math.min(1, x.lines.length / 8) ** 0.8;
+			if (x.s.id === recent[0]?.source) score *= 0.55;
+			else if (x.s.id === recent[1]?.source) score *= 0.8;
+			return score;
 		});
-
-		let sum = scored.reduce((a, x) => a + x.score, 0);
-		let pick = scored[scored.length - 1];
-		if (sum > 1e-9) {
-			let r = rand() * sum;
-			pick = scored.find((x) => (r -= x.score) <= 0) ?? pick;
-		} else {
-			// Everything has just been said: the least stale line anywhere, not silence
-			pick = scored.reduce((a, x) => (Math.max(...x.w) > Math.max(...a.w) ? x : a));
-			sum = 0;
-		}
-
-		const lw = pick.w;
-		const lsum = lw.reduce((a, x) => a + x, 0);
-		let i = lw.length - 1;
-		if (lsum > 1e-9) {
-			let r = rand() * lsum;
-			i = lw.findIndex((x) => (r -= x) <= 0);
-			if (i < 0) i = lw.length - 1;
-		} else i = lw.indexOf(Math.max(...lw));
-		const line = pick.s.lines[i];
+		const line = draw(lines, (l) => {
+			const topic = topics(text(l)).some((k) => lastTopics.has(k)) ? 0.35 : 1;
+			const face = faceOf(l, s.face);
+			if (face === recent[0]?.face) return topic * 0.15;
+			return topic * (face === recent[1]?.face || face === recent[2]?.face ? 0.5 : 1);
+		});
 		const raw = text(line);
-		note(raw, pick.s.id);
-		return { raw, face: typeof line === 'string' ? pick.s.face : line.face, source: pick.s.id };
+		note(raw, s.id, faceOf(line, s.face));
+		return { raw, line, face: typeof line === 'string' ? s.face : line.face, source: s.id };
 	}
 
-	return { choose, note, freshness };
+	return { choose, note };
 }

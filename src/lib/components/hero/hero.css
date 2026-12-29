@@ -78,7 +78,7 @@
 		display: flex;
 		margin-left: 0.3rem;
 	}
-	.hero-social a {
+	.hero-social :is(a, button) {
 		width: 44px;
 		height: 44px;
 		display: grid;
@@ -87,7 +87,7 @@
 		color: var(--soft);
 		text-decoration: none;
 	}
-	.hero-social a:hover {
+	.hero-social :is(a, button):hover {
 		color: var(--ink);
 	}
 }
@@ -144,11 +144,17 @@
 			flex: 1 1 100%;
 		}
 		.hero-act .cv-btn {
-			flex: 1 1 150px;
-			padding: 0 1rem;
+			flex: 1 1 130px;
+			padding: 0 0.7rem;
+		}
+		/* Four of them: beside the CV where there is room, else a row of their own, spread out */
+		.hero-social :is(a, button) {
+			width: 38px;
 		}
 		.hero-social {
-			margin: 0 -0.6rem 0 0;
+			flex: 1 1 152px;
+			justify-content: space-between;
+			margin: 0;
 		}
 	}
 }

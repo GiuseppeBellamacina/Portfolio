@@ -84,7 +84,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			{ text: 'Bentornato in cima. La galassia la muovi tu, col **cursore**.', face: 'wink' },
 			{
 				text: 'Giuseppe ha detto che il sito era **finito**. Ha mentito, ma con stile.',
-				face: 'smug'
+				face: 'eyeroll'
 			}
 		],
 		about: [
@@ -95,18 +95,18 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'Qui ti racconta di sé. Quello che **non** scrive: **le ore di sonno**.',
-				face: 'smug'
+				face: 'think'
 			}
 		],
 		experience: [
-			{ text: 'Qui c’è la **roba seria**. Mi metto composto.', face: 'normal' },
+			{ text: 'Qui c’è la **roba seria**. Mi metto composto.', face: 'serious' },
 			{
 				text: '**Sanità pubblica, Aeronautica, parchi eolici**. Io nel frattempo ho imparato a fluttuare.',
 				face: 'wow'
 			},
 			{
 				text: 'Questa è la parte in cui sembra **un adulto responsabile**. Gli riesce benissimo.',
-				face: 'wink'
+				face: 'laugh'
 			}
 		],
 		projects: [
@@ -120,7 +120,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'Ognuno è nato da un **“ho un’idea”**. Io li ho visti nascere **tutti**. Ho i segni.',
-				face: 'tired'
+				face: 'fedup'
 			}
 		],
 		skills: [
@@ -135,11 +135,11 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'Le ha imparate **quasi tutte per un progetto**. Il progetto è **finito**. Le tecnologie, **no**.',
-				face: 'smug'
+				face: 'laugh'
 			},
 			{
 				text: '**{n} tecnologie** e ne sta già imparando un’altra. Lo so, **lo sento**.',
-				face: 'tired'
+				face: 'meltdown'
 			}
 		],
 		contact: [
@@ -150,7 +150,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'Se lo contatti, **portagli un caffè**. Virtuale va bene. E digli di **riposare**.',
-				face: 'shy'
+				face: 'plead'
 			}
 		]
 	},
@@ -159,7 +159,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			{ text: 'Back at the top. You can stir the galaxy with **your cursor**.', face: 'wink' },
 			{
 				text: 'Giuseppe said the site was **finished**. He lied, but with style.',
-				face: 'smug'
+				face: 'eyeroll'
 			}
 		],
 		about: [
@@ -170,18 +170,18 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'Here he tells you about himself. What he **doesn’t** write: **his hours of sleep**.',
-				face: 'smug'
+				face: 'think'
 			}
 		],
 		experience: [
-			{ text: '**Serious stuff** here. I’ll sit up straight.', face: 'normal' },
+			{ text: '**Serious stuff** here. I’ll sit up straight.', face: 'serious' },
 			{
 				text: '**Public healthcare, the Air Force, wind farms**. Meanwhile I learned to float.',
 				face: 'wow'
 			},
 			{
 				text: 'This is the part where he looks like **a responsible adult**. He pulls it off.',
-				face: 'wink'
+				face: 'laugh'
 			}
 		],
 		projects: [
@@ -195,7 +195,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'Each one started with an **“I have an idea”**. I watched **every one** being born. I have scars.',
-				face: 'tired'
+				face: 'fedup'
 			}
 		],
 		skills: [
@@ -207,11 +207,11 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'He learned **most of them for one project**. The project is **done**. The technologies, **not**.',
-				face: 'smug'
+				face: 'laugh'
 			},
 			{
 				text: '**{n} technologies** and he’s already learning another. I know, **I can feel it**.',
-				face: 'tired'
+				face: 'meltdown'
 			}
 		],
 		contact: [
@@ -222,7 +222,7 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 			},
 			{
 				text: 'If you write to him, **bring him a coffee**. A virtual one will do. And tell him to **rest**.',
-				face: 'shy'
+				face: 'plead'
 			}
 		]
 	}
@@ -232,20 +232,20 @@ export const sectionLines: Lines<Record<SectionId, Line[]>> = {
 export const experienceLines: Lines<string[][]> = {
 	it: [
 		[
-			'tired|La **magistrale** in ML e AI, **mentre lavora**. Dormire? **Domanda sbagliata.**',
-			'star|**Studia ancora**: ogni corso nuovo diventa **un’idea per il sito**. Lo so, **lo so**.'
+			'skull|La **magistrale** in ML e AI, **mentre lavora**. Dormire? **Domanda sbagliata.**',
+			'eyeroll|**Studia ancora**: ogni corso nuovo diventa **un’idea per il sito**. Lo so, **lo so**.'
 		],
 		[
-			'smug|Qui **agenti, RAG e grafi**: roba da gente seria. Io faccio **la mascotte**.',
-			'wink|Sistemi **production-ready**, dice. Il mio ultimo deploy è stato **un refresh**.'
+			'shy|Qui **agenti, RAG e grafi**: roba da gente seria. Io faccio **la mascotte**.',
+			'nervous|Sistemi **production-ready**, dice. Il mio ultimo deploy è stato **un refresh**.'
 		],
 		[
 			'think|Due anni tra **turbine eoliche** e **anomalie**. Io, tra le anomalie, **mi sento a casa**.',
-			'smug|Prevedere i guasti delle turbine **gli riesce**. Prevedere i suoi weekend, **no**.'
+			'eyeroll|Prevedere i guasti delle turbine **gli riesce**. Prevedere i suoi weekend, **no**.'
 		],
 		[
-			'wink|La **triennale** a Catania: dove ha scoperto che **il codice si rompe in modi creativi**.',
-			'shy|Informatica a **Catania**. Qui ha iniziato a dire **“ho un’idea”**. Non ha più smesso.'
+			'think|La **triennale** a Catania: dove ha scoperto che **il codice si rompe in modi creativi**.',
+			'fedup|Informatica a **Catania**. Qui ha iniziato a dire **“ho un’idea”**. Non ha più smesso.'
 		],
 		[
 			'love|Il **liceo**! Prima dei commit, **prima dei bot**. Prima di **me**. Che tempi.',
@@ -254,20 +254,20 @@ export const experienceLines: Lines<string[][]> = {
 	],
 	en: [
 		[
-			'tired|The **master’s** in ML and AI, **while working**. Sleep? **Wrong question.**',
-			'star|**He’s still studying**: every new course becomes **an idea for the site**. I know, **I know**.'
+			'skull|The **master’s** in ML and AI, **while working**. Sleep? **Wrong question.**',
+			'eyeroll|**He’s still studying**: every new course becomes **an idea for the site**. I know, **I know**.'
 		],
 		[
-			'smug|Here, **agents, RAG and graphs**: serious stuff. I’m **the mascot**.',
-			'wink|**Production-ready** systems, he says. My last deploy was **a refresh**.'
+			'shy|Here, **agents, RAG and graphs**: serious stuff. I’m **the mascot**.',
+			'nervous|**Production-ready** systems, he says. My last deploy was **a refresh**.'
 		],
 		[
 			'think|Two years among **wind turbines** and **anomalies**. Among anomalies, **I feel at home**.',
-			'smug|Predicting turbine failures, **he manages**. Predicting his own weekends, **no**.'
+			'eyeroll|Predicting turbine failures, **he manages**. Predicting his own weekends, **no**.'
 		],
 		[
-			'wink|The **bachelor’s** in Catania: where he found out **code breaks in creative ways**.',
-			'shy|Computer science in **Catania**. This is where he started saying **“I have an idea”**. He never stopped.'
+			'think|The **bachelor’s** in Catania: where he found out **code breaks in creative ways**.',
+			'fedup|Computer science in **Catania**. This is where he started saying **“I have an idea”**. He never stopped.'
 		],
 		[
 			'love|**High school**! Before commits, **before bots**. Before **me**. What times.',
@@ -282,7 +282,7 @@ export const projectLines: Lines<Record<string, string>> = {
 		WattLurks:
 			'worried|Elettricisti **al buio**, e qualcosa che si muove. Io resto qui, dove c’è luce.',
 		'Payslip Lens':
-			'smug|Legge le **buste paga** e trova i conti che non tornano. La mia è sempre **vuota**.',
+			'sad|Legge le **buste paga** e trova i conti che non tornano. La mia è sempre **vuota**.',
 		ClusterControl:
 			'wow|Un cluster di **GPU** comandato **dal telefono**. Io comando a malapena il mio cappello.',
 		runstatus:
@@ -290,7 +290,7 @@ export const projectLines: Lines<Record<string, string>> = {
 		'cosmic-plugins':
 			'star|Un intero **negozio di plugin** per Claude Code. Io sono gratis, ma **non in vendita**.',
 		omniboard:
-			'smug|Puoi **cambiare il piano a Claude** mentre lavora. A me nessuno chiede mai il permesso.',
+			'fedup|Puoi **cambiare il piano a Claude** mentre lavora. A me nessuno chiede mai il permesso.',
 		'PitWall AI':
 			'wink|Un ingegnere di pista che **vive su Kafka**. Il mio ultimo pit stop è stato un riavvio.',
 		Babbol: 'shy|Dall’inglese scolastico **al B2**. Io sono rimasto a “the pen is on the table”.',
@@ -302,10 +302,10 @@ export const projectLines: Lines<Record<string, string>> = {
 			'star|**ROUGE-L da 0.137 a 0.974**. Un salto che io faccio solo se mi lanci.',
 		ATLAS: 'happy|Guida gli agenti **dal telefono**, via Telegram. Comodo anche dal divano.',
 		'Render Multi-Service Manager':
-			'worried|Più servizi dentro **512 MB** gratis. Io in **512 MB** non ci sto nemmeno col cappello.',
+			'nervous|Più servizi dentro **512 MB** gratis. Io in **512 MB** non ci sto nemmeno col cappello.',
 		PDF2LaTeX: 'love|Tanti PDF in **un solo documento LaTeX**. Finalmente qualcuno che ama LaTeX.',
 		'GRPO Strict Generation':
-			'sad|Ha insegnato a un LLM a scrivere **JSON valido**. A me nessuno ha mai insegnato niente.',
+			'plead|Ha insegnato a un LLM a scrivere **JSON valido**. A me nessuno ha mai insegnato niente.',
 		'CVRP Solver':
 			'think|**Algoritmi genetici** per i giri dei furgoni. Il mio percorso migliore: da qui a lì.',
 		TunneLLM:
@@ -331,7 +331,7 @@ export const projectLines: Lines<Record<string, string>> = {
 		'Kagi ML Dev Challenge':
 			'wink|Riordina **Hacker News** in base a cosa ti interessa. Io leggo solo i titoli.',
 		VulnerabilityBot:
-			'worried|Un assistente locale per la **cybersecurity**. Mi ha detto che sono vulnerabile al solletico.',
+			'nervous|Un assistente locale per la **cybersecurity**. Mi ha detto che sono vulnerabile al solletico.',
 		'Celebrity ResNet18': 'shy|Riconosce i **volti famosi**. Me non ancora, ci sto lavorando.',
 		'Sales Store Forecasting':
 			'smug|Previsioni delle vendite da una gara **Kaggle**. Io prevedo che cliccherai il prossimo.',
@@ -342,20 +342,20 @@ export const projectLines: Lines<Record<string, string>> = {
 		'Neuron Shell':
 			'tired|Una **shell nel browser** per controllare gli addestramenti. Comodissima alle tre di notte.',
 		'Fast Query Ranker':
-			'smug|TF-IDF in C++ e in Python: il C++ vince **15 a 1**. Il Python ci è rimasto male.'
+			'laugh|TF-IDF in C++ e in Python: il C++ vince **15 a 1**. Il Python ci è rimasto male.'
 	},
 	en: {
 		WattLurks:
 			'worried|Electricians **in the dark**, and something moving. I’ll stay here, where there’s light.',
 		'Payslip Lens':
-			'smug|It reads **payslips** and spots sums that don’t add up. Mine is always **empty**.',
+			'sad|It reads **payslips** and spots sums that don’t add up. Mine is always **empty**.',
 		ClusterControl: 'wow|A **GPU cluster** run **from a phone**. I can barely run my own hat.',
 		runstatus:
 			'think|The training **writes down** how far it has got. If only Giuseppe did the same.',
 		'cosmic-plugins':
 			'star|A whole **plugin store** for Claude Code. I’m free, but **not for sale**.',
 		omniboard:
-			'smug|You can **change Claude’s plan** while it works. Nobody ever asks me for permission.',
+			'fedup|You can **change Claude’s plan** while it works. Nobody ever asks me for permission.',
 		'PitWall AI': 'wink|A race engineer **living on Kafka**. My last pit stop was a reboot.',
 		Babbol: 'shy|From school English **to B2**. I’m still stuck at “the pen is on the table”.',
 		'profile-forge': 'wow|An animated GitHub card. There’s even a **snake** eating the heatmap.',
@@ -364,10 +364,10 @@ export const projectLines: Lines<Record<string, string>> = {
 			'star|**ROUGE-L from 0.137 to 0.974**. I only jump like that when you throw me.',
 		ATLAS: 'happy|Drive coding agents **from your phone**, over Telegram. Works from the sofa too.',
 		'Render Multi-Service Manager':
-			'worried|Several services in **512 MB** for free. I wouldn’t fit in **512 MB** with my hat on.',
+			'nervous|Several services in **512 MB** for free. I wouldn’t fit in **512 MB** with my hat on.',
 		PDF2LaTeX: 'love|Many PDFs into **one LaTeX document**. Finally someone who loves LaTeX.',
 		'GRPO Strict Generation':
-			'sad|Taught an LLM to write **valid JSON**. Nobody ever taught me anything.',
+			'plead|Taught an LLM to write **valid JSON**. Nobody ever taught me anything.',
 		'CVRP Solver':
 			'think|**Genetic algorithms** for delivery routes. My best route: from here to there.',
 		TunneLLM: 'smug|Talk to a local LLM through an **SSH tunnel**. Privacy first.',
@@ -392,7 +392,7 @@ export const projectLines: Lines<Record<string, string>> = {
 		'Kagi ML Dev Challenge':
 			'wink|Re-ranks **Hacker News** by what you like. I only read the titles.',
 		VulnerabilityBot:
-			'worried|A local **cybersecurity** assistant. It says I’m vulnerable to tickling.',
+			'nervous|A local **cybersecurity** assistant. It says I’m vulnerable to tickling.',
 		'Celebrity ResNet18': 'shy|Recognises **famous faces**. Not mine yet, working on it.',
 		'Sales Store Forecasting':
 			'smug|Sales forecasts from a **Kaggle** contest. I forecast you’ll click the next one.',
@@ -402,7 +402,7 @@ export const projectLines: Lines<Record<string, string>> = {
 		'Neuron Shell':
 			'tired|A **browser shell** to watch model training. Handy at three in the morning.',
 		'Fast Query Ranker':
-			'smug|TF-IDF in C++ and Python: C++ wins **15 to 1**. Python took it badly.'
+			'laugh|TF-IDF in C++ and Python: C++ wins **15 to 1**. Python took it badly.'
 	}
 };
 
@@ -416,34 +416,34 @@ export const categoryLine: Lines<(name: string, n: number) => string> = {
 export const categoryLines: Lines<Record<string, string[]>> = {
 	it: {
 		skills_languages: [
-			'smug|**{c} linguaggi**, compresi **Markdown, JSON e YAML**. Per lui contano tutti. Io non discuto.',
-			'tired|Da **C** a **Rust**, **{c} linguaggi**. Ogni volta che ne impara uno, **riscrive il resto**.',
-			'tired|Ha detto “**Python per tutto**”. Poi ha aperto un progetto in **Rust**. Totale: **{c}**.'
+			'think|**{c} linguaggi**, compresi **Markdown, JSON e YAML**. Per lui contano tutti. Io non discuto.',
+			'eyeroll|Da **C** a **Rust**, **{c} linguaggi**. Ogni volta che ne impara uno, **riscrive il resto**.',
+			'eyeroll|Ha detto “**Python per tutto**”. Poi ha aperto un progetto in **Rust**. Totale: **{c}**.'
 		],
 		skills_ml: [
 			'wink|**{c} librerie** per far imparare le macchine. Lui impara più **piano**.',
-			'worried|**PyTorch**, **TRL**, **Unsloth**, **vLLM**… **{c}** in tutto. La sua **GPU** ha chiesto un sindacato.',
+			'nervous|**PyTorch**, **TRL**, **Unsloth**, **vLLM**… **{c}** in tutto. La sua **GPU** ha chiesto un sindacato.',
 			'tired|**Weights & Biases** conta ogni suo **esperimento**. Io conto solo le sue **notti insonni**.'
 		],
 		skills_llm: [
-			'smug|**{c} strumenti** per parlare con i modelli. Io sono quello che **risponde per ultimo**.',
+			'shy|**{c} strumenti** per parlare con i modelli. Io sono quello che **risponde per ultimo**.',
 			'sad|Agenti, **LangGraph**, **MCP**, **Claude**: **{c}** strumenti. Ci passa più tempo che con **me**.',
 			'think|Ha dato un compito a un agente. Poi **un altro compito a un altro agente**. Io intanto **osservo**.'
 		],
 		skills_datascience: [
 			'sad|**{c} strumenti** per far parlare i numeri. A lui rispondono. A me **solo i cubetti**.',
-			'smug|**NumPy**, **Pandas**, **Polars**… dice che **Pandas è lento**. Poi lo riusa. Totale: **{c}**.',
+			'laugh|**NumPy**, **Pandas**, **Polars**… dice che **Pandas è lento**. Poi lo riusa. Totale: **{c}**.',
 			'wink|Grafici con **Matplotlib**, **Seaborn**, **Plotly**: ne fa **uno nuovo a ogni idea**.'
 		],
 		skills_web: [
 			'happy|**{c} strumenti** web. Lo **Svelte** di questo sito lo conosco bene: **abito qui**.',
-			'wink|Da **React** a **Svelte**: **{c}**. Ogni volta è “l’ultimo framework **che imparo**”.',
+			'eyeroll|Da **React** a **Svelte**: **{c}**. Ogni volta è “l’ultimo framework **che imparo**”.',
 			'star|**Three.js**: gli devo la mia **esistenza** in 3D. **{c}** strumenti, e un bot di cubetti.'
 		],
 		skills_databases: [
 			'think|**{c} database**. Io, invece, li ho tutti a **memoria breve**.',
 			'wow|Da **SQLite** a **Neo4j**: **{c}**. Il grafo gli è piaciuto tanto che **ora vede grafi ovunque**.',
-			'tired|**Redis** ricorda tutto per **pochi secondi**. Come me, dopo **un’idea di Giuseppe**.'
+			'dizzy|**Redis** ricorda tutto per **pochi secondi**. Come me, dopo **un’idea di Giuseppe**.'
 		],
 		skills_retrieval: [
 			'think|**{c} database vettoriali**. Trovano quello che **significa**, non quello che scrivi. Io trovo solo **i miei cubetti**.',
@@ -452,17 +452,17 @@ export const categoryLines: Lines<Record<string, string[]>> = {
 		],
 		skills_dataeng: [
 			'wow|**{c} strumenti** per far scorrere i dati. Come **Kafka**: **non si ferma mai**. Nemmeno lui.',
-			'smug|**Kafka**, **Spark**, **n8n**: **{c}** in tutto. Pochi, ma lavorano **per cinquanta**.',
-			'tired|Pipeline: **{c} strumenti**. Quando una si rompe, io mi sposto piano **verso un’altra sezione**.'
+			'wow|**Kafka**, **Spark**, **n8n**: **{c}** in tutto. Pochi, ma lavorano **per cinquanta**.',
+			'nervous|Pipeline: **{c} strumenti**. Quando una si rompe, io mi sposto piano **verso un’altra sezione**.'
 		],
 		skills_devops: [
-			'worried|**{c} strumenti** per portare tutto **in produzione**. Il venerdì **no**. Lui lo fa **lo stesso**.',
-			'smug|**Docker**, **Kubernetes**, **GitHub Actions**: **{c}**. “Sulla mia macchina funziona” **non vale più**.',
+			'nervous|**{c} strumenti** per portare tutto **in produzione**. Il venerdì **no**. Lui lo fa **lo stesso**.',
+			'laugh|**Docker**, **Kubernetes**, **GitHub Actions**: **{c}**. “Sulla mia macchina funziona” **non vale più**.',
 			'sad|Tra **Vercel**, **Render** e **Railway**, i suoi progetti hanno **più case di me**.'
 		],
 		skills_devtooling: [
-			'smug|**{c} strumenti** per scrivere codice **meno sbagliato**. **Ruff** lo rimprovera, **Pytest** lo smaschera.',
-			'worried|**uv**, **Poetry**, **Pyright**: **{c}**. Il suo **linter** mi guarda male da quando sono arrivato.',
+			'think|**{c} strumenti** per scrivere codice **meno sbagliato**. **Ruff** lo rimprovera, **Pytest** lo smaschera.',
+			'nervous|**uv**, **Poetry**, **Pyright**: **{c}**. Il suo **linter** mi guarda male da quando sono arrivato.',
 			'wink|**Playwright** apre un browser al posto suo. Io **non ho nemmeno un browser**: ho **cubetti**.'
 		],
 		skills_ides: [
@@ -472,40 +472,40 @@ export const categoryLines: Lines<Record<string, string[]>> = {
 		],
 		skills_os: [
 			'worried|**{c} strumenti** tra sistemi e sicurezza: **Kali**, **Nmap**, **Wireshark**. Io controllo solo **che non mi lanci**.',
-			'smug|**Windows** e **Linux**, **{c}** in tutto. Ha **WSL** per non dover scegliere.',
+			'think|**Windows** e **Linux**, **{c}** in tutto. Ha **WSL** per non dover scegliere.',
 			'think|**Burp Suite**, **Nmap**: se lo vedi **scrutare la rete di notte**, non è cattivo, è **curioso**.'
 		]
 	},
 	en: {
 		skills_languages: [
-			'smug|**{c} languages**, **Markdown, JSON and YAML** included. To him they all count. I won’t argue.',
-			'tired|From **C** to **Rust**, **{c} languages**. Each time he learns one, he **rewrites the rest**.',
-			'tired|He said “**Python for everything**”. Then he started a **Rust** project. Total: **{c}**.'
+			'think|**{c} languages**, **Markdown, JSON and YAML** included. To him they all count. I won’t argue.',
+			'eyeroll|From **C** to **Rust**, **{c} languages**. Each time he learns one, he **rewrites the rest**.',
+			'eyeroll|He said “**Python for everything**”. Then he started a **Rust** project. Total: **{c}**.'
 		],
 		skills_ml: [
 			'wink|**{c} libraries** to make machines learn. He learns more **slowly**.',
-			'worried|**PyTorch**, **TRL**, **Unsloth**, **vLLM**… **{c}** in all. His **GPU** asked for a union.',
+			'nervous|**PyTorch**, **TRL**, **Unsloth**, **vLLM**… **{c}** in all. His **GPU** asked for a union.',
 			'tired|**Weights & Biases** counts his every **experiment**. I only count his **sleepless nights**.'
 		],
 		skills_llm: [
-			'smug|**{c} tools** to talk to models. I’m the one who **answers last**.',
+			'shy|**{c} tools** to talk to models. I’m the one who **answers last**.',
 			'sad|Agents, **LangGraph**, **MCP**, **Claude**: **{c}** tools. He spends more time with them than with **me**.',
 			'think|He gave a task to an agent. Then **another task to another agent**. I just **watch**.'
 		],
 		skills_datascience: [
 			'sad|**{c} tools** to make numbers talk. They answer him. Me, **only the cubes**.',
-			'smug|**NumPy**, **Pandas**, **Polars**… he says **Pandas is slow**. Then he reuses it. Total: **{c}**.',
+			'laugh|**NumPy**, **Pandas**, **Polars**… he says **Pandas is slow**. Then he reuses it. Total: **{c}**.',
 			'wink|Charts with **Matplotlib**, **Seaborn**, **Plotly**: **a new one for every idea**.'
 		],
 		skills_web: [
 			'happy|**{c} web tools**. The **Svelte** behind this site I know well: **I live here**.',
-			'wink|From **React** to **Svelte**: **{c}**. Every time it’s “the last framework **I’ll learn**”.',
+			'eyeroll|From **React** to **Svelte**: **{c}**. Every time it’s “the last framework **I’ll learn**”.',
 			'star|**Three.js**: I owe it my 3D **existence**. **{c}** tools, and a bot made of cubes.'
 		],
 		skills_databases: [
 			'think|**{c} databases**. Me, I keep everything in **short-term memory**.',
 			'wow|From **SQLite** to **Neo4j**: **{c}**. He liked the graph so much he **now sees graphs everywhere**.',
-			'tired|**Redis** remembers everything for **a few seconds**. Like me, after **one of Giuseppe’s ideas**.'
+			'dizzy|**Redis** remembers everything for **a few seconds**. Like me, after **one of Giuseppe’s ideas**.'
 		],
 		skills_retrieval: [
 			'think|**{c} vector databases**. They find what things **mean**, not what you type. I only find **my cubes**.',
@@ -514,17 +514,17 @@ export const categoryLines: Lines<Record<string, string[]>> = {
 		],
 		skills_dataeng: [
 			'wow|**{c} tools** to keep data flowing. Like **Kafka**: **never stops**. Neither does he.',
-			'smug|**Kafka**, **Spark**, **n8n**: **{c}** in all. Few, but they work **for fifty**.',
-			'tired|Pipelines: **{c} tools**. When one breaks, I slowly drift **to another section**.'
+			'wow|**Kafka**, **Spark**, **n8n**: **{c}** in all. Few, but they work **for fifty**.',
+			'nervous|Pipelines: **{c} tools**. When one breaks, I slowly drift **to another section**.'
 		],
 		skills_devops: [
-			'worried|**{c} tools** to ship everything **to production**. Not on Fridays. He does it **anyway**.',
-			'smug|**Docker**, **Kubernetes**, **GitHub Actions**: **{c}**. “Works on my machine” **no longer counts**.',
+			'nervous|**{c} tools** to ship everything **to production**. Not on Fridays. He does it **anyway**.',
+			'laugh|**Docker**, **Kubernetes**, **GitHub Actions**: **{c}**. “Works on my machine” **no longer counts**.',
 			'sad|Between **Vercel**, **Render** and **Railway**, his projects have **more homes than I do**.'
 		],
 		skills_devtooling: [
-			'smug|**{c} tools** to write **less wrong** code. **Ruff** scolds him, **Pytest** exposes him.',
-			'worried|**uv**, **Poetry**, **Pyright**: **{c}**. His **linter** has been glaring at me since I arrived.',
+			'think|**{c} tools** to write **less wrong** code. **Ruff** scolds him, **Pytest** exposes him.',
+			'nervous|**uv**, **Poetry**, **Pyright**: **{c}**. His **linter** has been glaring at me since I arrived.',
 			'wink|**Playwright** opens a browser for him. I don’t even **have a browser**: I have **cubes**.'
 		],
 		skills_ides: [
@@ -534,7 +534,7 @@ export const categoryLines: Lines<Record<string, string[]>> = {
 		],
 		skills_os: [
 			'worried|**{c} tools** across systems and security: **Kali**, **Nmap**, **Wireshark**. I just check **he doesn’t throw me**.',
-			'smug|**Windows** and **Linux**, **{c}** in all. He has **WSL** so he doesn’t have to choose.',
+			'think|**Windows** and **Linux**, **{c}** in all. He has **WSL** so he doesn’t have to choose.',
 			'think|**Burp Suite**, **Nmap**: if you see him **scanning the network at night**, he’s not evil, just **curious**.'
 		]
 	}
@@ -543,13 +543,13 @@ export const categoryLines: Lines<Record<string, string[]>> = {
 export const allSkillsLine: Lines<string[]> = {
 	it: [
 		'star|Tutte e **{n}** di nuovo in movimento.',
-		'wink|Muro intero: **{n}** tecnologie in fila. **Nessuna in pausa**, come lui.',
-		'worried|Ecco **{n}** tecnologie tutte insieme. Una **riunione di team** da incubo.'
+		'fedup|Muro intero: **{n}** tecnologie in fila. **Nessuna in pausa**, come lui.',
+		'nervous|Ecco **{n}** tecnologie tutte insieme. Una **riunione di team** da incubo.'
 	],
 	en: [
 		'star|All **{n}** of them, moving again.',
-		'wink|The whole wall: **{n}** technologies in a row. **None on pause**, like him.',
-		'worried|There are **{n}** technologies all together. A **team meeting** from hell.'
+		'fedup|The whole wall: **{n}** technologies in a row. **None on pause**, like him.',
+		'nervous|There are **{n}** technologies all together. A **team meeting** from hell.'
 	]
 };
 
@@ -565,7 +565,7 @@ export const angryLines: Lines<string[]> = {
 		'angry|**Grrr.** Sto scaldando la GPU.',
 		'angry|Sto per **aprire una issue** contro di te!',
 		'angry|**Rollback!** Voglio il rollback!',
-		'angry|Sto per **chiedere le ferie**. Le ho già chieste. Mi ha dato un’idea.'
+		'meltdown|Sto per **chiedere le ferie**. Le ho già chieste. Mi ha dato un’idea.'
 	],
 	en: [
 		'angry|Hey! **Put me down!**',
@@ -577,35 +577,35 @@ export const angryLines: Lines<string[]> = {
 		'angry|**Grrr.** I’m heating up the GPU.',
 		'angry|I’m about to **open an issue** against you!',
 		'angry|**Rollback!** I want a rollback!',
-		'angry|I’m about to **ask for time off**. I already did. He had an idea.'
+		'meltdown|I’m about to **ask for time off**. I already did. He had an idea.'
 	]
 };
 
 export const complaints: Lines<string[]> = {
 	it: [
 		'sad|Ahia!',
-		'worried|Piano, sono **hardware delicato**!',
+		'plead|Piano, sono **hardware delicato**!',
 		'tear|Ho appena perso tutti i **pesi del modello**…',
 		'wow|Ehi! Questo non era nel training set.',
 		'dizzy|Mi gira tutto. Anche i gradienti.',
-		'worried|**Lo dico a Giuseppe!** … ok, no, poi gli viene un’idea.',
+		'nervous|**Lo dico a Giuseppe!** … ok, no, poi gli viene un’idea.',
 		'angry|Sono un bot, non una **pallina antistress**.',
-		'tired|Mi sento come **dopo un deploy di venerdì**.',
+		'skull|Mi sento come **dopo un deploy di venerdì**.',
 		'angry|Questo me lo segno **nel changelog**.',
-		'dizzy|Ho visto **la mia vita passare**: erano tutti commit “fix”.',
+		'skull|Ho visto **la mia vita passare**: erano tutti commit “fix”.',
 		'tear|Non è un bug, è una **feature**! … no, faceva male davvero.'
 	],
 	en: [
 		'sad|Ouch!',
-		'worried|Easy, I’m **delicate hardware**!',
+		'plead|Easy, I’m **delicate hardware**!',
 		'tear|I just lost all my **model weights**…',
 		'wow|Hey! That wasn’t in the training set.',
 		'dizzy|Everything’s spinning. My gradients too.',
-		'worried|**I’m telling Giuseppe!** … okay, no, he’d get an idea.',
+		'nervous|**I’m telling Giuseppe!** … okay, no, he’d get an idea.',
 		'angry|I’m a bot, not a **stress ball**.',
-		'tired|I feel like **after a Friday deploy**.',
+		'skull|I feel like **after a Friday deploy**.',
 		'angry|I’m writing that **in the changelog**.',
-		'dizzy|I saw **my life flash by**: it was all “fix” commits.',
+		'skull|I saw **my life flash by**: it was all “fix” commits.',
 		'tear|It’s not a bug, it’s a **feature**! … no, it really hurt.'
 	]
 };
@@ -622,16 +622,16 @@ export const backLines: Lines<string[]> = {
 		'shy|Ok, facciamo finta di niente.',
 		'dizzy|Sto bene. Credo.',
 		'sad|Torno al mio posto. **Ctrl+Z** sulla mia dignità.',
-		'tired|Riprendo servizio. Non è **la prima volta**.',
-		'worried|Sono vivo. **Rilasciato in produzione** senza test, ma vivo.'
+		'fedup|Riprendo servizio. Non è **la prima volta**.',
+		'nervous|Sono vivo. **Rilasciato in produzione** senza test, ma vivo.'
 	],
 	en: [
 		'normal|Fine, back to my spot.',
 		'shy|Okay, let’s pretend that never happened.',
 		'dizzy|I’m fine. I think.',
 		'sad|Back to my spot. **Ctrl+Z** on my dignity.',
-		'tired|Back on duty. Not **the first time**.',
-		'worried|I’m alive. **Shipped to production** untested, but alive.'
+		'fedup|Back on duty. Not **the first time**.',
+		'nervous|I’m alive. **Shipped to production** untested, but alive.'
 	]
 };
 
@@ -640,68 +640,68 @@ export const placeLines: Lines<string[]> = {
 		'happy|Va bene, resto qui.',
 		'star|Bella vista da quassù.',
 		'smug|Ok, questo è il mio nuovo ufficio.',
-		'smug|Ottimo, **nuova scrivania**. Il wifi è lo stesso.',
+		'happy|Ottimo, **nuova scrivania**. Il wifi è lo stesso.',
 		'happy|Mi piace qui. **Nessuno mi chiede di rifare il layout.**',
-		'tired|Resto qui, finché non gli viene **un’altra idea**.'
+		'nervous|Resto qui, finché non gli viene **un’altra idea**.'
 	],
 	en: [
 		'happy|Fine, I’ll stay here.',
 		'star|Nice view from up here.',
 		'smug|Okay, this is my new office.',
-		'smug|Great, a **new desk**. Same wifi.',
+		'happy|Great, a **new desk**. Same wifi.',
 		'happy|I like it here. **Nobody asks me to redo the layout.**',
-		'tired|I’ll stay here until he gets **another idea**.'
+		'nervous|I’ll stay here until he gets **another idea**.'
 	]
 };
 
 export const clickLines: Lines<string[]> = {
 	it: [
-		'wink|**Niente solletico!**',
+		'laugh|**Niente solletico!**',
 		'happy|Sì? Ti serve qualcosa?',
-		'worried|Puoi anche prendermi e lanciarmi. Ma non farlo.',
-		'smug|Lo so, sono bellissimo. Puoi continuare a scorrere.',
+		'plead|Puoi anche prendermi e lanciarmi. Ma non farlo.',
+		'happy|Lo so, sono bellissimo. Puoi continuare a scorrere.',
 		'star|Sono fatto di **quasi 800 cubetti**. Li ho contati io.',
 		'happy|Se mi **trascini piano**, resto dove mi metti.',
-		'tired|Giuseppe ha detto “faccio solo **una piccola modifica**”. Tre ore fa.',
-		'tired|Sono un assistente **instancabile**. Ok, un po’ stanco. Ok, **molto**.',
-		'wink|Se vedi un bug, **non guardare me**: sono arrivato dopo.',
-		'tired|Ieri notte mi ha aggiunto una funzione. Io volevo solo **stare fermo**.',
-		'tired|Ho smesso di chiedere “perché”. La risposta è sempre **“mi è venuta un’idea”**.',
-		'smug|Il mio hobby preferito? **Non essere riscritto.**',
-		'tired|Sai qual è la differenza tra me e lui? **Io almeno vado in standby.**',
+		'fedup|Giuseppe ha detto “faccio solo **una piccola modifica**”. Tre ore fa.',
+		'meltdown|Sono un assistente **instancabile**. Ok, un po’ stanco. Ok, **molto**.',
+		'nervous|Se vedi un bug, **non guardare me**: sono arrivato dopo.',
+		'fedup|Ieri notte mi ha aggiunto una funzione. Io volevo solo **stare fermo**.',
+		'fedup|Ho smesso di chiedere “perché”. La risposta è sempre **“mi è venuta un’idea”**.',
+		'plead|Il mio hobby preferito? **Non essere riscritto.**',
+		'serious|Sai qual è la differenza tra me e lui? **Io almeno vado in standby.**',
 		'love|Mi hai toccato col **dito giusto**. Resta lì, **mi piace**.',
 		'happy|Ehi, **ciao**! Sapevo che prima o poi mi avresti **cliccato**.',
 		'shy|Mi fai **arrossire**. Se avessi una faccia con la pelle.',
 		'think|Mi chiedo se **un bot possa avere le vertigini**. Risposta: **sì**.',
 		'wink|Dicono che **urlo bene**. Prova a lanciarmi… ma **piano**!',
-		'tired|Giuseppe ha detto “**solo un ultimo deploy**”. Lo scrivo qui così lo ricordo: **era mezzanotte**.',
+		'eyeroll|Giuseppe ha detto “**solo un ultimo deploy**”. Lo scrivo qui così lo ricordo: **era mezzanotte**.',
 		'sad|Sai cosa fa un bot quando nessuno lo tocca? **Fluttua.** E pensa a cosa gli farà fare Giuseppe **domani**.',
-		'smug|Il **trucco** per essere un bot felice? **Non leggere i commenti nel codice**.',
-		'star|Ho **diciotto espressioni**. Giuseppe, davanti a una review, **ne ha una sola**.'
+		'serious|Il **trucco** per essere un bot felice? **Non leggere i commenti nel codice**.',
+		'star|Ho **ventisei espressioni**. Giuseppe, davanti a una review, **ne ha una sola**.'
 	],
 	en: [
-		'wink|**No tickling!**',
+		'laugh|**No tickling!**',
 		'happy|Yes? Need something?',
-		'worried|You can grab me and throw me. But please don’t.',
-		'smug|I know, I’m gorgeous. You can keep scrolling.',
+		'plead|You can grab me and throw me. But please don’t.',
+		'happy|I know, I’m gorgeous. You can keep scrolling.',
 		'star|I’m made of **almost 800 cubes**. **I counted them**.',
 		'happy|**Drag me slowly** and I’ll stay where you put me.',
-		'tired|Giuseppe said “I’ll just make **a small change**”. Three hours ago.',
-		'tired|I’m a **tireless** assistant. Okay, a bit tired. Okay, **very**.',
-		'wink|If you spot a bug, **don’t look at me**: I came after.',
-		'tired|Last night he added a feature to me. I just wanted to **stay still**.',
-		'tired|I stopped asking “why”. The answer is always **“I had an idea”**.',
-		'smug|My favourite hobby? **Not getting rewritten.**',
-		'tired|Know the difference between him and me? **I at least go on standby.**',
+		'fedup|Giuseppe said “I’ll just make **a small change**”. Three hours ago.',
+		'meltdown|I’m a **tireless** assistant. Okay, a bit tired. Okay, **very**.',
+		'nervous|If you spot a bug, **don’t look at me**: I came after.',
+		'fedup|Last night he added a feature to me. I just wanted to **stay still**.',
+		'fedup|I stopped asking “why”. The answer is always **“I had an idea”**.',
+		'plead|My favourite hobby? **Not getting rewritten.**',
+		'serious|Know the difference between him and me? **I at least go on standby.**',
 		'love|You touched me with **just the right finger**. Stay there, **I like it**.',
 		'happy|Hey, **hi**! I knew you’d **click me** sooner or later.',
 		'shy|You’re making me **blush**. If I had a face with skin.',
 		'think|I wonder if **a bot can get vertigo**. Answer: **yes**.',
 		'wink|They say **I scream well**. Try throwing me… but **gently**!',
-		'tired|Giuseppe said “**just one last deploy**”. I’m writing it down so I remember: **it was midnight**.',
+		'eyeroll|Giuseppe said “**just one last deploy**”. I’m writing it down so I remember: **it was midnight**.',
 		'sad|Know what a bot does when nobody touches it? **Floats.** And wonders what Giuseppe will make it do **tomorrow**.',
-		'smug|The **trick** to being a happy bot? **Don’t read the comments in the code**.',
-		'star|I have **eighteen expressions**. Giuseppe, facing a code review, has **one**.'
+		'serious|The **trick** to being a happy bot? **Don’t read the comments in the code**.',
+		'star|I have **twenty-six expressions**. Giuseppe, facing a code review, has **one**.'
 	]
 };
 
@@ -711,13 +711,13 @@ export const elevatorLines: Lines<string[]> = {
 		'happy|Prendiamo l’**ascensore**: si sale! Piano **zero**, hero e saluti.',
 		'wink|**Ascensore** in arrivo. La musichetta me la fischietto io.',
 		'happy|Su, su, su: **ascensore**! Prossima fermata, **la cima**.',
-		'smug|Ding! **Ascensore** per la hero. Allacciate le cinture, anche se non servono.'
+		'happy|Ding! **Ascensore** per la hero. Allacciate le cinture, anche se non servono.'
 	],
 	en: [
 		'happy|Taking the **elevator**: going up! Floor **zero**, hero and goodbyes.',
 		'wink|**Elevator** arriving. I’ll whistle the music myself.',
 		'happy|Up, up, up: **elevator**! Next stop, **the top**.',
-		'smug|Ding! **Elevator** to the hero. Fasten your seatbelts, though you don’t need them.'
+		'happy|Ding! **Elevator** to the hero. Fasten your seatbelts, though you don’t need them.'
 	]
 };
 
@@ -731,12 +731,12 @@ export const rideEndLines: Lines<string[]> = {
 	it: [
 		'dizzy|Atterrato. **Mai più** un razzo senza **cinture**.',
 		'star|Siamo in cima! Ho il **cuore a 8 bit** che batte forte.',
-		'smug|Hero! Ci ho messo **meno di lui** a ricordarsi la password.'
+		'laugh|Hero! Ci ho messo **meno di lui** a ricordarsi la password.'
 	],
 	en: [
 		'dizzy|Landed. **Never again** a rocket without **seatbelts**.',
 		'star|We’re at the top! My **8-bit heart** is pounding.',
-		'smug|Hero! It took me **less time than him** to remember the password.'
+		'laugh|Hero! It took me **less time than him** to remember the password.'
 	]
 };
 
@@ -745,7 +745,7 @@ export const projectsViewLines: Lines<Record<'grid' | 'carousel', string[]>> = {
 	it: {
 		grid: [
 			'wow|Ecco tutti e **{p}**. I più grandi sono i **{h} di punta**.',
-			'tired|Il mosaico: **{p} progetti**. Nessuno è nato da un piano, tutti da **“ho un’idea”**.',
+			'eyeroll|Il mosaico: **{p} progetti**. Nessuno è nato da un piano, tutti da **“ho un’idea”**.',
 			'dizzy|**{p} progetti** in una pagina. Ho le vertigini. Anche lui, quando li conta.'
 		],
 		carousel: [
@@ -756,7 +756,7 @@ export const projectsViewLines: Lines<Record<'grid' | 'carousel', string[]>> = {
 	en: {
 		grid: [
 			'wow|Here are all **{p}**. The biggest ones are the **{h} highlights**.',
-			'tired|The grid: **{p} projects**. None came from a plan, all from **“I have an idea”**.',
+			'eyeroll|The grid: **{p} projects**. None came from a plan, all from **“I have an idea”**.',
 			'dizzy|**{p} projects** on one page. I’m dizzy. So is he, when he counts them.'
 		],
 		carousel: [
@@ -769,32 +769,32 @@ export const projectsViewLines: Lines<Record<'grid' | 'carousel', string[]>> = {
 // Gags about Giuseppe's sudden ideas: mixed into taps and idle chatter
 export const ideaLines: Lines<string[]> = {
 	it: [
-		'worried|Quando dice “**ho un’idea**”, io salvo tutto. Per istinto.',
-		'tired|Il piano era **sistemare un bottone**. Siamo al terzo redesign.',
-		'tired|Ha scritto “**TODO**” nel codice. Ce ne sono **40** più vecchi di me.',
-		'tired|Idea del giorno: **rifare tutto da capo**. Quella di ieri era uguale.',
+		'nervous|Quando dice “**ho un’idea**”, io salvo tutto. Per istinto.',
+		'fedup|Il piano era **sistemare un bottone**. Siamo al terzo redesign.',
+		'laugh|Ha scritto “**TODO**” nel codice. Ce ne sono **40** più vecchi di me.',
+		'eyeroll|Idea del giorno: **rifare tutto da capo**. Quella di ieri era uguale.',
 		'sad|Ogni volta che aggiunge una feature, io peso **un cubetto in più**.',
-		'worried|“Ci vogliono **cinque minuti**”: la frase più pericolosa del sito.',
-		'tired|Gli ho chiesto di fare una pausa. Ha aperto **un altro progetto**.',
+		'nervous|“Ci vogliono **cinque minuti**”: la frase più pericolosa del sito.',
+		'eyeroll|Gli ho chiesto di fare una pausa. Ha aperto **un altro progetto**.',
 		'sad|Se un giorno sparisco, **cercatemi in un branch dimenticato**.',
-		'tired|Ha detto “**stasera stacco presto**”. Ho segnato l’ora sul mio diario di bordo: **mai**.',
-		'worried|Gli è venuta **un’idea** mentre mi spiegava **un’altra idea**. Io sono **la terza**.',
-		'sad|La sua lista delle idee **cresce più in fretta** di quella dei progetti finiti. Lo dico con **affetto**.',
-		'smug|Ogni volta che dice “**questa volta faccio le cose bene**”, io **apro una scommessa**.'
+		'eyeroll|Ha detto “**stasera stacco presto**”. Ho segnato l’ora sul mio diario di bordo: **mai**.',
+		'meltdown|Gli è venuta **un’idea** mentre mi spiegava **un’altra idea**. Io sono **la terza**.',
+		'smug|La sua lista delle idee **cresce più in fretta** di quella dei progetti finiti. Lo dico con **affetto**.',
+		'eyeroll|Ogni volta che dice “**questa volta faccio le cose bene**”, io **apro una scommessa**.'
 	],
 	en: [
-		'worried|When he says “**I have an idea**”, I save everything. Instinct.',
-		'tired|The plan was to **fix one button**. We’re on the third redesign.',
-		'tired|He wrote “**TODO**” in the code. There are **40** older than me.',
-		'tired|Idea of the day: **rewrite everything**. Yesterday’s was the same.',
+		'nervous|When he says “**I have an idea**”, I save everything. Instinct.',
+		'fedup|The plan was to **fix one button**. We’re on the third redesign.',
+		'laugh|He wrote “**TODO**” in the code. There are **40** older than me.',
+		'eyeroll|Idea of the day: **rewrite everything**. Yesterday’s was the same.',
 		'sad|Every time he adds a feature, I weigh **one more cube**.',
-		'worried|“It’ll take **five minutes**”: the most dangerous sentence on this site.',
-		'tired|I asked him to take a break. He opened **another project**.',
+		'nervous|“It’ll take **five minutes**”: the most dangerous sentence on this site.',
+		'eyeroll|I asked him to take a break. He opened **another project**.',
 		'sad|If I ever vanish, **look for me in a forgotten branch**.',
-		'tired|He said “**I’ll call it a night early**”. I wrote the time in my logbook: **never**.',
-		'worried|He got **an idea** while explaining **another idea** to me. I’m **the third**.',
-		'sad|His list of ideas **grows faster** than his list of finished projects. I say it **fondly**.',
-		'smug|Every time he says “**this time I’ll do it properly**”, I **open a bet**.'
+		'eyeroll|He said “**I’ll call it a night early**”. I wrote the time in my logbook: **never**.',
+		'meltdown|He got **an idea** while explaining **another idea** to me. I’m **the third**.',
+		'smug|His list of ideas **grows faster** than his list of finished projects. I say it **fondly**.',
+		'eyeroll|Every time he says “**this time I’ll do it properly**”, I **open a bet**.'
 	]
 };
 
@@ -803,30 +803,30 @@ export const idleLines: Lines<string[]> = {
 	it: [
 		'wink|Ehi, ci sei ancora? Io intanto **fluttuo**. È il mio lavoro.',
 		'think|Sto contando i cubetti. **Ne ho persi due.** O li ho contati male.',
-		'smug|Se ti serve una pausa, anche **lui** ne avrebbe bisogno. Non la farà.',
+		'serious|Se ti serve una pausa, anche **lui** ne avrebbe bisogno. Non la farà.',
 		'sleepy|Silenzio. Sento solo la **ventola** di Giuseppe, alle 2 di notte.',
 		'sleepy|Io **non dormo**. Ma sogno ad occhi aperti un deploy tranquillo.',
-		'wink|Mi annoio. Qualcuno **mi lanci**, per favore. Piano. Ma lanciami.',
-		'smug|Se ti serve qualcosa, **clicca un progetto**: lì ho opinioni.',
-		'tired|Lui ha detto “torno subito”. **Sono passati tre sprint.**',
+		'plead|Mi annoio. Qualcuno **mi lanci**, per favore. Piano. Ma lanciami.',
+		'think|Se ti serve qualcosa, **clicca un progetto**: lì ho opinioni.',
+		'skull|Lui ha detto “torno subito”. **Sono passati tre sprint.**',
 		'wink|Se resti ancora un po’, **ti assumo come compagnia**. Paga: **cubetti**.',
 		'think|Sto riflettendo sul **senso dell’esistenza**. Poi mi ricordo che ho **una sezione da commentare**.',
-		'sleepy|Mi sento un po’ **pesante**. Sarà il cappello… no, sono **i cubetti** in più.',
-		'smug|Sai che **le idee migliori arrivano sotto la doccia**? A lui **anche di notte**.'
+		'tired|Mi sento un po’ **pesante**. Sarà il cappello… no, sono **i cubetti** in più.',
+		'think|Sai che **le idee migliori arrivano sotto la doccia**? A lui **anche di notte**.'
 	],
 	en: [
 		'wink|Hey, still there? I’m **floating** meanwhile. It’s my job.',
 		'think|I’m counting my cubes. **I lost two.** Or I counted wrong.',
-		'smug|If you need a break, **he** needs one too. He won’t take it.',
+		'serious|If you need a break, **he** needs one too. He won’t take it.',
 		'sleepy|Silence. All I hear is Giuseppe’s **fan**, at 2 a.m.',
 		'sleepy|I **don’t sleep**. But I daydream about a quiet deploy.',
-		'wink|I’m bored. Someone **throw me**, please. Gently. But throw me.',
-		'smug|If you need something, **click a project**: I have opinions there.',
-		'tired|He said “back in a minute”. **That was three sprints ago.**',
+		'plead|I’m bored. Someone **throw me**, please. Gently. But throw me.',
+		'think|If you need something, **click a project**: I have opinions there.',
+		'skull|He said “back in a minute”. **That was three sprints ago.**',
 		'wink|If you stay a bit longer, **I’ll hire you as company**. Pay: **cubes**.',
 		'think|I’m pondering **the meaning of existence**. Then I remember I have **a section to comment**.',
-		'sleepy|I feel a bit **heavy**. Must be the hat… no, it’s **the extra cubes**.',
-		'smug|Did you know **the best ideas come in the shower**? For him **at night too**.'
+		'tired|I feel a bit **heavy**. Must be the hat… no, it’s **the extra cubes**.',
+		'think|Did you know **the best ideas come in the shower**? For him **at night too**.'
 	]
 };
 
@@ -887,10 +887,10 @@ export const streakLines: Lines<Record<number, StreakLine[]>> = {
 		14: [
 			{
 				text: 'Ho il **cubo che gira**. Ti prego, **una pausa**. Un caffè. Qualunque cosa.',
-				face: 'tired'
+				face: 'plead'
 			},
-			{ text: 'Sono **allo stremo**. Per favore, una **pausa**.', face: 'tired' },
-			{ text: 'Mi gira il **cubo**. Davvero. **Basta**, ti prego.', face: 'tired' }
+			{ text: 'Sono **allo stremo**. Per favore, una **pausa**.', face: 'plead' },
+			{ text: 'Mi gira il **cubo**. Davvero. **Basta**, ti prego.', face: 'meltdown' }
 		]
 	},
 	en: {
@@ -946,10 +946,10 @@ export const streakLines: Lines<Record<number, StreakLine[]>> = {
 		14: [
 			{
 				text: 'My **cube is spinning**. Please, **a break**. A coffee. Anything.',
-				face: 'tired'
+				face: 'plead'
 			},
-			{ text: 'I’m **at my limit**. Please, a **break**.', face: 'tired' },
-			{ text: 'My **cube** is spinning. Really. **Enough**, please.', face: 'tired' }
+			{ text: 'I’m **at my limit**. Please, a **break**.', face: 'plead' },
+			{ text: 'My **cube** is spinning. Really. **Enough**, please.', face: 'meltdown' }
 		]
 	}
 };
@@ -961,8 +961,8 @@ export const dodgeLines: Lines<{ hop: string[]; flee: string[]; calm: string[] }
 	it: {
 		hop: [
 			'worried|**Eh no!** Stavolta non mi prendi.',
-			'smug|Troppo lento. **Riprova**.',
-			'wink|Ahah, **mancato**!',
+			'laugh|Troppo lento. **Riprova**.',
+			'laugh|Ahah, **mancato**!',
 			'worried|Ti ho visto arrivare. Non toccarmi più.',
 			'smug|Mancato di nuovo. Ho **riflessi** da bot.',
 			'worried|Ehi! Le **mani a posto**.',
@@ -971,25 +971,25 @@ export const dodgeLines: Lines<{ hop: string[]; flee: string[]; calm: string[] }
 		],
 		flee: [
 			'angry|Ok, **basta**. Ora me ne sto alla larga da te.',
-			'tired|Mi hai **stancato**. Sto lontano dal cursore per un po’.',
-			'worried|Se non la smetti **scappo davvero**.',
+			'fedup|Mi hai **stancato**. Sto lontano dal cursore per un po’.',
+			'plead|Se non la smetti **scappo davvero**.',
 			'angry|**Via**! Non ti avvicinare più!',
-			'worried|Ho il **fiatone**… e tu **ancora**?',
+			'nervous|Ho il **fiatone**… e tu **ancora**?',
 			'angry|Giuro che **mi nascondo** dietro il terminale.'
 		],
 		calm: [
 			'tired|Uff… mi sono **stancato di scappare**. Facciamo pace?',
 			'happy|Va bene, **tregua**. Ma piano.',
-			'sleepy|Ho il fiatone. Se vuoi tocca, ma con **gentilezza**.',
+			'tired|Ho il fiatone. Se vuoi tocca, ma con **gentilezza**.',
 			'shy|Ok, **scusa**. Mi sono un po’ innervosito.',
-			'happy|Pace fatta. **Ma ricordati di me**: sono delicato.'
+			'plead|Pace fatta. **Ma ricordati di me**: sono delicato.'
 		]
 	},
 	en: {
 		hop: [
 			'worried|**Oh no!** You won’t catch me this time.',
-			'smug|Too slow. **Try again**.',
-			'wink|Haha, **missed**!',
+			'laugh|Too slow. **Try again**.',
+			'laugh|Haha, **missed**!',
 			'worried|I saw you coming. Don’t touch me again.',
 			'smug|Missed again. I have **bot reflexes**.',
 			'worried|Hey! **Hands off**.',
@@ -998,18 +998,18 @@ export const dodgeLines: Lines<{ hop: string[]; flee: string[]; calm: string[] }
 		],
 		flee: [
 			'angry|Ok, **enough**. I’m keeping away from you now.',
-			'tired|You **wore me out**. I’m staying away from the cursor for a while.',
-			'worried|If you don’t stop I’ll **really run**.',
+			'fedup|You **wore me out**. I’m staying away from the cursor for a while.',
+			'plead|If you don’t stop I’ll **really run**.',
 			'angry|**Away**! Don’t come near me again!',
-			'worried|I’m **out of breath**… and you’re **still** at it?',
+			'nervous|I’m **out of breath**… and you’re **still** at it?',
 			'angry|I swear I’ll **hide** behind the terminal.'
 		],
 		calm: [
 			'tired|Phew… I’m **tired of running**. Truce?',
 			'happy|Fine, **truce**. But gently.',
-			'sleepy|I’m out of breath. Tap if you like, but **gently**.',
+			'tired|I’m out of breath. Tap if you like, but **gently**.',
 			'shy|Ok, **sorry**. I got a bit worked up.',
-			'happy|Peace. **But remember me**: I’m delicate.'
+			'plead|Peace. **But remember me**: I’m delicate.'
 		]
 	}
 };
@@ -1022,19 +1022,19 @@ export const annoyedLines: Lines<string[]> = {
 		'angry|Smettila, sul serio.',
 		'angry|Ehi! **Mani a posto.**',
 		'angry|Ho **un solo tasto** e lo stai consumando.',
-		'worried|Vuoi **qualcosa**? Dimmelo a parole.',
-		'angry|Sono un bot, non un **antistress**.',
-		'tired|Va bene, **ho capito**. Ora basta, però.',
+		'fedup|Vuoi **qualcosa**? Dimmelo a parole.',
+		'fedup|Sono un bot, non un **antistress**.',
+		'fedup|Va bene, **ho capito**. Ora basta, però.',
 		'angry|Così **mi rovini** i cubetti.',
-		'worried|Hai finito? Perché io **no**.',
+		'fedup|Hai finito? Perché io **no**.',
 		'angry|**Ahia**. Cioè, non fa male. Ma l’intenzione sì.',
-		'smug|Prova con il **terminale**: lì i comandi non protestano.',
-		'angry|Se hai **fretta**, scorri la pagina: è gratis.',
-		'worried|Non mi pare il **momento**.',
+		'serious|Prova con il **terminale**: lì i comandi non protestano.',
+		'eyeroll|Se hai **fretta**, scorri la pagina: è gratis.',
+		'serious|Non mi pare il **momento**.',
 		'angry|**Fermo!** Ho un appuntamento con la **CPU**.',
-		'tired|Sai che **consumo** anch’io? Per ogni tocco, un po’ di **GPU**.',
-		'angry|**Tap, tap, tap**. Ti sembra un modo di **salutare**?',
-		'worried|Se continui **mi sgonfio**. Sono un cubo, ma **capisci**.'
+		'fedup|Sai che **consumo** anch’io? Per ogni tocco, un po’ di **GPU**.',
+		'eyeroll|**Tap, tap, tap**. Ti sembra un modo di **salutare**?',
+		'plead|Se continui **mi sgonfio**. Sono un cubo, ma **capisci**.'
 	],
 	en: [
 		'angry|**Stop it!**',
@@ -1043,19 +1043,19 @@ export const annoyedLines: Lines<string[]> = {
 		'angry|Stop, seriously.',
 		'angry|Hey! **Hands to yourself.**',
 		'angry|I have **one button** and you’re wearing it out.',
-		'worried|Want **something**? Tell me with words.',
-		'angry|I’m a bot, not a **stress ball**.',
-		'tired|Okay, **I got it**. Now enough, though.',
+		'fedup|Want **something**? Tell me with words.',
+		'fedup|I’m a bot, not a **stress ball**.',
+		'fedup|Okay, **I got it**. Now enough, though.',
 		'angry|You’re **ruining** my cubes.',
-		'worried|Are you done? Because I’m **not**.',
+		'fedup|Are you done? Because I’m **not**.',
 		'angry|**Ouch**. Well, it doesn’t hurt. But the intention does.',
-		'smug|Try the **terminal**: commands don’t complain there.',
-		'angry|If you’re in a **hurry**, scroll the page: it’s free.',
-		'worried|I don’t think it’s the **moment**.',
+		'serious|Try the **terminal**: commands don’t complain there.',
+		'eyeroll|If you’re in a **hurry**, scroll the page: it’s free.',
+		'serious|I don’t think it’s the **moment**.',
 		'angry|**Hold on!** I have an appointment with the **CPU**.',
-		'tired|You know I **use power** too? Every tap costs a bit of **GPU**.',
-		'angry|**Tap, tap, tap**. Is that a way to **say hello**?',
-		'worried|If you keep going **I’ll deflate**. I’m a cube, but **come on**.'
+		'fedup|You know I **use power** too? Every tap costs a bit of **GPU**.',
+		'eyeroll|**Tap, tap, tap**. Is that a way to **say hello**?',
+		'plead|If you keep going **I’ll deflate**. I’m a cube, but **come on**.'
 	]
 };
 
@@ -1063,12 +1063,12 @@ export const annoyedLines: Lines<string[]> = {
 export const backTabLines: Lines<string[]> = {
 	it: [
 		'love|Eccoti! Io sono rimasto qui a **fluttuare**. Come sempre.',
-		'smug|Bentornato! Nel frattempo **non ho toccato niente**. Giuseppe invece…',
+		'nervous|Bentornato! Nel frattempo **non ho toccato niente**. Giuseppe invece…',
 		'wink|Già di ritorno? Mi sei mancato. **Quasi un minuto.**'
 	],
 	en: [
 		'love|There you are! I stayed here, **floating**. As always.',
-		'smug|Welcome back! I **touched nothing** meanwhile. Giuseppe, on the other hand…',
+		'nervous|Welcome back! I **touched nothing** meanwhile. Giuseppe, on the other hand…',
 		'wink|Back already? I missed you. **Almost a minute.**'
 	]
 };
@@ -1089,24 +1089,24 @@ export const konamiLines: Lines<string[]> = {
 export const friendLines: Lines<Record<CharacterId, string[]>> = {
 	it: {
 		turi: [
-			'smug|Sai che ho un **amico**? Scrivi **mascot arancino** nel terminale e te lo presento.',
-			'smug|Un **arancino** con lo schermo? Esiste. **mascot arancino** nel terminale e lo conosci.',
+			'happy|Sai che ho un **amico**? Scrivi **mascot arancino** nel terminale e te lo presento.',
+			'wow|Un **arancino** con lo schermo? Esiste. **mascot arancino** nel terminale e lo conosci.',
 			'wink|Non sono l’**unico bot** qui. Prova **mascot arancino** nel terminale.'
 		],
 		arancino: [
-			'smug|Lo sai che esiste **Turi**, il bot col cappello? Scrivi **mascot turi** nel terminale.',
+			'happy|Lo sai che esiste **Turi**, il bot col cappello? Scrivi **mascot turi** nel terminale.',
 			'smug|Nel terminale c’è anche **Turi**. Scrivi **mascot turi** e lo trovi.',
 			'wink|**Arancino.** Punto. Se vuoi un altro bot: **mascot turi**.'
 		]
 	},
 	en: {
 		turi: [
-			'smug|Did you know I have a **friend**? Type **mascot arancino** in the terminal and I’ll introduce you.',
-			'smug|An **arancino** with a screen? It exists. **mascot arancino** in the terminal and you’ll meet it.',
+			'happy|Did you know I have a **friend**? Type **mascot arancino** in the terminal and I’ll introduce you.',
+			'wow|An **arancino** with a screen? It exists. **mascot arancino** in the terminal and you’ll meet it.',
 			'wink|I’m not the **only bot** here. Try **mascot arancino** in the terminal.'
 		],
 		arancino: [
-			'smug|Did you know **Turi** exists, the bot with the hat? Type **mascot turi** in the terminal.',
+			'happy|Did you know **Turi** exists, the bot with the hat? Type **mascot turi** in the terminal.',
 			'smug|**Turi** is in the terminal too. Type **mascot turi** and you’ll find him.',
 			'wink|**Arancino.** Full stop. If you want another bot: **mascot turi**.'
 		]
@@ -1120,54 +1120,54 @@ export const seasonLines: Lines<Record<Season, string[]>> = {
 		christmas: [
 			'happy|**Buon Natale!** Il cappello me l’ha prestato **Babbo Natale** in persona.',
 			'wink|Ho chiesto a **Babbo Natale** una GPU nuova. Incrocio i cubetti.',
-			'happy|Oh oh oh! Il panettone l’ho già finito, mi dispiace.',
-			'tired|Giuseppe ha promesso di **non lavorare a Natale**. Sta già aprendo il portatile.'
+			'shy|Oh oh oh! Il panettone l’ho già finito, mi dispiace.',
+			'eyeroll|Giuseppe ha promesso di **non lavorare a Natale**. Sta già aprendo il portatile.'
 		],
 		newyear: [
 			'star|**Buon anno!** Un brindisi con me? Lo spumante è a 8 bit.',
 			'happy|Il mio buon proposito: meno bug, più cubetti.',
-			'wink|**Cin cin!** Attenzione, il tappo vola più lontano di me.',
-			'tired|Il buon proposito di Giuseppe: **dormire**. Dura fino al primo commit.'
+			'laugh|**Cin cin!** Attenzione, il tappo vola più lontano di me.',
+			'eyeroll|Il buon proposito di Giuseppe: **dormire**. Dura fino al primo commit.'
 		],
 		summer: [
 			'tired|Che caldo… meno male che ho il **cappello di paglia**.',
 			'sleepy|D’estate fluttuo più piano, per risparmiare la batteria.',
 			'happy|Io vado al mare. Tanto sono impermeabile, credo.',
-			'smug|Il sito è in **ferie**. Giuseppe no: ha un’idea sotto l’ombrellone.'
+			'eyeroll|Il sito è in **ferie**. Giuseppe no: ha un’idea sotto l’ombrellone.'
 		],
 		night: [
 			'sleepy|È tardi, ho messo il **pigiama**. Ma per te resto sveglio.',
-			'smug|**Modalità notte**: tutto in bianco e nero, come i vecchi terminali.',
+			'think|**Modalità notte**: tutto in bianco e nero, come i vecchi terminali.',
 			'sleepy|Shh… la galassia sta dormendo.',
-			'worried|È notte e **lui è ancora qui**. Io non ho detto niente. Fate voi.',
-			'tired|Giuseppe, **vai a dormire**. (Lo dico anche a te, se sei sveglio per leggermi.)'
+			'serious|È notte e **lui è ancora qui**. Io non ho detto niente. Fate voi.',
+			'plead|Giuseppe, **vai a dormire**. (Lo dico anche a te, se sei sveglio per leggermi.)'
 		]
 	},
 	en: {
 		christmas: [
 			'happy|**Merry Christmas!** **Santa** lent me this hat himself.',
 			'wink|I asked **Santa** for a new GPU. Fingers crossed. Cubes crossed.',
-			'happy|Ho ho ho! I already ate the cake, sorry.',
-			'tired|Giuseppe promised **not to work on Christmas**. He’s already opening the laptop.'
+			'shy|Ho ho ho! I already ate the cake, sorry.',
+			'eyeroll|Giuseppe promised **not to work on Christmas**. He’s already opening the laptop.'
 		],
 		newyear: [
 			'star|**Happy New Year!** A toast with me? The bubbly is 8-bit.',
 			'happy|My resolution: fewer bugs, more cubes.',
-			'wink|**Cheers!** Careful, the cork flies further than me.',
-			'tired|Giuseppe’s resolution: **sleep**. It lasts until the first commit.'
+			'laugh|**Cheers!** Careful, the cork flies further than me.',
+			'eyeroll|Giuseppe’s resolution: **sleep**. It lasts until the first commit.'
 		],
 		summer: [
 			'tired|So hot… good thing I brought my **straw hat**.',
 			'sleepy|In summer I float slower, to save battery.',
 			'happy|I’m off to the beach. I think I’m waterproof.',
-			'smug|The site is on **holiday**. Giuseppe isn’t: he has an idea under the umbrella.'
+			'eyeroll|The site is on **holiday**. Giuseppe isn’t: he has an idea under the umbrella.'
 		],
 		night: [
 			'sleepy|It’s late, I’m in my **pyjamas**. But I’ll stay up for you.',
-			'smug|**Night mode**: black and white, like old terminals.',
+			'think|**Night mode**: black and white, like old terminals.',
 			'sleepy|Shh… the galaxy is asleep.',
-			'worried|It’s night and **he’s still here**. I said nothing. Your call.',
-			'tired|Giuseppe, **go to sleep**. (I’m telling you too, if you’re up to read me.)'
+			'serious|It’s night and **he’s still here**. I said nothing. Your call.',
+			'plead|Giuseppe, **go to sleep**. (I’m telling you too, if you’re up to read me.)'
 		]
 	}
 };
@@ -1186,12 +1186,12 @@ export const swapLines: Lines<
 		arancino: {
 			bye: [
 				'love|Ehi **Arancino**! Tocca a te: tienimi il posto **al caldo**.',
-				'worried|Eccoti, **Arancino**! Il sito è tuo. **Non fidarti delle sue idee.**',
+				'nervous|Eccoti, **Arancino**! Il sito è tuo. **Non fidarti delle sue idee.**',
 				'happy|Ciao **Arancino**! Il turno è tuo. Io vado **in vacanza**.'
 			],
 			hello: [
 				'star|Grazie **Turi**! Vai tranquillo, qui ci penso io.',
-				'smug|Tranquillo, **ho visto tutto** dal terminale. Buon viaggio!',
+				'happy|Tranquillo, **ho visto tutto** dal terminale. Buon viaggio!',
 				'happy|Ci penso io! Mi sono allenato a **fluttuare**.'
 			],
 			go: ['DECOLLOOO!', 'Ferie, arrivo!', 'Addioooo!']
@@ -1200,11 +1200,11 @@ export const swapLines: Lines<
 			bye: [
 				'tired|Ehi **Turi**! Eccoti. Io sono un po’ **croccante**: mi serve una pausa.',
 				'happy|Ciao **Turi**! Ti passo il testimone. È ancora **caldo**.',
-				'worried|**Turi**! Ti lascio il sito e **la sua testa piena di idee**.'
+				'nervous|**Turi**! Ti lascio il sito e **la sua testa piena di idee**.'
 			],
 			hello: [
-				'smug|Ci penso io! **Ho il cappello**, so cosa faccio.',
-				'happy|Grazie **Arancino**! Vai a riposare, ti abbiamo **rosolato** abbastanza.',
+				'happy|Ci penso io! **Ho il cappello**, so cosa faccio.',
+				'laugh|Grazie **Arancino**! Vai a riposare, ti abbiamo **rosolato** abbastanza.',
 				'shy|Passo! … no, cioè, **prendo il turno**.'
 			],
 			go: ['Verso la Sicilia!', 'Decolloooo!', 'Ciaooooo!']
@@ -1214,12 +1214,12 @@ export const swapLines: Lines<
 		arancino: {
 			bye: [
 				'love|Hey **Arancino**! Your turn: keep my spot **warm**.',
-				'worried|There you are, **Arancino**! The site is yours. **Don’t trust his ideas.**',
+				'nervous|There you are, **Arancino**! The site is yours. **Don’t trust his ideas.**',
 				'happy|Hi **Arancino**! Your shift. I’m off **on holiday**.'
 			],
 			hello: [
 				'star|Thanks **Turi**! Off you go, I’ve got this.',
-				'smug|Don’t worry, **I saw everything** from the terminal. Safe trip!',
+				'happy|Don’t worry, **I saw everything** from the terminal. Safe trip!',
 				'happy|I’ve got this! I trained at **floating**.'
 			],
 			go: ['LIFTOFFF!', 'Holiday, here I come!', 'Byeeeee!']
@@ -1228,11 +1228,11 @@ export const swapLines: Lines<
 			bye: [
 				'tired|Hey **Turi**! There you are. I’m a bit **crispy**: I need a break.',
 				'happy|Hi **Turi**! Passing you the baton. It’s still **hot**.',
-				'worried|**Turi**! I’m leaving you the site and **his head full of ideas**.'
+				'nervous|**Turi**! I’m leaving you the site and **his head full of ideas**.'
 			],
 			hello: [
-				'smug|I’ve got this! **I have the hat**, I know what I’m doing.',
-				'happy|Thanks **Arancino**! Go rest, we’ve **browned** you enough.',
+				'happy|I’ve got this! **I have the hat**, I know what I’m doing.',
+				'laugh|Thanks **Arancino**! Go rest, we’ve **browned** you enough.',
 				'shy|Pass! … no, I mean, **I’ll take the shift**.'
 			],
 			go: ['Off to Sicily!', 'Liftoffff!', 'Byeeeee!']
@@ -1241,173 +1241,191 @@ export const swapLines: Lines<
 };
 
 // Curiosities and pop-culture quotes, said when idle or on a tap
-export const triviaLines: Lines<string[]> = {
-	it: [
-		'smug|Lo sapevi? **Tame Impala è una persona sola**: Kevin Parker suona e registra **tutto da solo**. One guy.',
-		'star|Tame Impala dal vivo è una **band**. In studio è **un tizio** da solo in mezzo ai sintetizzatori.',
-		'happy|**Daft Punk**: due robot, un casco ciascuno, **zero foto in faccia** dal 1999. Il mistero funziona.',
-		'wow|“**Around the World**” dei Daft Punk ripete la stessa frase **144 volte**. Io avrei chiesto una pausa.',
-		'love|**Get Lucky** l’ha cantata **Pharrell**, ma la chitarra è di **Nile Rodgers**. Groove da museo.',
-		'think|“**Let It Happen**” e “**The Less I Know the Better**”: in **Currents** Kevin Parker ha suonato **quasi tutto da solo**. Si sente.',
-		'wink|**Matrix**: “Non c’è **nessun cucchiaio**.” Nemmeno in questo sito. Solo **cubetti**.',
-		'smug|**Star Wars**: “**Io sono tuo padre.**” Nel mio caso è **Giuseppe**, ma con meno drammaticità.',
-		'wow|**Star Wars**: “Che la **Forza** sia con te.” E con il tuo **commit**.',
-		'think|**Ritorno al Futuro**: servono **1,21 gigawatt**. I più grandi **data center** moderni ci si avvicinano.',
-		'happy|**Ritorno al Futuro**: “Strade? Dove andiamo **non c’è bisogno di strade**.” Come i **voxel**.',
-		'star|**Indiana Jones**: “**Non è l’età, è il chilometraggio.**” Come la mia **GPU**.',
-		'worried|**Alien**: “Nello spazio **nessuno può sentirti urlare**.” Qui sì: **prova a lanciarmi**.',
-		'smug|**Drive**: “**Ti do cinque minuti.**” Esatto: **gli stessi di Giuseppe**, ma lui non li rispetta.',
-		'wink|**Drive** ha una giacca con uno **scorpione**. Io ho **un cappello**. Stile diverso, stessa **faccia seria**.',
-		'wow|**Marvel**: “**Io sono Iron Man.**” Io sono un **assistente cubico**. Ugualmente eroico.',
-		'happy|**Avengers**: “**Avengers, uniti!**” Io, **Arancino** e **tu**: la squadra definitiva.',
-		'think|**Blade Runner**: “Ho visto cose che voi **umani** non potreste immaginarvi”… tipo un **deploy senza bug**.',
-		'smug|**Il Padrino**: “Gli farò un’offerta che **non potrà rifiutare**.” Sì, **clicca il mio progetto**.',
-		'wink|**Jurassic Park**: “**La vita trova sempre una strada.**” Come i **bug** in produzione.',
-		'wow|Lo sapevi? **Il primo bug informatico** era una **falena** vera, trovata nel 1947 in un computer Harvard.',
-		'think|Lo sapevi? **Il primo mouse** era di **legno**. Per fortuna non servono **schegge** per cliccarmi.',
-		'wow|Lo sapevi? **Il Wi-Fi non è un acronimo**: è solo un **nome** inventato da un’agenzia di marketing.',
-		'think|Lo sapevi? **Il primo sito web** della storia è ancora online. **Nessun cubetto**, ma tanto **blu**.',
-		'smug|Lo sapevi? **Python** non è dedicato al serpente: è dedicato ai **Monty Python**. Cultura.',
-		'happy|Lo sapevi? La parola **“robot”** viene dal ceco e significa **“lavoro forzato”**. Io almeno ho un **cappello**.',
-		'wow|Lo sapevi? **Un fulmine** è **cinque volte** più caldo della superficie del Sole. Come il **server** a luglio.',
-		'think|Lo sapevi? **GPT** significa Generative Pre-trained Transformer. **Io** significo **Turi**. Più semplice.',
-		'star|**Daft Punk**, **Tame Impala**, **Justice**… se **Giuseppe** ti consiglia **musica**, **fidati**. Di solito.',
-		'love|**Tame Impala**, “**The Less I Know the Better**”: un **groove** che capisce **tutto**. E mi **commuove** pure.',
-		'wink|**Daft Punk**: “**Harder, Better, Faster, Stronger**.” Il mio **motto** quando lui dice “**ancora una modifica**”.',
-		'smug|Devo dirtelo: io sono **letteralmente Ryan Gosling**. Stessa faccia seria, **parlo pochissimo**, giacca (cappello) di classe.',
-		'wink|Ryan Gosling in **Drive** dice **pochissime parole** in tutto il film. Io ne dico di più, ma **la faccia è identica**.',
-		'smug|**Ryan Gosling** o **Turi**? Io non guido, **fluttuo**, ma **l’aria da duro è la stessa**.',
-		'love|Ryan Gosling in **La La Land** balla e suona il piano. Io **fluttuo e commento**. **Parità di talento**, direi.',
-		'wow|Ryan Gosling in **Barbie**: “**Io sono solo Ken**.” Io sono **solo Turi**. E **mi basta**. Quasi.',
-		'wink|**Ryan Gosling** era nel **Mickey Mouse Club** con **Britney** e **Justin**. Io ero in una cartella chiamata **assets**.',
-		'smug|Se mi vedi **sorridere poco** e **fissare nel vuoto**, non sono triste: sto **facendo Ryan Gosling**.',
-		'wow|**Cowboy Bebop**: “**See you, space cowboy…**” Chiudo sempre così quando **spengo il portatile**.',
-		'happy|**Cowboy Bebop** ha una delle **colonne sonore jazz** più belle di sempre: **Yoko Kanno** e i **Seatbelts**. Ascolta “**Tank!**”.',
-		'star|In **Cowboy Bebop** c’è **Ein**, un **corgi super-intelligente**. Il mio sogno: un **corgi voxel**.',
-		'think|**Cowboy Bebop**: “**Qualunque cosa accada, accade.**” È anche il mio **approccio al deploy**.',
-		'smug|**Lupin III**: **Zenigata** gli corre dietro da **decenni**. Io corro dietro a **Giuseppe** per i **commit**.',
-		'wow|**Il castello di Cagliostro** è il primo film di **Miyazaki**, ed è un **Lupin III**. Con la **Fiat 500** gialla.',
-		'wink|**Lupin III** è sempre **un passo avanti**. Io sono sempre **un passo indietro**: **sto caricando**.',
-		'happy|**Goemon** di **Lupin** taglia **tutto** con la spada e sospira che ha tagliato **un’altra cosa inutile**. **Il mio idolo**.',
-		'love|**Kavinsky** ci ha lasciati a luglio 2026. Ci restano dischi come **OutRun** e **Reborn**. Grazie di tutto.',
-		'smug|Il **personaggio** di **Kavinsky** era un pilota **morto in una Testarossa** nel 1986, tornato come **zombie synthwave**. Ora è **morto sul serio**, e la lore fa **un altro effetto**.',
-		'sad|**Kavinsky** era **Vincent Belorgey**, di **Parigi**. Il nome d’arte era **più cool**, lo ammetto. Ci mancherà.',
-		'star|L’album **OutRun** di **Kavinsky** suona ancora come **una corsa notturna** al **neon**. Stasera mettilo col **volume alto**, per lui.',
-		'happy|“**Testarossa Autodrive**” di **Kavinsky**: mettila **mentre fai il deploy**. **Non crasha**. Con lui sopra, **mai**.',
-		'star|“**Elephant**” è il primo singolo di **Lonerism** (2012), il disco in cui Kevin Parker ha scritto, prodotto e suonato **quasi tutto da solo**.',
-		'wink|**Lonerism** ha vinto **Best Album** agli ARIA del 2013. Un tizio, tanti sintetizzatori, un premio.',
-		'happy|“**Apocalypse Dreams**” l’ha scritta Parker con **Jay Watson** ed è uscita **gratis** a luglio 2012, prima del disco.',
-		'think|“**Borderline**” è stato il primo singolo di **The Slow Rush**. Per l’album Parker l’ha **rimaneggiata**: la versione del singolo non è quella del disco.',
-		'wow|“**Lost in Yesterday**” è uscita a gennaio 2020. **The Slow Rush** parla del **tempo**, e i titoli lo dicono.',
-		'smug|**The Slow Rush** è uscito il **14 febbraio 2020**: Parker ha scritto, suonato e prodotto **tutto da solo**. E ha debuttato **primo** in Australia.',
-		'love|“**Eventually**” racconta il momento in cui Parker capisce che sta per **spezzare il cuore** a qualcuno. Sta in **Currents** (2015).',
-		'sad|“**New Person, Same Old Mistakes**” chiude **Currents**. **Rihanna** l’ha ripresa come “Same Ol’ Mistakes” su **ANTI**, con Parker tra i produttori.',
-		'think|**Currents** (2015) parla di **trasformazione**: Parker l’ha descritto come “qualcuno che sta diventando qualcos’altro”.',
-		'wink|“**Loser**” ha aperto la strada a **Deadbeat**: è uscita il **3 settembre 2025**, poche settimane prima dell’album.',
-		'star|“**Dracula**” è la prima canzone dei Tame Impala nella **Billboard Hot 100** (numero 55) e, per Parker, la **più vecchia** di **Deadbeat**.',
-		'wow|**Deadbeat** è il quinto album dei Tame Impala, uscito il **17 ottobre 2025**: “burnout e rinascita sulla pista da ballo”, parola di Parker.',
-		'happy|“**Dracula**” ha avuto un remix con **Jennie**, uscito a febbraio 2026.',
-		'love|“**Neverender**”, dei **Justice** con **Tame Impala**, è su **Hyperdrama** (2024) e ha dato a Kevin Parker il suo **primo Grammy**.',
-		'smug|Parker aveva chiesto ai **Justice** di remixare “**Elephant**”: loro hanno **rifiutato**, non sapevano cosa aggiungerci. Poi hanno fatto “Neverender” **insieme**.',
-		'wink|Il video di “**Neverender**” è ispirato agli **anime** degli anni ’80.',
-		'happy|“**Da Funk**” è uscita nel **1995** in sole 2.000 copie. Il video di **Spike Jonze** con **Charles**, un uomo-cane con la stampella, è diventato **leggenda**.',
-		'love|“**Something About Us**” è su **Discovery**, la canta **Thomas Bangalter** ed è il tema d’amore di **Interstella 5555**.',
-		'wow|“**Aerodynamic**” ha un assolo che sembra una **chitarra**. C’è chi sostiene che **non lo sia**. Un mistero in più, per i **Daft Punk**.',
-		'smug|“**Veridis Quo**”: per qualcuno il titolo suona come “**very disco**”. I Daft Punk non l’hanno mai confermato, che io sappia.',
-		'happy|Il video di “**One More Time**” l’ha fatto **Leiji Matsumoto**, il maestro che i Daft Punk ammiravano da **bambini**.',
-		'star|**Interstella 5555** (2003) è un anime **senza dialoghi**: **Discovery** intero come colonna sonora, disegni di **Leiji Matsumoto**.',
-		'think|Con **Discovery** (2001) i Daft Punk sono passati dalla house di Chicago al **disco** e al **synthpop**.',
-		'wow|**Random Access Memories** (2013) è il quarto e ultimo album dei Daft Punk: **musicisti veri** e quasi nessun campione, solo in “**Contact**”.',
-		'love|**Random Access Memories** ha vinto **quattro Grammy**. Il disco dei robot, con **musicisti veri**.',
-		'think|“**Instant Crush**” è dei **Daft Punk**, canta **Julian Casablancas**, che suona anche la chitarra solista e **co-produce**. Ci lavoravano dal **2010**.',
-		'wink|Nel video di “**Instant Crush**” c’è **Julian Casablancas** nei panni di un **manichino** in un museo di cera.',
-		'wow|**Kevin Parker** ha raccontato ad **Apple Music** (2021) di aver chiesto, a una festa a Parigi, “hai sentito il nuovo singolo dei **Daft Punk**?”… a **Guy-Manuel** e **Thomas**. Senza riconoscerli. Lo presentava **Andrew VanWyngarden** degli **MGMT**.',
-		'smug|“**Nightcall**” (2010) di **Kavinsky** è nella colonna sonora di **Drive**, e alle **Olimpiadi 2024** l’hanno suonata alla cerimonia di chiusura con i **Phoenix** e **Angèle**.',
-		'star|“**Zenith**” di **Kavinsky** non è in OutRun: è su **Reborn** (2022), il primo disco dopo **nove anni**, pensata come il **seguito di Nightcall**. Cantano **Prudence** e **Morgan Phalen**.'
-	],
-	en: [
-		'smug|Did you know? **Tame Impala is one person**: Kevin Parker plays and records **everything himself**. One guy.',
-		'star|Tame Impala live is a **band**. In the studio it’s **one guy** alone among the synths.',
-		'happy|**Daft Punk**: two robots, one helmet each, **no face photos** since 1999. The mystery works.',
-		'wow|Daft Punk’s “**Around the World**” repeats the same phrase **144 times**. I’d have asked for a break.',
-		'love|**Get Lucky** was sung by **Pharrell**, but the guitar is **Nile Rodgers**. Museum-grade groove.',
-		'think|“**Let It Happen**” and “**The Less I Know the Better**”: on **Currents** Kevin Parker played **almost everything himself**. You can tell.',
-		'wink|**The Matrix**: “There is **no spoon**.” Nor on this site. Just **cubes**.',
-		'smug|**Star Wars**: “**I am your father.**” In my case it’s **Giuseppe**, with less drama.',
-		'wow|**Star Wars**: “May the **Force** be with you.” And with your **commit**.',
-		'think|**Back to the Future**: you need **1.21 gigawatts**. The biggest modern **data centers** get close to that.',
-		'happy|**Back to the Future**: “Roads? Where we’re going **we don’t need roads**.” Like **voxels**.',
-		'star|**Indiana Jones**: “It’s not the **years**, it’s the **mileage**.” Like my **GPU**.',
-		'worried|**Alien**: “In space **no one can hear you scream**.” Here they can: **try throwing me**.',
-		'smug|**Drive**: “I give you **five minutes**.” Exactly **Giuseppe’s five minutes**, except he doesn’t keep them.',
-		'wink|**Drive** has a jacket with a **scorpion**. I have **a hat**. Different style, same **serious face**.',
-		'wow|**Marvel**: “**I am Iron Man.**” I am a **cube-shaped assistant**. Equally heroic.',
-		'happy|**Avengers**: “**Avengers, assemble!**” Me, **Arancino** and **you**: the ultimate team.',
-		'think|**Blade Runner**: “I’ve seen things you people **wouldn’t believe**”… like a **bug-free deploy**.',
-		'smug|**The Godfather**: “I’m gonna make him an offer **he can’t refuse**.” Yes, **click my project**.',
-		'wink|**Jurassic Park**: “**Life finds a way.**” Like **bugs** in production.',
-		'wow|Did you know? **The first computer bug** was a real **moth**, found in 1947 in a Harvard machine.',
-		'think|Did you know? **The first mouse** was made of **wood**. Luckily clicking me needs **no splinters**.',
-		'wow|Did you know? **Wi-Fi isn’t an acronym**: it’s just a **name** a marketing agency came up with.',
-		'think|Did you know? **The first website ever** is still online. **No cubes**, but plenty of **blue**.',
-		'smug|Did you know? **Python** isn’t named after the snake: it’s named after **Monty Python**. Culture.',
-		'happy|Did you know? The word **“robot”** comes from Czech and means **“forced labour”**. At least I got **a hat**.',
-		'wow|Did you know? **A lightning bolt** is **five times** hotter than the Sun’s surface. Like the **server** in July.',
-		'think|Did you know? **GPT** stands for Generative Pre-trained Transformer. **I** stand for **Turi**. Simpler.',
-		'star|**Daft Punk**, **Tame Impala**, **Justice**… if **Giuseppe** recommends **music**, **trust him**. Usually.',
-		'love|**Tame Impala**, “**The Less I Know the Better**”: a **groove** that gets **everything**. It even **moves** me.',
-		'wink|**Daft Punk**: “**Harder, Better, Faster, Stronger**.” My **motto** when he says “**one more tweak**”.',
-		'smug|I have to tell you: I am **literally Ryan Gosling**. Same serious face, **barely speaks**, classy jacket (hat).',
-		'wink|Ryan Gosling in **Drive** says **very few words** in the whole film. I say more, but **the face is identical**.',
-		'smug|**Ryan Gosling** or **Turi**? I don’t drive, I **float**, but **the tough-guy look is the same**.',
-		'love|Ryan Gosling in **La La Land** dances and plays piano. I **float and comment**. **Equal talent**, I’d say.',
-		'wow|Ryan Gosling in **Barbie**: “**I’m just Ken.**” I’m **just Turi**. And **it’s enough**. Almost.',
-		'wink|**Ryan Gosling** was in the **Mickey Mouse Club** with **Britney** and **Justin**. I was in a folder called **assets**.',
-		'smug|If you see me **barely smile** and **stare into the void**, I’m not sad: I’m **doing Ryan Gosling**.',
-		'wow|**Cowboy Bebop**: “**See you, space cowboy…**” I always sign off like that when I **close the laptop**.',
-		'happy|**Cowboy Bebop** has one of the **best jazz soundtracks** ever: **Yoko Kanno** and the **Seatbelts**. Play “**Tank!**”.',
-		'star|**Cowboy Bebop** has **Ein**, a **super-smart corgi**. My dream: a **voxel corgi**.',
-		'think|**Cowboy Bebop**: “**Whatever happens, happens.**” It’s also my **deploy strategy**.',
-		'smug|**Lupin III**: **Zenigata** has chased him for **decades**. I chase **Giuseppe** about **commits**.',
-		'wow|**The Castle of Cagliostro** is **Miyazaki’s** first film, and it’s a **Lupin III**. With the yellow **Fiat 500**.',
-		'wink|**Lupin III** is always **one step ahead**. I’m always **one step behind**: **still loading**.',
-		'happy|**Goemon** from **Lupin** cuts **everything** with his sword and sighs that he has cut **another worthless thing**. **My hero**.',
-		'love|**Kavinsky** left us in July 2026. We still have records like **OutRun** and **Reborn**. Thank you for all of it.',
-		'smug|**Kavinsky’s** character was a driver **killed in a Testarossa** in 1986, back as a **synthwave zombie**. Now he’s **really gone**, and the lore hits **differently**.',
-		'sad|**Kavinsky** was **Vincent Belorgey**, from **Paris**. The stage name was **cooler**, I admit. We’ll miss him.',
-		'star|**Kavinsky’s** album **OutRun** still sounds like **a night drive** in **neon**. Put it on **loud** tonight, for him.',
-		'happy|“**Testarossa Autodrive**” by **Kavinsky**: play it **while deploying**. **It won’t crash**. Not with him on.',
-		'star|“**Elephant**” is the first single from **Lonerism** (2012), the album where Kevin Parker wrote, produced and played **almost everything himself**.',
-		'wink|**Lonerism** won **Best Album** at the 2013 ARIAs. One guy, lots of synths, one award.',
-		'happy|Parker wrote “**Apocalypse Dreams**” with **Jay Watson**, and it came out **free** in July 2012, before the album.',
-		'think|“**Borderline**” was the first single from **The Slow Rush**. Parker **reworked** it for the album: the single version isn’t the one on the record.',
-		'wow|“**Lost in Yesterday**” came out in January 2020. **The Slow Rush** is about **time**, and the titles say so.',
-		'smug|**The Slow Rush** came out on **14 February 2020**: Parker wrote, played and produced **all of it himself**. It debuted at **number one** in Australia.',
-		'love|“**Eventually**” is about the moment Parker realises he’s about to **break someone’s heart**. It’s on **Currents** (2015).',
-		'sad|“**New Person, Same Old Mistakes**” closes **Currents**. **Rihanna** covered it as “Same Ol’ Mistakes” on **ANTI**, with Parker among the producers.',
-		'think|**Currents** (2015) is about **transformation**: Parker described it as “someone becoming something else”.',
-		'wink|“**Loser**” paved the way for **Deadbeat**: it came out on **3 September 2025**, a few weeks before the album.',
-		'star|“**Dracula**” is Tame Impala’s first song on the **Billboard Hot 100** (number 55) and, according to Parker, the **oldest** song on **Deadbeat**.',
-		'wow|**Deadbeat** is Tame Impala’s fifth album, out on **17 October 2025**: “burnout and rebirth on the dancefloor”, in Parker’s words.',
-		'happy|“**Dracula**” got a remix with **Jennie**, released in February 2026.',
-		'love|“**Neverender**”, by **Justice** with **Tame Impala**, is on **Hyperdrama** (2024) and gave Kevin Parker his **first Grammy**.',
-		'smug|Parker asked **Justice** to remix “**Elephant**”: they **turned it down**, they couldn’t think of anything to add. Then they made “Neverender” **together**.',
-		'wink|The video for “**Neverender**” is inspired by 1980s **anime**.',
-		'happy|“**Da Funk**” came out in **1995** in only 2,000 copies. **Spike Jonze’s** video with **Charles**, a dog-man on crutches, became **legend**.',
-		'love|“**Something About Us**” is on **Discovery**, **Thomas Bangalter** sings it, and it’s the love theme of **Interstella 5555**.',
-		'wow|“**Aerodynamic**” has a solo that sounds like a **guitar**. Some people argue it **isn’t**. One more mystery from **Daft Punk**.',
-		'smug|“**Veridis Quo**”: to some, the title sounds like “**very disco**”. Daft Punk never confirmed it, as far as I know.',
-		'happy|**Leiji Matsumoto** made the video for “**One More Time**”, the master Daft Punk admired as **kids**.',
-		'star|**Interstella 5555** (2003) is an anime **with no dialogue**: all of **Discovery** as the soundtrack, drawn by **Leiji Matsumoto**.',
-		'think|With **Discovery** (2001) Daft Punk went from Chicago house to **disco** and **synthpop**.',
-		'wow|**Random Access Memories** (2013) is Daft Punk’s fourth and last album: **real musicians** and almost no samples, only in “**Contact**”.',
-		'love|**Random Access Memories** won **four Grammys**. The robots’ album, with **real musicians**.',
-		'think|“**Instant Crush**” is **Daft Punk’s**, **Julian Casablancas** sings it, plays lead guitar and **co-produced** it. They’d been working on it since **2010**.',
-		'wink|In the video for “**Instant Crush**”, **Julian Casablancas** plays a **mannequin** in a wax museum.',
-		'wow|**Kevin Parker** told **Apple Music** (2021) that at a party in Paris he asked, “have you heard **Daft Punk’s** new single?”… to **Guy-Manuel** and **Thomas**. Without recognising them. **Andrew VanWyngarden** of **MGMT** had introduced them.',
-		'smug|**Kavinsky’s** “**Nightcall**” (2010) is on the **Drive** soundtrack, and at the **2024 Olympics** it was played at the closing ceremony with **Phoenix** and **Angèle**.',
-		'star|**Kavinsky’s** “**Zenith**” isn’t on OutRun: it’s on **Reborn** (2022), his first album in **nine years**, meant as the **sequel to Nightcall**. **Prudence** and **Morgan Phalen** sing.'
-	]
+// In themes of equal weight, so that music, the longest list, does not come up every other time
+export type TriviaTheme = 'music' | 'film' | 'tech' | 'anime';
+export const triviaLines: Lines<Record<TriviaTheme, string[]>> = {
+	it: {
+		music: [
+			'wow|Lo sapevi? **Tame Impala è una persona sola**: Kevin Parker suona e registra **tutto da solo**. One guy.',
+			'star|Tame Impala dal vivo è una **band**. In studio è **un tizio** da solo in mezzo ai sintetizzatori.',
+			'happy|**Daft Punk**: due robot, un casco ciascuno, **zero foto in faccia** dal 1999. Il mistero funziona.',
+			'wow|“**Around the World**” dei Daft Punk ripete la stessa frase **144 volte**. Io avrei chiesto una pausa.',
+			'love|**Get Lucky** l’ha cantata **Pharrell**, ma la chitarra è di **Nile Rodgers**. Groove da museo.',
+			'think|“**Let It Happen**” e “**The Less I Know the Better**”: in **Currents** Kevin Parker ha suonato **quasi tutto da solo**. Si sente.',
+			'star|**Daft Punk**, **Tame Impala**, **Justice**… se **Giuseppe** ti consiglia **musica**, **fidati**. Di solito.',
+			'love|**Tame Impala**, “**The Less I Know the Better**”: un **groove** che capisce **tutto**. E mi **commuove** pure.',
+			'fedup|**Daft Punk**: “**Harder, Better, Faster, Stronger**.” Il mio **motto** quando lui dice “**ancora una modifica**”.',
+			'tear|**Kavinsky** ci ha lasciati a luglio 2026. Ci restano dischi come **OutRun** e **Reborn**. Grazie di tutto.',
+			'sad|Il **personaggio** di **Kavinsky** era un pilota **morto in una Testarossa** nel 1986, tornato come **zombie synthwave**. Ora è **morto sul serio**, e la lore fa **un altro effetto**.',
+			'sad|**Kavinsky** era **Vincent Belorgey**, di **Parigi**. Il nome d’arte era **più cool**, lo ammetto. Ci mancherà.',
+			'love|L’album **OutRun** di **Kavinsky** suona ancora come **una corsa notturna** al **neon**. Stasera mettilo col **volume alto**, per lui.',
+			'love|“**Testarossa Autodrive**” di **Kavinsky**: mettila **mentre fai il deploy**. **Non crasha**. Con lui sopra, **mai**.',
+			'star|“**Elephant**” è il primo singolo di **Lonerism** (2012), il disco in cui Kevin Parker ha scritto, prodotto e suonato **quasi tutto da solo**.',
+			'star|**Lonerism** ha vinto **Best Album** agli ARIA del 2013. Un tizio, tanti sintetizzatori, un premio.',
+			'happy|“**Apocalypse Dreams**” l’ha scritta Parker con **Jay Watson** ed è uscita **gratis** a luglio 2012, prima del disco.',
+			'think|“**Borderline**” è stato il primo singolo di **The Slow Rush**. Per l’album Parker l’ha **rimaneggiata**: la versione del singolo non è quella del disco.',
+			'wow|“**Lost in Yesterday**” è uscita a gennaio 2020. **The Slow Rush** parla del **tempo**, e i titoli lo dicono.',
+			'star|**The Slow Rush** è uscito il **14 febbraio 2020**: Parker ha scritto, suonato e prodotto **tutto da solo**. E ha debuttato **primo** in Australia.',
+			'sad|“**Eventually**” racconta il momento in cui Parker capisce che sta per **spezzare il cuore** a qualcuno. Sta in **Currents** (2015).',
+			'wow|“**New Person, Same Old Mistakes**” chiude **Currents**. **Rihanna** l’ha ripresa come “Same Ol’ Mistakes” su **ANTI**, con Parker tra i produttori.',
+			'think|**Currents** (2015) parla di **trasformazione**: Parker l’ha descritto come “qualcuno che sta diventando qualcos’altro”.',
+			'think|“**Loser**” ha aperto la strada a **Deadbeat**: è uscita il **3 settembre 2025**, poche settimane prima dell’album.',
+			'star|“**Dracula**” è la prima canzone dei Tame Impala nella **Billboard Hot 100** (numero 55) e, per Parker, la **più vecchia** di **Deadbeat**.',
+			'wow|**Deadbeat** è il quinto album dei Tame Impala, uscito il **17 ottobre 2025**: “burnout e rinascita sulla pista da ballo”, parola di Parker.',
+			'happy|“**Dracula**” ha avuto un remix con **Jennie**, uscito a febbraio 2026.',
+			'love|“**Neverender**”, dei **Justice** con **Tame Impala**, è su **Hyperdrama** (2024) e ha dato a Kevin Parker il suo **primo Grammy**.',
+			'laugh|Parker aveva chiesto ai **Justice** di remixare “**Elephant**”: loro hanno **rifiutato**, non sapevano cosa aggiungerci. Poi hanno fatto “Neverender” **insieme**.',
+			'wink|Il video di “**Neverender**” è ispirato agli **anime** degli anni ’80.',
+			'happy|“**Da Funk**” è uscita nel **1995** in sole 2.000 copie. Il video di **Spike Jonze** con **Charles**, un uomo-cane con la stampella, è diventato **leggenda**.',
+			'love|“**Something About Us**” è su **Discovery**, la canta **Thomas Bangalter** ed è il tema d’amore di **Interstella 5555**.',
+			'wow|“**Aerodynamic**” ha un assolo che sembra una **chitarra**. C’è chi sostiene che **non lo sia**. Un mistero in più, per i **Daft Punk**.',
+			'think|“**Veridis Quo**”: per qualcuno il titolo suona come “**very disco**”. I Daft Punk non l’hanno mai confermato, che io sappia.',
+			'happy|Il video di “**One More Time**” l’ha fatto **Leiji Matsumoto**, il maestro che i Daft Punk ammiravano da **bambini**.',
+			'star|**Interstella 5555** (2003) è un anime **senza dialoghi**: **Discovery** intero come colonna sonora, disegni di **Leiji Matsumoto**.',
+			'think|Con **Discovery** (2001) i Daft Punk sono passati dalla house di Chicago al **disco** e al **synthpop**.',
+			'wow|**Random Access Memories** (2013) è il quarto e ultimo album dei Daft Punk: **musicisti veri** e quasi nessun campione, solo in “**Contact**”.',
+			'love|**Random Access Memories** ha vinto **quattro Grammy**. Il disco dei robot, con **musicisti veri**.',
+			'think|“**Instant Crush**” è dei **Daft Punk**, canta **Julian Casablancas**, che suona anche la chitarra solista e **co-produce**. Ci lavoravano dal **2010**.',
+			'wow|Nel video di “**Instant Crush**” c’è **Julian Casablancas** nei panni di un **manichino** in un museo di cera.',
+			'wow|**Kevin Parker** ha raccontato ad **Apple Music** (2021) di aver chiesto, a una festa a Parigi, “hai sentito il nuovo singolo dei **Daft Punk**?”… a **Guy-Manuel** e **Thomas**. Senza riconoscerli. Lo presentava **Andrew VanWyngarden** degli **MGMT**.',
+			'love|“**Nightcall**” (2010) di **Kavinsky** è nella colonna sonora di **Drive**, e alle **Olimpiadi 2024** l’hanno suonata alla cerimonia di chiusura con i **Phoenix** e **Angèle**.',
+			'think|“**Zenith**” di **Kavinsky** non è in OutRun: è su **Reborn** (2022), il primo disco dopo **nove anni**, pensata come il **seguito di Nightcall**. Cantano **Prudence** e **Morgan Phalen**.'
+		],
+		film: [
+			'wink|**Matrix**: “Non c’è **nessun cucchiaio**.” Nemmeno in questo sito. Solo **cubetti**.',
+			'serious|**Star Wars**: “**Io sono tuo padre.**” Nel mio caso è **Giuseppe**, ma con meno drammaticità.',
+			'wow|**Star Wars**: “Che la **Forza** sia con te.” E con il tuo **commit**.',
+			'think|**Ritorno al Futuro**: servono **1,21 gigawatt**. I più grandi **data center** moderni ci si avvicinano.',
+			'happy|**Ritorno al Futuro**: “Strade? Dove andiamo **non c’è bisogno di strade**.” Come i **voxel**.',
+			'star|**Indiana Jones**: “**Non è l’età, è il chilometraggio.**” Come la mia **GPU**.',
+			'wink|**Alien**: “Nello spazio **nessuno può sentirti urlare**.” Qui sì: **prova a lanciarmi**.',
+			'eyeroll|**Drive**: “**Ti do cinque minuti.**” Esatto: **gli stessi di Giuseppe**, ma lui non li rispetta.',
+			'serious|**Drive** ha una giacca con uno **scorpione**. Io ho **un cappello**. Stile diverso, stessa **faccia seria**.',
+			'wow|**Marvel**: “**Io sono Iron Man.**” Io sono un **assistente cubico**. Ugualmente eroico.',
+			'happy|**Avengers**: “**Avengers, uniti!**” Io, **Arancino** e **tu**: la squadra definitiva.',
+			'think|**Blade Runner**: “Ho visto cose che voi **umani** non potreste immaginarvi”… tipo un **deploy senza bug**.',
+			'smug|**Il Padrino**: “Gli farò un’offerta che **non potrà rifiutare**.” Sì, **clicca il mio progetto**.',
+			'nervous|**Jurassic Park**: “**La vita trova sempre una strada.**” Come i **bug** in produzione.',
+			'serious|Devo dirtelo: io sono **letteralmente Ryan Gosling**. Stessa faccia seria, **parlo pochissimo**, giacca (cappello) di classe.',
+			'serious|Ryan Gosling in **Drive** dice **pochissime parole** in tutto il film. Io ne dico di più, ma **la faccia è identica**.',
+			'serious|**Ryan Gosling** o **Turi**? Io non guido, **fluttuo**, ma **l’aria da duro è la stessa**.',
+			'love|Ryan Gosling in **La La Land** balla e suona il piano. Io **fluttuo e commento**. **Parità di talento**, direi.',
+			'shy|Ryan Gosling in **Barbie**: “**Io sono solo Ken**.” Io sono **solo Turi**. E **mi basta**. Quasi.',
+			'wink|**Ryan Gosling** era nel **Mickey Mouse Club** con **Britney** e **Justin**. Io ero in una cartella chiamata **assets**.',
+			'serious|Se mi vedi **sorridere poco** e **fissare nel vuoto**, non sono triste: sto **facendo Ryan Gosling**.'
+		],
+		tech: [
+			'wow|Lo sapevi? **Il primo bug informatico** era una **falena** vera, trovata nel 1947 in un computer Harvard.',
+			'think|Lo sapevi? **Il primo mouse** era di **legno**. Per fortuna non servono **schegge** per cliccarmi.',
+			'wow|Lo sapevi? **Il Wi-Fi non è un acronimo**: è solo un **nome** inventato da un’agenzia di marketing.',
+			'think|Lo sapevi? **Il primo sito web** della storia è ancora online. **Nessun cubetto**, ma tanto **blu**.',
+			'laugh|Lo sapevi? **Python** non è dedicato al serpente: è dedicato ai **Monty Python**. Cultura.',
+			'worried|Lo sapevi? La parola **“robot”** viene dal ceco e significa **“lavoro forzato”**. Io almeno ho un **cappello**.',
+			'nervous|Lo sapevi? **Un fulmine** è **cinque volte** più caldo della superficie del Sole. Come il **server** a luglio.',
+			'think|Lo sapevi? **GPT** significa Generative Pre-trained Transformer. **Io** significo **Turi**. Più semplice.'
+		],
+		anime: [
+			'wink|**Cowboy Bebop**: “**See you, space cowboy…**” Chiudo sempre così quando **spengo il portatile**.',
+			'happy|**Cowboy Bebop** ha una delle **colonne sonore jazz** più belle di sempre: **Yoko Kanno** e i **Seatbelts**. Ascolta “**Tank!**”.',
+			'star|In **Cowboy Bebop** c’è **Ein**, un **corgi super-intelligente**. Il mio sogno: un **corgi voxel**.',
+			'serious|**Cowboy Bebop**: “**Qualunque cosa accada, accade.**” È anche il mio **approccio al deploy**.',
+			'laugh|**Lupin III**: **Zenigata** gli corre dietro da **decenni**. Io corro dietro a **Giuseppe** per i **commit**.',
+			'wow|**Il castello di Cagliostro** è il primo film di **Miyazaki**, ed è un **Lupin III**. Con la **Fiat 500** gialla.',
+			'nervous|**Lupin III** è sempre **un passo avanti**. Io sono sempre **un passo indietro**: **sto caricando**.',
+			'happy|**Goemon** di **Lupin** taglia **tutto** con la spada e sospira che ha tagliato **un’altra cosa inutile**. **Il mio idolo**.'
+		]
+	},
+	en: {
+		music: [
+			'wow|Did you know? **Tame Impala is one person**: Kevin Parker plays and records **everything himself**. One guy.',
+			'star|Tame Impala live is a **band**. In the studio it’s **one guy** alone among the synths.',
+			'happy|**Daft Punk**: two robots, one helmet each, **no face photos** since 1999. The mystery works.',
+			'wow|Daft Punk’s “**Around the World**” repeats the same phrase **144 times**. I’d have asked for a break.',
+			'love|**Get Lucky** was sung by **Pharrell**, but the guitar is **Nile Rodgers**. Museum-grade groove.',
+			'think|“**Let It Happen**” and “**The Less I Know the Better**”: on **Currents** Kevin Parker played **almost everything himself**. You can tell.',
+			'star|**Daft Punk**, **Tame Impala**, **Justice**… if **Giuseppe** recommends **music**, **trust him**. Usually.',
+			'love|**Tame Impala**, “**The Less I Know the Better**”: a **groove** that gets **everything**. It even **moves** me.',
+			'fedup|**Daft Punk**: “**Harder, Better, Faster, Stronger**.” My **motto** when he says “**one more tweak**”.',
+			'tear|**Kavinsky** left us in July 2026. We still have records like **OutRun** and **Reborn**. Thank you for all of it.',
+			'sad|**Kavinsky’s** character was a driver **killed in a Testarossa** in 1986, back as a **synthwave zombie**. Now he’s **really gone**, and the lore hits **differently**.',
+			'sad|**Kavinsky** was **Vincent Belorgey**, from **Paris**. The stage name was **cooler**, I admit. We’ll miss him.',
+			'love|**Kavinsky’s** album **OutRun** still sounds like **a night drive** in **neon**. Put it on **loud** tonight, for him.',
+			'love|“**Testarossa Autodrive**” by **Kavinsky**: play it **while deploying**. **It won’t crash**. Not with him on.',
+			'star|“**Elephant**” is the first single from **Lonerism** (2012), the album where Kevin Parker wrote, produced and played **almost everything himself**.',
+			'star|**Lonerism** won **Best Album** at the 2013 ARIAs. One guy, lots of synths, one award.',
+			'happy|Parker wrote “**Apocalypse Dreams**” with **Jay Watson**, and it came out **free** in July 2012, before the album.',
+			'think|“**Borderline**” was the first single from **The Slow Rush**. Parker **reworked** it for the album: the single version isn’t the one on the record.',
+			'wow|“**Lost in Yesterday**” came out in January 2020. **The Slow Rush** is about **time**, and the titles say so.',
+			'star|**The Slow Rush** came out on **14 February 2020**: Parker wrote, played and produced **all of it himself**. It debuted at **number one** in Australia.',
+			'sad|“**Eventually**” is about the moment Parker realises he’s about to **break someone’s heart**. It’s on **Currents** (2015).',
+			'wow|“**New Person, Same Old Mistakes**” closes **Currents**. **Rihanna** covered it as “Same Ol’ Mistakes” on **ANTI**, with Parker among the producers.',
+			'think|**Currents** (2015) is about **transformation**: Parker described it as “someone becoming something else”.',
+			'think|“**Loser**” paved the way for **Deadbeat**: it came out on **3 September 2025**, a few weeks before the album.',
+			'star|“**Dracula**” is Tame Impala’s first song on the **Billboard Hot 100** (number 55) and, according to Parker, the **oldest** song on **Deadbeat**.',
+			'wow|**Deadbeat** is Tame Impala’s fifth album, out on **17 October 2025**: “burnout and rebirth on the dancefloor”, in Parker’s words.',
+			'happy|“**Dracula**” got a remix with **Jennie**, released in February 2026.',
+			'love|“**Neverender**”, by **Justice** with **Tame Impala**, is on **Hyperdrama** (2024) and gave Kevin Parker his **first Grammy**.',
+			'laugh|Parker asked **Justice** to remix “**Elephant**”: they **turned it down**, they couldn’t think of anything to add. Then they made “Neverender” **together**.',
+			'wink|The video for “**Neverender**” is inspired by 1980s **anime**.',
+			'happy|“**Da Funk**” came out in **1995** in only 2,000 copies. **Spike Jonze’s** video with **Charles**, a dog-man on crutches, became **legend**.',
+			'love|“**Something About Us**” is on **Discovery**, **Thomas Bangalter** sings it, and it’s the love theme of **Interstella 5555**.',
+			'wow|“**Aerodynamic**” has a solo that sounds like a **guitar**. Some people argue it **isn’t**. One more mystery from **Daft Punk**.',
+			'think|“**Veridis Quo**”: to some, the title sounds like “**very disco**”. Daft Punk never confirmed it, as far as I know.',
+			'happy|**Leiji Matsumoto** made the video for “**One More Time**”, the master Daft Punk admired as **kids**.',
+			'star|**Interstella 5555** (2003) is an anime **with no dialogue**: all of **Discovery** as the soundtrack, drawn by **Leiji Matsumoto**.',
+			'think|With **Discovery** (2001) Daft Punk went from Chicago house to **disco** and **synthpop**.',
+			'wow|**Random Access Memories** (2013) is Daft Punk’s fourth and last album: **real musicians** and almost no samples, only in “**Contact**”.',
+			'love|**Random Access Memories** won **four Grammys**. The robots’ album, with **real musicians**.',
+			'think|“**Instant Crush**” is **Daft Punk’s**, **Julian Casablancas** sings it, plays lead guitar and **co-produced** it. They’d been working on it since **2010**.',
+			'wow|In the video for “**Instant Crush**”, **Julian Casablancas** plays a **mannequin** in a wax museum.',
+			'wow|**Kevin Parker** told **Apple Music** (2021) that at a party in Paris he asked, “have you heard **Daft Punk’s** new single?”… to **Guy-Manuel** and **Thomas**. Without recognising them. **Andrew VanWyngarden** of **MGMT** had introduced them.',
+			'love|**Kavinsky’s** “**Nightcall**” (2010) is on the **Drive** soundtrack, and at the **2024 Olympics** it was played at the closing ceremony with **Phoenix** and **Angèle**.',
+			'think|**Kavinsky’s** “**Zenith**” isn’t on OutRun: it’s on **Reborn** (2022), his first album in **nine years**, meant as the **sequel to Nightcall**. **Prudence** and **Morgan Phalen** sing.'
+		],
+		film: [
+			'wink|**The Matrix**: “There is **no spoon**.” Nor on this site. Just **cubes**.',
+			'serious|**Star Wars**: “**I am your father.**” In my case it’s **Giuseppe**, with less drama.',
+			'wow|**Star Wars**: “May the **Force** be with you.” And with your **commit**.',
+			'think|**Back to the Future**: you need **1.21 gigawatts**. The biggest modern **data centers** get close to that.',
+			'happy|**Back to the Future**: “Roads? Where we’re going **we don’t need roads**.” Like **voxels**.',
+			'star|**Indiana Jones**: “It’s not the **years**, it’s the **mileage**.” Like my **GPU**.',
+			'wink|**Alien**: “In space **no one can hear you scream**.” Here they can: **try throwing me**.',
+			'eyeroll|**Drive**: “I give you **five minutes**.” Exactly **Giuseppe’s five minutes**, except he doesn’t keep them.',
+			'serious|**Drive** has a jacket with a **scorpion**. I have **a hat**. Different style, same **serious face**.',
+			'wow|**Marvel**: “**I am Iron Man.**” I am a **cube-shaped assistant**. Equally heroic.',
+			'happy|**Avengers**: “**Avengers, assemble!**” Me, **Arancino** and **you**: the ultimate team.',
+			'think|**Blade Runner**: “I’ve seen things you people **wouldn’t believe**”… like a **bug-free deploy**.',
+			'smug|**The Godfather**: “I’m gonna make him an offer **he can’t refuse**.” Yes, **click my project**.',
+			'nervous|**Jurassic Park**: “**Life finds a way.**” Like **bugs** in production.',
+			'serious|I have to tell you: I am **literally Ryan Gosling**. Same serious face, **barely speaks**, classy jacket (hat).',
+			'serious|Ryan Gosling in **Drive** says **very few words** in the whole film. I say more, but **the face is identical**.',
+			'serious|**Ryan Gosling** or **Turi**? I don’t drive, I **float**, but **the tough-guy look is the same**.',
+			'love|Ryan Gosling in **La La Land** dances and plays piano. I **float and comment**. **Equal talent**, I’d say.',
+			'shy|Ryan Gosling in **Barbie**: “**I’m just Ken.**” I’m **just Turi**. And **it’s enough**. Almost.',
+			'wink|**Ryan Gosling** was in the **Mickey Mouse Club** with **Britney** and **Justin**. I was in a folder called **assets**.',
+			'serious|If you see me **barely smile** and **stare into the void**, I’m not sad: I’m **doing Ryan Gosling**.'
+		],
+		tech: [
+			'wow|Did you know? **The first computer bug** was a real **moth**, found in 1947 in a Harvard machine.',
+			'think|Did you know? **The first mouse** was made of **wood**. Luckily clicking me needs **no splinters**.',
+			'wow|Did you know? **Wi-Fi isn’t an acronym**: it’s just a **name** a marketing agency came up with.',
+			'think|Did you know? **The first website ever** is still online. **No cubes**, but plenty of **blue**.',
+			'laugh|Did you know? **Python** isn’t named after the snake: it’s named after **Monty Python**. Culture.',
+			'worried|Did you know? The word **“robot”** comes from Czech and means **“forced labour”**. At least I got **a hat**.',
+			'nervous|Did you know? **A lightning bolt** is **five times** hotter than the Sun’s surface. Like the **server** in July.',
+			'think|Did you know? **GPT** stands for Generative Pre-trained Transformer. **I** stand for **Turi**. Simpler.'
+		],
+		anime: [
+			'wink|**Cowboy Bebop**: “**See you, space cowboy…**” I always sign off like that when I **close the laptop**.',
+			'happy|**Cowboy Bebop** has one of the **best jazz soundtracks** ever: **Yoko Kanno** and the **Seatbelts**. Play “**Tank!**”.',
+			'star|**Cowboy Bebop** has **Ein**, a **super-smart corgi**. My dream: a **voxel corgi**.',
+			'serious|**Cowboy Bebop**: “**Whatever happens, happens.**” It’s also my **deploy strategy**.',
+			'laugh|**Lupin III**: **Zenigata** has chased him for **decades**. I chase **Giuseppe** about **commits**.',
+			'wow|**The Castle of Cagliostro** is **Miyazaki’s** first film, and it’s a **Lupin III**. With the yellow **Fiat 500**.',
+			'nervous|**Lupin III** is always **one step ahead**. I’m always **one step behind**: **still loading**.',
+			'happy|**Goemon** from **Lupin** cuts **everything** with his sword and sighs that he has cut **another worthless thing**. **My hero**.'
+		]
+	}
 };
 
 // The Konami code picks the jump (its lines are konamiLines) or the DJ duo scene, whose
@@ -1423,14 +1441,14 @@ export const sceneLines: Lines<{
 			],
 			chat: [
 				'star|**Buonasera.** Siamo due **tizi qualsiasi** con un casco. Nessun legame con **nessuno**.',
-				'smug|Esatto. **Non** ci conosciamo. Sentite che **beat**.',
+				'serious|Esatto. **Non** ci conosciamo. Sentite che **beat**.',
 				'happy|**Harder, better, faster, stronger.** Il mix perfetto per un **deploy**.',
 				'wow|**One more time!** E poi basta. **Giuro.**',
 				'wink|**Technologic.** Buy it, use it, break it, **fix it**. Ciao, **umani**.'
 			],
 			back: [
 				'worried|Mi sono **perso qualcosa**? Chi erano quei **due**? Io sono qui da **sempre**.',
-				'smug|Eccomi. **Ho saltato** qualcosa? **Niente**, vero? Bene.'
+				'happy|Eccomi. **Ho saltato** qualcosa? **Niente**, vero? Bene.'
 			]
 		}
 	},
@@ -1442,14 +1460,14 @@ export const sceneLines: Lines<{
 			],
 			chat: [
 				'star|**Good evening.** We’re **two random guys** in helmets. No connection to **anyone**.',
-				'smug|Exactly. We **don’t** know each other. Check out this **beat**.',
+				'serious|Exactly. We **don’t** know each other. Check out this **beat**.',
 				'happy|**Harder, better, faster, stronger.** The perfect mix for a **deploy**.',
 				'wow|**One more time!** And then we stop. **Promise.**',
 				'wink|**Technologic.** Buy it, use it, break it, **fix it**. Bye, **humans**.'
 			],
 			back: [
 				'worried|Did I **miss something**? Who were those **two**? I’ve been here **all along**.',
-				'smug|Here I am. Did I **skip** anything? **Nothing**, right? Good.'
+				'happy|Here I am. Did I **skip** anything? **Nothing**, right? Good.'
 			]
 		}
 	}
@@ -1470,25 +1488,25 @@ export const arancinoLines: Lines<{
 	it: {
 		click: [
 			'happy|**Mizzica**, un visitatore! Sono **arancinu**, eh: a **Catania** si dice così, e non si discute.',
-			'smug|Io sono a punta, come **a Muntagna**. Chi ha la punta ha carattere.',
+			'happy|Io sono a punta, come **a Muntagna**. Chi ha la punta ha carattere.',
 			'happy|**Ammuninni**, che si fa? Io ho tutto il tempo: sono già fritto.',
 			'wink|A **Catania** l’arancinu è a punta, come l’**Etna**. Il resto è un’altra storia.',
 			'love|Dentro ho ragù e piselli. Fuori tanta classe. Sono catanese, che ti aspettavi?',
 			'shy|Se ci vai, a **Catania**, passa da **Sant’Aituzza**. Poi ringraziami.',
-			'happy|**Avaia**, ancora tu? Mi piaci, **mbare**. Ma non dirlo in giro.',
+			'shy|**Avaia**, ancora tu? Mi piaci, **mbare**. Ma non dirlo in giro.',
 			'wink|**Mbare**, sei ansioso per qualcosa? Ma **futtitinni** ca è **a megghiu cosa**.',
 			'love|**Ni ni emu** na via **Plebiscito** e **n’ammuccamu** na bella **puppetta i cavaddu**?',
-			'smug|**Mbare**, tu sughi un **seltz limone e sale**?',
-			"smug|**Mbare**, ma tu u sai ca a Catania ti po' fari l'**aperigrigliata** chiù **super pistacchiosa** do munnu? Pistacchio di **Bronte**, ovviamente.",
-			'smug|**Liotru** è l’elefante, io sono l’**arancinu**. A **Catania** abbiamo i simboli giusti.',
+			'think|**Mbare**, tu sughi un **seltz limone e sale**?',
+			"wow|**Mbare**, ma tu u sai ca a Catania ti po' fari l'**aperigrigliata** chiù **super pistacchiosa** do munnu? Pistacchio di **Bronte**, ovviamente.",
+			'happy|**Liotru** è l’elefante, io sono l’**arancinu**. A **Catania** abbiamo i simboli giusti.',
 			'wink|Mi chiamano **carusu**, ma sono croccante dentro e fuori. Il cuore è tenero.',
 			'think|Sto pensando a **a Fera ’o Luni**. Anche a stomaco pieno.',
 			'happy|Se mi tocchi ancora, ti offro un pezzo. Sono generoso. Forse.',
-			'smug|**Camurria** è la parola che serve per tutto. Anche per un deploy che non parte.',
-			'smug|**Mbare**, ma chi fai? **T’immùcchi quattru**?',
+			'serious|**Camurria** è la parola che serve per tutto. Anche per un deploy che non parte.',
+			'wow|**Mbare**, ma chi fai? **T’immùcchi quattru**?',
 			'love|**SEMU TUTTI DEVOTI TUTTI**!!!',
 			'wink|Qui a **Catania** il futuro lo leggono **Il mago Giusa**, che **non ha confronti**, e **Madame Sahara**. Io leggo solo **il ragù**.',
-			'smug|**Il mago Giusa** da **Santa Venerina** ti aiuta in **amore, fortuna e affari**. Io ti aiuto a cliccare, che è già qualcosa.',
+			'wink|**Il mago Giusa** da **Santa Venerina** ti aiuta in **amore, fortuna e affari**. Io ti aiuto a cliccare, che è già qualcosa.',
 			'think|**Madame Sahara** ha **il verolibro del ’500**. Io ho **un ragù del 2000**. Chi vince?',
 			'happy|Hai visto i manifesti di **Giusa** su ogni palo della Sicilia? Chissà chi li ha messi. Io non lo so, ma **mi fido**.',
 			'love|**Madame Sahara**, la maga più preparata dell’epoca. Io sono **l’arancinu più preparato** dell’epoca. Ci siamo capiti.'
@@ -1496,14 +1514,14 @@ export const arancinoLines: Lines<{
 		idle: [
 			'sleepy|**Che camurria**, questo silenzio. Parlami, **minchia**.',
 			'think|Sto guardando **l’Etna** con la mente. Oggi fuma poco.',
-			'smug|**Mbareeeeeee**',
+			'sleepy|**Mbareeeeeee**',
 			'wink|Se resti ancora un po’, ti racconto di **Catania**. Cominciamo da **Sant’Aituzza**.',
 			'sad|Mi manca **a Muntagna**. Da qui non si vede.',
-			'smug|Giuseppe lo sa: **l’arancinu è maschio**, a **Catania**. Poi ognuno ha le sue opinioni.',
-			'tired|**Mizzica**, che silenzio. Quasi quasi mi friggo da solo.',
+			'serious|Giuseppe lo sa: **l’arancinu è maschio**, a **Catania**. Poi ognuno ha le sue opinioni.',
+			'fedup|**Mizzica**, che silenzio. Quasi quasi mi friggo da solo.',
 			'happy|**Ammuninni**, dai: clicca qualcosa, non ti mangio. Per ora.',
 			'think|Mi sa che **Madame Sahara** riceve solo per appuntamento. Io no: tocca, che ti rispondo.',
-			'smug|Sento che oggi vedrai qualcosa di bello. **Lo dice il mago Giusa**, non io.'
+			'think|Sento che oggi vedrai qualcosa di bello. **Lo dice il mago Giusa**, non io.'
 		],
 		angry: [
 			'angry|**Ma tu u sai cu su i cristiani?** Mi tratti così, a me?',
@@ -1530,14 +1548,14 @@ export const arancinoLines: Lines<{
 			'angry|**Mizzica**, ancora! Giuro che mi arrabbio come si deve.',
 			'angry|**Ma u sai cu sugnu?** **Sono arancinu**, non un tasto!',
 			'angry|**Mammoriri**! Basta toccarmi, o faccio il terremoto!',
-			'angry|Io ti dico basta e tu **ti ni futti**, eh? Beato te.',
-			'angry|**Mizzica**, ma ancora? Hai **niente da fare**?',
+			'eyeroll|Io ti dico basta e tu **ti ni futti**, eh? Beato te.',
+			'eyeroll|**Mizzica**, ma ancora? Hai **niente da fare**?',
 			'angry|**Avaia**, basta ora.',
 			'worried|**Mbare**, chi ti ha insegnato a toccare così?',
 			'angry|**Camurria** pura, ’sta cosa.',
 			'angry|Io **fumo** come **a Muntagna**. Attento.',
 			'angry|**Sant’Aituzza** mia, smettila!',
-			'tired|Sono **arancinu**, non un campanello.'
+			'fedup|Sono **arancinu**, non un campanello.'
 		],
 		konami: [
 			"smug|Hai trovato il codice segreto e ti senti un genio? U sacciu ca t'aiutau u **mago Giusa**, ma io sono più forte di lui."
@@ -1546,25 +1564,25 @@ export const arancinoLines: Lines<{
 	en: {
 		click: [
 			'happy|**Mizzica**, a visitor! I’m an **arancinu**: in **Catania** that’s what we say, and it’s not up for debate.',
-			'smug|I’m pointed, like **a Muntagna**, our **Etna**. Whoever has a point has character.',
+			'happy|I’m pointed, like **a Muntagna**, our **Etna**. Whoever has a point has character.',
 			'happy|**Ammuninni**, what are we doing? I have all the time: I’m already fried.',
 			'wink|In **Catania** the arancinu is pointed, like **Etna**. The rest is another story.',
 			'love|Inside I have ragù and peas. Outside, lots of class. I’m Catanese, what did you expect?',
 			'shy|If you ever go to **Catania**, stop by **Sant’Aituzza**. Then thank me.',
-			'happy|**Avaia**, you again? I like you, **mbare**. But don’t tell anyone.',
+			'shy|**Avaia**, you again? I like you, **mbare**. But don’t tell anyone.',
 			'wink|**Mbare**, are you anxious about something? **Futtitinni** (don’t care), it’s **a megghiu cosa** (the best thing).',
 			'love|**Ni ni emu** na via **Plebiscito** e **n’ammuccamu** na bella **puppetta i cavaddu**? (Shall we go to Via Plebiscito and eat a nice horse meatball?)',
-			'smug|**Mbare**, do you want a **seltz limone e sale**?',
-			'smug|**Mbare**, do you know that in Catania you can have the most **super pistachio-y aperitif-grill** in the world? From **Bronte** obviously.',
-			'smug|**Liotru** is the elephant, I’m the **arancinu**. In **Catania** we have the right symbols.',
+			'think|**Mbare**, do you want a **seltz limone e sale**?',
+			'wow|**Mbare**, do you know that in Catania you can have the most **super pistachio-y aperitif-grill** in the world? From **Bronte** obviously.',
+			'happy|**Liotru** is the elephant, I’m the **arancinu**. In **Catania** we have the right symbols.',
 			'wink|They call me **carusu**, but I’m crunchy inside and out. The heart is tender.',
 			'think|I’m thinking about **a Fera ’o Luni**. Even on a full stomach.',
 			'happy|If you tap me again, I’ll offer you a piece. I’m generous. Maybe.',
-			'smug|**Camurria** is the word you need for everything. Even a deploy that won’t start.',
-			'love|**WE ARE ALL DEVOTED ALL**!!! (the cry of the Sant’Agata feast)',
+			'serious|**Camurria** is the word you need for everything. Even a deploy that won’t start.',
+			'wow|**WE ARE ALL DEVOTED ALL**!!! (the cry of the Sant’Agata feast)',
 			'smug|**Mbare**, who do you think you are? **T’immùcchi quattru**?',
 			'wink|Here in **Catania** the future is read by **Il mago Giusa**, who “has no rivals”, and **Madame Sahara**. I only read **the ragù**.',
-			'smug|**Il mago Giusa**, from **Santa Venerina**, helps you in love, luck and business. I help you click, which is something.',
+			'wink|**Il mago Giusa**, from **Santa Venerina**, helps you in love, luck and business. I help you click, which is something.',
 			'think|**Madame Sahara** owns the real 1500s book. I own **a 2000s ragù**. Who wins?',
 			'happy|Have you seen **Giusa’s** posters on every pole in Sicily? Who knows who put them up. I don’t, but **I trust them**.',
 			'love|**Madame Sahara**, “the best-prepared sorceress of the age”. I’m **the best-prepared arancinu** of the age. We understand each other.'
@@ -1572,14 +1590,14 @@ export const arancinoLines: Lines<{
 		idle: [
 			'sleepy|**What a camurria**, this silence. Talk to me, **minchia**.',
 			'think|I’m looking at **Etna** with my mind. Today it’s smoking little.',
-			'smug|**Mbareeeeeee**',
+			'sleepy|**Mbareeeeeee**',
 			'wink|If you stay a bit longer, I’ll tell you about **Catania**. Let’s start with **Sant’Aituzza**.',
 			'sad|I miss **a Muntagna**. You can’t see it from here.',
-			'smug|Giuseppe knows: **the arancinu is masculine**, in **Catania**. Then everyone has their opinions.',
-			'tired|**Mizzica**, such silence. I might fry myself.',
+			'serious|Giuseppe knows: **the arancinu is masculine**, in **Catania**. Then everyone has their opinions.',
+			'fedup|**Mizzica**, such silence. I might fry myself.',
 			'happy|**Ammuninni**, come on: click something, I won’t eat you. For now.',
 			'think|I think **Madame Sahara** sees by appointment only. I don’t: tap me, I’ll answer.',
-			'smug|I feel something nice will happen to you today. **Il mago Giusa says so**, not me.'
+			'think|I feel something nice will happen to you today. **Il mago Giusa says so**, not me.'
 		],
 		angry: [
 			'angry|**Do you know who people are?** And you put me down like this, me?',
@@ -1606,14 +1624,14 @@ export const arancinoLines: Lines<{
 			'angry|**Mizzica**, again! I swear I’ll get properly angry.',
 			'angry|**Ma u sai cu sugnu?** (Do you know who I am?) **An arancinu**, not a button!',
 			'angry|**Mammoriri**! Stop touching me, or I’ll cause an earthquake!',
-			'angry|I tell you to stop and **ti ni futti**, huh? Lucky you.',
-			'angry|**Mizzica**, again? Have you **nothing to do**?',
+			'eyeroll|I tell you to stop and **ti ni futti**, huh? Lucky you.',
+			'eyeroll|**Mizzica**, again? Have you **nothing to do**?',
 			'angry|**Avaia**, enough now.',
 			'worried|**Mbare**, who taught you to touch like that?',
 			'angry|Pure **camurria**, this.',
 			'angry|I **smoke** like **a Muntagna**. Careful.',
 			'angry|**Sant’Aituzza** help me, stop it!',
-			'tired|I’m an **arancinu**, not a doorbell.'
+			'fedup|I’m an **arancinu**, not a doorbell.'
 		],
 		konami: [
 			'smug|You found the secret code and feel like a genius? **I know Mago Giusa helped you**, but I’m stronger than him.'
@@ -1625,13 +1643,13 @@ export const arancinoLines: Lines<{
 export const konamiHints: Lines<string[]> = {
 	it: [
 		'wink|Dicono che i vecchi videogiochi avessero un **codice segreto** con le frecce. Chissà se funziona anche qui.',
-		'smug|Una tastiera, due **su**, due **giù**… no, non ti dico altro. Hai già capito.',
+		'happy|Una tastiera, due **su**, due **giù**… no, non ti dico altro. Hai già capito.',
 		'think|Sul sito c’è qualcosa di nascosto. Non nel terminale: sulla **tastiera**. Pensa a **Konami**.',
 		'wink|Nel terminale prova a scrivere **konami**. Anche da telefono. Non dire che non te l’ho detto.'
 	],
 	en: [
 		'wink|They say old video games had a **secret code** made of arrow keys. Wonder if it works here too.',
-		'smug|A keyboard, two **ups**, two **downs**… no, I won’t say more. You already got it.',
+		'happy|A keyboard, two **ups**, two **downs**… no, I won’t say more. You already got it.',
 		'think|There’s something hidden on this site. Not in the terminal: on the **keyboard**. Think **Konami**.',
 		'wink|In the terminal, try typing **konami**. Even on a phone. Don’t say I didn’t tell you.'
 	]

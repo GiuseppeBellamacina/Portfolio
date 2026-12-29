@@ -10,6 +10,8 @@
 
 	let selectedIndex = $state<number | null>(null);
 	let selected = $derived(selectedIndex === null ? null : skillCategories[selectedIndex]);
+	// As few rows as seven a row allows, all about the same length: 10 is 5 and 5, not 7 and 3
+	const columns = (n: number) => Math.ceil(n / Math.ceil(n / 7));
 
 	function select(index: number | null) {
 		selectedIndex = index;
@@ -57,7 +59,7 @@
 	{#if selected}
 		<div class="container">
 			{#key selectedIndex}
-				<div class="skills-grid skills-focus">
+				<div class="skills-grid skills-focus" style="--cols:{columns(selected.icons.length)}">
 					{#each selected.icons as icon, i}
 						{@render tile(icon, i)}
 					{/each}
