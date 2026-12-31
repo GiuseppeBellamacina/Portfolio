@@ -34,8 +34,6 @@
 		let W = (canvas.width = window.innerWidth);
 		let H = (canvas.height = window.innerHeight);
 		let raf: number;
-		let paused = false;
-		let offscreen = false;
 
 		// A palette of pre-rendered sprites, one per hue bucket, instead of a
 		// single hardcoded white-to-gold sprite: previously every spark's actual
@@ -131,8 +129,25 @@
 			}
 		}
 
-		function draw() {
-			if (paused || offscreen) return;
+		// Rockets are launched by the frames, never by timers: a tab that is not drawn launches
+		// nothing, so there is no pile of them waiting on the way back
+		let nextLaunch = 0;
+		let echoes: number[] = [];
+		function launchDue(now: number) {
+			echoes = echoes.filter((at) => {
+				if (now < at) return true;
+				launchRocket();
+				return false;
+			});
+			if (now < nextLaunch) return;
+			nextLaunch = now + 400 + Math.random() * 2000;
+			launchRocket();
+			if (Math.random() > 0.5) echoes.push(now + 100 + Math.random() * 200);
+			if (Math.random() > 0.75) echoes.push(now + 200 + Math.random() * 300);
+		}
+
+		function draw(now: number) {
+			launchDue(now);
 			// Clear canvas fully — transparent overlay, no darkening
 			ctx!.clearRect(0, 0, W, H);
 
@@ -214,67 +229,11 @@
 			raf = requestAnimationFrame(draw);
 		}
 
-		draw();
-
-		// Restart without a second loop beside the one already pending
-		function play() {
-			cancelAnimationFrame(raf);
-			raf = requestAnimationFrame(draw);
-		}
-
-		// Launch rockets at random intervals
-		let launchTimeout: ReturnType<typeof setTimeout>;
-		const secondaryTimeouts: ReturnType<typeof setTimeout>[] = [];
-		function scheduleLaunch() {
-			const delay = 400 + Math.random() * 2000;
-			launchTimeout = setTimeout(() => {
-				// Off screen nothing is drawn, so launching would only pile rockets up for the return
-				if (!showNewYear || paused || offscreen) {
-					scheduleLaunch();
-					return;
-				}
-				launchRocket();
-				if (Math.random() > 0.5) {
-					secondaryTimeouts.push(setTimeout(launchRocket, 100 + Math.random() * 200));
-				}
-				if (Math.random() > 0.75) {
-					secondaryTimeouts.push(setTimeout(launchRocket, 200 + Math.random() * 300));
-				}
-				scheduleLaunch();
-			}, delay);
-		}
-		scheduleLaunch();
-
-		function onVisibilityChange() {
-			if (document.hidden) {
-				paused = true;
-				cancelAnimationFrame(raf);
-				// Clear existing particles so they don't burst on resume
-				rockets.length = 0;
-				sparks.length = 0;
-			} else {
-				paused = false;
-				ctx!.clearRect(0, 0, W, H);
-				play();
-			}
-		}
-		document.addEventListener('visibilitychange', onVisibilityChange);
-		const observer = new IntersectionObserver(([entry]) => {
-			offscreen = !entry.isIntersecting;
-			if (offscreen) {
-				rockets.length = 0;
-				sparks.length = 0;
-			} else if (!document.hidden) play();
-		});
-		observer.observe(canvas);
+		raf = requestAnimationFrame(draw);
 
 		window.addEventListener('resize', resize);
 		return () => {
 			cancelAnimationFrame(raf);
-			clearTimeout(launchTimeout);
-			for (const timeout of secondaryTimeouts) clearTimeout(timeout);
-			observer.disconnect();
-			document.removeEventListener('visibilitychange', onVisibilityChange);
 			window.removeEventListener('resize', resize);
 		};
 	}
